@@ -25,7 +25,14 @@ source ~/.bashrc
 
 Pour l'installer sous un autre nom (si `ref` est déjà pris) : `bash install-ref.sh aide`.
 
-Mettre à jour : retélécharge `install-ref.sh` et relance-le.
+## Mise à jour
+
+```bash
+ref --update
+```
+
+Télécharge la dernière version et réinstalle (en gardant le nom de ta commande).
+Si tout est déjà à jour, rien ne change.
 
 ## Utilisation
 
@@ -37,6 +44,7 @@ Mettre à jour : retélécharge `install-ref.sh` et relance-le.
 | `ref -op find` | toutes les options utiles |
 | `ref -a fstab` | tout d'un coup |
 | `ref -s port` | les fiches qui parlent d'un mot |
+| `ref --update` | met à jour les fiches et la commande |
 | `ref -h` | l'aide |
 
 - La touche **Tab** complète les noms de fiches.

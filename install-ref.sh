@@ -50,6 +50,7 @@ cat > "$BIN/$NAME" <<'__REF_SH_END__'
 #  « --rename nouveau_nom ».
 # ------------------------------------------------------------------
 DATA="${REF_DATA:-$HOME/.local/share/ref-data}"
+URL="${REF_URL:-https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh}"
 SELF="$(readlink -f "$0")"
 ME="$(basename "$0")"
 
@@ -226,7 +227,8 @@ setup() {
 # >>> ref-block >>>
 # Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main
 case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
-complete -W "-ex -op -a -s -l -h --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null)" $name
+_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -h --update --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
+complete -F _ref_tool_complete $name
 # <<< ref-block <<<
 EOF
 }
@@ -248,6 +250,24 @@ rename_cmd() {
   echo "Pour l'utiliser tout de suite : ${B}source ~/.bashrc${N}"
 }
 
+update() {
+  local cache="$HOME/.cache/ref-update.sh" tmp
+  mkdir -p "$HOME/.cache"; tmp="$cache.new"
+  echo "Téléchargement de la dernière version…"
+  if command -v wget >/dev/null; then wget -q -O "$tmp" "$URL"
+  elif command -v curl >/dev/null; then curl -fsSL -o "$tmp" "$URL"
+  else die "Il faut wget ou curl : sudo apt install wget"; fi \
+    || { rm -f "$tmp"; die "Téléchargement impossible. Vérifie la connexion : ping -c 2 raw.githubusercontent.com"; }
+  grep -q "__FICHES_END__" "$tmp" && bash -n "$tmp" 2>/dev/null \
+    || { rm -f "$tmp"; die "Le fichier téléchargé n'est pas valide, rien n'a été changé."; }
+  if [ -f "$cache" ] && cmp -s "$tmp" "$cache" && [ -d "$DATA" ]; then
+    rm -f "$tmp"; echo "Déjà à jour ($(find "$DATA" -maxdepth 1 -type f | wc -l) fiches)."; return
+  fi
+  mv "$tmp" "$cache"
+  # exec : l'installateur remplace ce script pendant qu'il tourne, sans risque
+  exec bash "$cache" "$ME"
+}
+
 uninstall() {
   rm -f "$SELF"; rm -rf "$DATA"
   sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
@@ -265,6 +285,7 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME -op <commande>${N}    toutes les options utiles
   ${O}$ME -a <commande>${N}     tout d'un coup
   ${O}$ME -s <mot>${N}          chercher un mot dans toutes les fiches (ex. : $ME -s port)
+  ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)
   ${O}$ME --rename <nom>${N}    renommer la commande (ex. : $ME --rename aide)
   ${O}$ME --uninstall${N}       tout désinstaller
 
@@ -293,6 +314,7 @@ case "$1" in
   -h|--help)      usage ;;
   --rename)       rename_cmd "$2" ;;
   --setup)        setup "$2" ;;
+  --update)       update ;;
   --uninstall)    uninstall ;;
   *)              main "$@" | pager ;;
 esac
