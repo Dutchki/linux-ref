@@ -1,0 +1,18 @@
+@@cat
+12 Système et matériel
+@@desc
+Infos sur le noyau et la machine.
+@@syntaxe
+uname [options]
+@@base
+-r :: version du noyau
+-a :: tout
+-m :: architecture (x86_64…)
+@@exemple
+uname -r :: version du noyau, par ex. 6.12.x+deb13-amd64
+@@op
+-n :: nom de la machine
+-v :: date de compilation du noyau
+-o :: système d'exploitation
+@@voir
+hostnamectl, cat /etc/os-release

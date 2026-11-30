@@ -1,0 +1,28 @@
+@@cat
+14 Réseau
+@@desc
+Tout le réseau de la machine : adresses, cartes, routes, voisins. Remplace l'ancienne commande ifconfig.
+@@syntaxe
+ip [objet] [action]
+@@base
+a :: les adresses IP de chaque carte
+-br a :: affichage bref (une ligne par carte)
+link :: les cartes et leur état (UP/DOWN)
+route :: les routes ; « default via » = la passerelle
+@@exemple
+ip -br a :: ens33  UP  192.168.1.130/24
+ip route :: default via 192.168.1.254 dev ens33
+@@ex
+sudo ip addr add 192.168.1.200/24 dev ens33 :: ajoute une IP (perdue au redémarrage)
+sudo ip addr del 192.168.1.200/24 dev ens33 :: la retire
+sudo ip link set ens33 down :: désactive la carte (up pour réactiver)
+ip neigh :: la table ARP (IP ↔ adresses MAC des voisins)
+sudo ip route add default via 192.168.1.254 :: ajoute une passerelle (temporaire)
+hostname -I :: juste les adresses IP
+@@op
+-4 · -6 :: seulement IPv4 · IPv6
+-c :: en couleur
+route get 8.8.8.8 :: par où passe le trafic vers cette adresse
+! Les changements faits avec ip sont temporaires : pour les garder, nmcli ou /etc/network/interfaces.
+@@voir
+nmcli, interfaces, ss, ping

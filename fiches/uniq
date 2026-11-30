@@ -1,0 +1,16 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Supprime les lignes identiques qui se suivent. Toujours l'utiliser après sort.
+@@syntaxe
+sort fichier | uniq [options]
+@@base
+-c :: compte les occurrences
+-d :: seulement les lignes en double
+-u :: seulement les lignes uniques
+@@exemple
+sort ips.txt | uniq -c | sort -rn | head :: les valeurs les plus fréquentes
+@@op
+-i :: ignore la casse
+@@voir
+sort, wc

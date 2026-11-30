@@ -1,0 +1,20 @@
+@@cat
+12 Système et matériel
+@@desc
+Affiche la date et l'heure, dans le format que tu veux. Très utile dans les scripts.
+@@syntaxe
+date [+FORMAT]
+@@base
++%F :: 2026-11-30
++%d/%m/%Y :: 30/11/2026
++%H:%M :: 14:05
+-d "texte" :: une autre date
+@@exemple
+date :: lun. 30 nov. 2026 14:05:12 CET
+tar -czf sauv-$(date +%F).tar.gz dossier/ :: un nom de fichier daté
+@@ex
+date -d yesterday +%F :: la date d'hier
+date -d "+7 days" :: dans 7 jours
+date +%s :: secondes depuis 1970 (pour calculer des durées)
+@@voir
+timedatectl, cal

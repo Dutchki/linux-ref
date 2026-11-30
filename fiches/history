@@ -1,0 +1,21 @@
+@@cat
+18 Shell et scripts
+@@desc
+Tes anciennes commandes. Même fiche : les raccourcis du terminal.
+@@syntaxe
+history [N]
+@@base
+history | grep mot :: retrouver une commande
+!! :: relance la dernière commande (sudo !!)
+!42 :: relance la commande numéro 42
+Ctrl+R :: recherche en direct dans l'historique
+@@exemple
+history 20 :: les 20 dernières commandes
+sudo !! :: oubli de sudo ? relance avec
+@@ex
+# Raccourcis : Tab complète · Tab Tab liste · Ctrl+C annule · Ctrl+D quitte
+# Ctrl+L efface l'écran · Ctrl+A / Ctrl+E début / fin de ligne · Ctrl+U efface la ligne
+# Ctrl+W efface le mot précédent · Alt+. reprend le dernier argument
+history -c :: vide l'historique de la session
+@@voir
+alias, clear

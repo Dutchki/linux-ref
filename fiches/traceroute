@@ -1,0 +1,17 @@
+@@cat
+14 Réseau
+@@desc
+Le chemin des paquets, routeur par routeur : montre où ça bloque (paquet traceroute).
+@@syntaxe
+traceroute [options] machine
+@@base
+-n :: sans résoudre les noms (plus rapide)
+-I :: utilise ICMP (comme ping)
+@@exemple
+traceroute -n 8.8.8.8 :: chaque ligne = un routeur traversé
+@@ex
+sudo traceroute -T -p 443 debian.org :: en TCP sur le port 443 (passe mieux les pare-feux)
+tracepath debian.org :: alternative sans paquet supplémentaire
+# Des * * * = un routeur qui ne répond pas (pas forcément une panne)
+@@voir
+ping, mtr

@@ -1,0 +1,21 @@
+@@cat
+14 Réseau
+@@desc
+Le fichier /etc/network/interfaces : la configuration réseau d'un serveur Debian SANS bureau (ifupdown). Une carte déclarée ici est ignorée par NetworkManager.
+@@syntaxe
+sudo nano /etc/network/interfaces
+@@exemple
+| auto ens33
+| iface ens33 inet static
+|     address 192.168.1.130/24
+|     gateway 192.168.1.254
+sudo systemctl restart networking :: appliquer
+@@ex
+# En DHCP :
+| auto ens33
+| iface ens33 inet dhcp
+sudo ifdown ens33 && sudo ifup ens33 :: relancer une seule carte
+# Le DNS se règle dans /etc/resolv.conf (ligne nameserver)
+! Une seule méthode par carte : interfaces OU nmcli, jamais les deux.
+@@voir
+nmcli, ip, hosts

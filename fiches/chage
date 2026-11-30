@@ -1,0 +1,21 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Gère l'expiration du mot de passe et du compte.
+@@syntaxe
+sudo chage [options] utilisateur
+@@base
+-l :: affiche les règles actuelles
+-d 0 :: force le changement à la prochaine connexion
+-M 90 :: mot de passe à changer tous les 90 jours
+-E AAAA-MM-JJ :: le compte expire à cette date
+@@exemple
+sudo chage -l alice :: voir les règles d'alice
+sudo chage -d 0 alice :: nouveau mot de passe obligatoire
+@@op
+-m 1 :: délai minimum entre deux changements
+-W 7 :: prévient 7 jours avant l'expiration
+-I 30 :: désactive le compte 30 jours après l'expiration du mot de passe
+-E -1 :: supprime la date d'expiration du compte
+@@voir
+passwd, usermod

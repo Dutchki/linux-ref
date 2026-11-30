@@ -1,0 +1,11 @@
+@@cat
+10 Processus
+@@desc
+Lance une commande avec une priorité différente. renice change la priorité d'un processus déjà lancé. De -20 (prioritaire) à 19 (discret).
+@@syntaxe
+nice -n VALEUR commande    ·    sudo renice -n VALEUR -p PID
+@@exemple
+nice -n 19 tar -czf grosse.tar.gz /srv :: tâche lourde qui ne gêne pas les autres
+sudo renice -n 10 -p 3051 :: rendre un processus moins prioritaire
+@@voir
+top, ps

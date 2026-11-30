@@ -1,0 +1,17 @@
+@@cat
+12 Système et matériel
+@@desc
+L'espace disque libre et utilisé, par partition.
+@@syntaxe
+df [options] [dossier]
+@@base
+-h :: tailles lisibles
+-T :: type de système de fichiers
+@@exemple
+df -h :: toutes les partitions
+df -h / :: seulement la partition système
+@@ex
+df -i :: nombre d'inodes (« disque plein » alors qu'il reste de la place)
+df -hT -x tmpfs :: sans les systèmes de fichiers en RAM
+@@voir
+du, lsblk

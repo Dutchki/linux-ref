@@ -1,0 +1,21 @@
+@@cat
+05 Archives
+@@desc
+Compresse ou décompresse UN fichier (.gz). L'original est remplacé par la version compressée. gunzip décompresse, zcat lit sans décompresser.
+@@syntaxe
+gzip [options] fichier    ·    gunzip fichier.gz
+@@base
+-k :: garde l'original
+-d :: décompresse (comme gunzip)
+-l :: affiche le taux de compression
+@@exemple
+gzip -k access.log :: crée access.log.gz et garde access.log
+gunzip access.log.gz :: décompresse
+@@ex
+zcat access.log.2.gz | grep 404 :: lire un log compressé sans le décompresser
+zgrep "Failed" /var/log/*.gz :: grep directement dans des .gz
+@@op
+-9 :: compression maximale (plus lente)
+-r :: compresse chaque fichier d'un dossier
+@@voir
+tar, zip

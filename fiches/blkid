@@ -1,0 +1,11 @@
+@@cat
+13 Disques
+@@desc
+La carte d'identité d'une partition : UUID, type, étiquette. L'UUID ne change jamais : on l'utilise dans /etc/fstab.
+@@syntaxe
+sudo blkid [partition]
+@@exemple
+sudo blkid /dev/sdb1 :: LABEL="DATA" UUID="3e52…" TYPE="ext4"
+sudo blkid :: toutes les partitions
+@@voir
+lsblk -f, fstab

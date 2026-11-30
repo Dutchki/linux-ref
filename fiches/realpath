@@ -1,0 +1,10 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Transforme un chemin relatif en chemin absolu (et résout les liens symboliques).
+@@syntaxe
+realpath chemin
+@@exemple
+realpath docs/rapport.txt :: /home/kamel/projet/docs/rapport.txt
+@@voir
+pwd, readlink

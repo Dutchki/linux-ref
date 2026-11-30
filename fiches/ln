@@ -1,0 +1,25 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Crée un lien. Symbolique (-s) : un raccourci vers un chemin. Physique (sans -s) : un 2e nom pour les mêmes données (même inode).
+@@syntaxe
+ln [options] cible nom_du_lien
+@@base
+-s :: lien symbolique (raccourci)
+-f :: remplace le lien s'il existe déjà
+-v :: affiche le lien créé
+@@exemple
+ln -s /var/log/apache2 ~/logs-apache :: raccourci vers les logs d'Apache
+ln rapport.txt rapport-dur.txt :: lien physique (même inode)
+@@ex
+ls -l ~/logs-apache :: un lien symbolique commence par l et montre ->
+ln -sf /etc/nginx/sites-available/site /etc/nginx/sites-enabled/site :: activer un site (principe d'a2ensite)
+ls -li :: comparer les numéros d'inode (liens physiques = même numéro)
+readlink -f ~/logs-apache :: vers quoi pointe vraiment le lien
+! Si la cible d'un lien symbolique est supprimée, le lien est cassé (affiché en rouge).
+@@op
+-r :: crée un lien symbolique relatif
+-n :: ne suit pas un lien existant vers un dossier
+# Physique : impossible vers un dossier ou une autre partition. Symbolique : possible.
+@@voir
+ls -li, readlink, stat

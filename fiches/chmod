@@ -1,0 +1,32 @@
+@@cat
+08 Droits
+@@desc
+Change les droits d'un fichier ou d'un dossier. r = 4 (lire), w = 2 (écrire), x = 1 (exécuter / entrer), pour propriétaire · groupe · autres.
+@@syntaxe
+chmod [options] DROITS fichier...
+@@base
+750 :: en chiffres : rwx pour le propriétaire, r-x pour le groupe, rien pour les autres
+u+x · g-w · o= :: en lettres (u, g, o, a = tous ; + ajoute, - retire, = fixe)
+-R :: récursif (dossier et contenu)
+@@exemple
+chmod 640 rapport.txt :: rw- r-- ---
+chmod +x script.sh :: rend un script exécutable
+sudo chmod 770 /srv/compta :: dossier réservé au propriétaire et au groupe
+@@ex
+chmod 755 script.sh :: tout le monde exécute, seul le propriétaire modifie
+chmod 600 ~/.ssh/id_ed25519 :: clé privée : lisible par toi seul
+chmod u=rwx,g=rx,o= dossier :: équivalent de 750 en lettres
+sudo chmod 2770 /srv/compta :: SGID : les nouveaux fichiers prennent le groupe du dossier
+sudo chmod 3770 /srv/commun :: SGID + sticky : chacun ne supprime que ses fichiers
+chmod -R u=rwX,go=rX site/ :: X = exécution seulement pour les dossiers
+chmod --reference=modele.txt fichier.txt :: copie les droits d'un autre fichier
+# Courants : 755 script/dossier · 644 fichier · 600 privé · 770 dossier de groupe · 750 · 640
+@@op
+X (majuscule) :: exécution seulement sur les dossiers (et fichiers déjà exécutables)
+--reference=fichier :: copie les droits d'un autre fichier
+4xxx · u+s :: SUID : s'exécute avec les droits du propriétaire (ex. /usr/bin/passwd)
+2xxx · g+s :: SGID : sur un dossier, les fichiers héritent du groupe
+1xxx · +t :: sticky bit : chacun ne supprime que ses fichiers (ex. /tmp)
+-v · -c :: affiche les changements · seulement ceux effectifs
+@@voir
+chown, umask, droits, setfacl

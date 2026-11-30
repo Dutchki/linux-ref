@@ -1,0 +1,23 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Supprime un utilisateur (méthode Debian). Avec deux noms, retire un utilisateur d'un groupe. userdel est la version bas niveau.
+@@syntaxe
+sudo deluser [options] utilisateur    ·    sudo deluser utilisateur groupe
+@@base
+--remove-home :: supprime aussi le dossier personnel
+--backup :: archive ses fichiers avant de les supprimer
+@@exemple
+sudo deluser --remove-home david :: supprime david et son dossier
+sudo deluser bob compta :: retire bob du groupe compta
+@@ex
+sudo deluser --backup --remove-home david :: archive dans le dossier courant, puis supprime
+sudo userdel -r david :: équivalent bas niveau de --remove-home
+sudo find / -nouser 2>/dev/null :: après coup : vérifier qu'il ne reste pas de fichiers orphelins
+! Bonne pratique en entreprise : bloquer d'abord (usermod -L), supprimer plus tard.
+@@op
+--remove-all-files :: supprime tous ses fichiers, partout sur le système
+--backup-to dossier :: où mettre l'archive
+--group groupe :: supprime un groupe (comme delgroup)
+@@voir
+usermod -L, find -nouser

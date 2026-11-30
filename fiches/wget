@@ -1,0 +1,17 @@
+@@cat
+14 Réseau
+@@desc
+Télécharge des fichiers depuis le web.
+@@syntaxe
+wget [options] URL
+@@base
+-O nom :: enregistre sous ce nom
+-c :: reprend un téléchargement interrompu
+-q :: silencieux
+@@exemple
+wget https://github.com/glpi-project/glpi/releases/download/VERSION/glpi-VERSION.tgz :: télécharger GLPI (remplace VERSION par la dernière version)
+@@ex
+wget -c https://exemple.com/debian.iso :: reprendre là où ça s'est arrêté
+wget --spider https://exemple.com :: vérifier qu'une URL existe sans télécharger
+@@voir
+curl

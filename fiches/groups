@@ -1,0 +1,11 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Les groupes d'un utilisateur.
+@@syntaxe
+groups [utilisateur]
+@@exemple
+groups :: tes groupes
+groups chloe :: chloe : chloe users rh
+@@voir
+id, addgroup

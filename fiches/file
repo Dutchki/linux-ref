@@ -1,0 +1,13 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Dit quel est le type réel d'un fichier (texte, image, programme…), quelle que soit son extension.
+@@syntaxe
+file fichier...
+@@exemple
+file /etc/passwd /usr/bin/ls photo.jpg :: texte, programme, image JPEG
+@@ex
+file -i rapport.txt :: le type MIME et l'encodage (utf-8…)
+file * :: le type de tous les fichiers du dossier
+@@voir
+stat, ls

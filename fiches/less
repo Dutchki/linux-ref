@@ -1,0 +1,25 @@
+@@cat
+02 Lire et éditer
+@@desc
+Affiche un fichier page par page. Idéal pour les gros fichiers et les journaux.
+@@syntaxe
+less [options] fichier
+@@base
+Espace · b :: page suivante · page précédente
+/mot :: chercher (n = suivant, N = précédent)
+g · G :: début · fin du fichier
+q :: quitter
+@@exemple
+less /var/log/apache2/access.log :: parcourir un gros fichier
+journalctl | less :: parcourir la sortie d'une commande
+@@ex
+less -N /etc/ssh/sshd_config :: avec les numéros de ligne
+less +F /var/log/apache2/error.log :: suit le fichier en direct (Ctrl+C puis q)
+less -S fichier.csv :: ne coupe pas les longues lignes (flèches gauche/droite)
+@@op
+-N :: numéros de ligne
+-S :: ne replie pas les longues lignes
+-i :: recherche sans tenir compte de la casse
++F :: suivre en direct, comme tail -f
+@@voir
+cat, more, tail

@@ -1,0 +1,24 @@
+@@cat
+10 Processus
+@@desc
+Les processus en direct, triés par CPU, avec la charge, la RAM et le swap. htop (paquet htop) fait pareil en plus lisible.
+@@syntaxe
+top [options]    ·    htop
+@@base
+q :: quitter
+M · P :: trier par RAM · par CPU
+k :: tuer un processus (demande le PID)
+1 :: détail par cœur de processeur
+@@exemple
+top :: surveiller la machine
+htop :: version plus lisible, avec la souris
+@@ex
+top -u www-data :: seulement les processus d'Apache
+top -d 5 :: rafraîchir toutes les 5 secondes
+# htop : F3 chercher · F4 filtrer · F5 arbre · F6 trier · F9 tuer · F10 quitter
+@@op
+u :: filtrer par utilisateur
+h :: aide
+-b -n 1 :: une seule capture, pour un script ou un fichier
+@@voir
+ps, free, uptime, kill

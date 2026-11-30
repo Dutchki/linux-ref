@@ -1,0 +1,21 @@
+@@cat
+09 root et sudo
+@@desc
+Modifie /etc/sudoers en vérifiant la syntaxe avant d'enregistrer. Une erreur dans ce fichier peut bloquer sudo pour tout le monde : ne jamais l'éditer avec nano directement.
+@@syntaxe
+sudo visudo [-f fichier]
+@@base
+-c :: vérifie la syntaxe sans rien modifier
+-f fichier :: modifie un fichier de /etc/sudoers.d/ (méthode propre)
+@@exemple
+sudo visudo :: modifie /etc/sudoers
+sudo visudo -f /etc/sudoers.d/techs :: règles à part, plus faciles à gérer
+@@ex
+# Syntaxe d'une règle : qui  machine=(en_tant_que)  commandes
+| alice   ALL=(ALL:ALL) ALL
+| %sudo   ALL=(ALL:ALL) ALL
+| %techs  ALL=(root) /usr/bin/systemctl restart apache2
+| bob     ALL=(ALL) NOPASSWD: /usr/bin/apt update
+# % = groupe · NOPASSWD = sans mot de passe · chemins complets obligatoires
+@@voir
+sudo, sudo -l

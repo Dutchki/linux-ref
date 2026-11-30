@@ -1,0 +1,20 @@
+@@cat
+10 Processus
+@@desc
+Gère les tâches du terminal : premier plan, arrière-plan, pause. Même fiche : &, bg, fg, Ctrl+Z, disown.
+@@syntaxe
+commande &    ·    jobs    ·    fg %1    ·    bg %1
+@@base
+commande & :: lance en arrière-plan, le terminal reste libre
+Ctrl+Z :: met en pause la commande au premier plan
+jobs :: liste les tâches du terminal
+fg %1 · bg %1 :: reprend la tâche 1 au premier plan · en arrière-plan
+@@exemple
+sleep 300 & :: lance en arrière-plan
+jobs :: [1]+ En cours d'exécution  sleep 300 &
+@@ex
+tar -czf grosse.tar.gz /srv & :: une longue compression sans bloquer le terminal
+disown %1 :: détache la tâche : elle survit à la fermeture du terminal
+! Une tâche en arrière-plan s'arrête quand tu fermes la session, sauf avec nohup ou disown.
+@@voir
+nohup, kill

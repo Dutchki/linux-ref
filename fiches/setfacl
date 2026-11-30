@@ -1,0 +1,25 @@
+@@cat
+08 Droits
+@@desc
+Les ACL : des droits pour plusieurs utilisateurs ou groupes sur le même fichier, comme les droits NTFS (paquet acl). getfacl les affiche. Un + apparaît à la fin des droits dans ls -l.
+@@syntaxe
+sudo setfacl [options] RÈGLE fichier    ·    getfacl fichier
+@@base
+-m g:rh:rx :: ajoute ou modifie une règle (g = groupe, u = utilisateur)
+-x g:rh :: retire une règle
+-d -m g:rh:rx :: règle par défaut, héritée par les nouveaux fichiers
+-R :: récursif
+-b :: supprime toutes les ACL
+@@exemple
+sudo setfacl -m g:rh:rx /srv/compta :: rh peut lire le dossier de compta
+getfacl /srv/compta :: voir toutes les règles
+@@ex
+sudo setfacl -R -m u:alice:rwx /srv/projet :: alice a tous les droits sur le projet
+sudo setfacl -d -m g:compta:rwx /srv/projet :: idem pour les futurs fichiers
+sudo setfacl -x u:alice /srv/projet :: retire la règle d'alice
+@@op
+-k :: supprime seulement les règles par défaut
+--set :: remplace toutes les règles
+# La ligne « mask:: » de getfacl limite les droits maximum de toutes les règles
+@@voir
+chmod, getfacl

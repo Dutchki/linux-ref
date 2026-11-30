@@ -1,0 +1,15 @@
+@@cat
+11 Services et journaux
+@@desc
+Les messages du noyau : détection du matériel, disques, clés USB, erreurs matérielles.
+@@syntaxe
+sudo dmesg [options]
+@@base
+-T :: dates lisibles
+-w :: suit en direct
+-l err :: seulement les erreurs
+@@exemple
+sudo dmesg -T | tail -n 20 :: les derniers messages
+sudo dmesg -w :: brancher une clé USB et voir sa détection
+@@voir
+journalctl -k, lsblk

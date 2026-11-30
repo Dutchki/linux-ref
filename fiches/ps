@@ -1,0 +1,25 @@
+@@cat
+10 Processus
+@@desc
+Liste les processus (programmes en cours) avec leur PID, leur propriétaire et leur consommation.
+@@syntaxe
+ps [options]
+@@base
+aux :: tous les processus, avec utilisateur, %CPU, %RAM et commande
+-ef :: tous les processus, avec le PID du parent (PPID)
+-u alice :: ceux d'un utilisateur
+@@exemple
+ps aux | grep apache2 :: les processus d'Apache
+ps -ef --forest :: en arbre : qui a lancé qui
+@@ex
+ps aux --sort=-%mem | head -n 6 :: les 5 processus qui consomment le plus de RAM
+ps aux --sort=-%cpu | head -n 6 :: les 5 qui consomment le plus de CPU
+ps -o pid,user,%cpu,%mem,cmd -p 1234 :: infos choisies sur le PID 1234
+# Colonne STAT : R en cours · S en attente · D attente disque · Z zombie · T arrêté
+@@op
+--sort=-%mem :: trier (le - = ordre décroissant)
+-o colonnes :: choisir les colonnes affichées
+-p PID :: un processus précis
+--forest :: affichage en arbre
+@@voir
+top, pgrep, kill, pstree

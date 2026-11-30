@@ -1,0 +1,20 @@
+@@cat
+12 Système et matériel
+@@desc
+Éteint ou redémarre la machine, tout de suite ou à une heure donnée (les utilisateurs connectés sont prévenus). Même fiche : reboot, poweroff.
+@@syntaxe
+sudo shutdown [options] [heure]
+@@base
+-r now :: redémarrer maintenant
+-h now :: éteindre maintenant
++10 :: dans 10 minutes
+22:00 :: à 22 h
+-c :: annuler l'arrêt prévu
+@@exemple
+sudo reboot :: redémarrer
+sudo poweroff :: éteindre
+sudo shutdown -r +10 "Maintenance" :: redémarrage dans 10 min, avec un message
+@@ex
+! Sur un serveur distant, poweroff coupe ta connexion : personne ne pourra le rallumer (sauf iDRAC/iLO).
+@@voir
+systemctl reboot, who

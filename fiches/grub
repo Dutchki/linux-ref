@@ -1,0 +1,20 @@
+@@cat
+19 Serveurs (Apache, MySQL, GRUB)
+@@desc
+Le menu de démarrage. Réglages dans /etc/default/grub, puis update-grub pour les appliquer (régénère /boot/grub/grub.cfg).
+@@syntaxe
+sudo nano /etc/default/grub  →  sudo update-grub
+@@base
+GRUB_TIMEOUT=10 :: durée d'affichage du menu (secondes)
+GRUB_DEFAULT=0 :: entrée choisie par défaut (0 = la première)
+GRUB_CMDLINE_LINUX_DEFAULT="quiet" :: options du noyau (quiet = démarrage silencieux)
+@@exemple
+sudo cp /etc/default/grub /etc/default/grub.bak :: 1. sauvegarde
+sudo nano /etc/default/grub :: 2. modifier GRUB_TIMEOUT
+sudo update-grub :: 3. appliquer
+@@ex
+ls -l /boot :: les noyaux (vmlinuz), initrd et le dossier grub
+# Au démarrage : e = modifier l'entrée pour ce démarrage seulement, c = invite GRUB
+! Ne modifie jamais /boot/grub/grub.cfg à la main : il est réécrit par update-grub.
+@@voir
+systemd-analyze, uname

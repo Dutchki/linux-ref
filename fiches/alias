@@ -1,0 +1,15 @@
+@@cat
+18 Shell et scripts
+@@desc
+Crée un raccourci de commande. Pour le garder, l'écrire dans ~/.bashrc puis source ~/.bashrc.
+@@syntaxe
+alias nom='commande'
+@@exemple
+alias ll='ls -lah' :: ll devient ls -lah (pour cette session)
+echo "alias ll='ls -lah'" >> ~/.bashrc && source ~/.bashrc :: permanent
+@@ex
+alias :: liste tes alias
+unalias ll :: supprime un alias
+alias maj='sudo apt update && sudo apt upgrade -y' :: mise à jour en un mot
+@@voir
+history, bash

@@ -1,0 +1,22 @@
+@@cat
+15 SSH et transferts
+@@desc
+Le serveur SSH : configuration dans /etc/ssh/sshd_config (ou un fichier dans /etc/ssh/sshd_config.d/). Le service s'appelle ssh.
+@@syntaxe
+sudo nano /etc/ssh/sshd_config
+@@base
+PermitRootLogin no :: interdire la connexion directe en root
+PasswordAuthentication no :: clés seulement (tester la clé AVANT !)
+Port 2222 :: changer de port
+AllowUsers kamel alice :: seulement ces utilisateurs
+@@exemple
+sudo apt install openssh-server :: installer le serveur
+sudo sshd -t :: vérifier la syntaxe (rien = OK)
+sudo systemctl restart ssh :: appliquer
+@@ex
+sudo nano /etc/ssh/sshd_config.d/99-securite.conf :: méthode propre : un fichier à part
+systemctl status ssh :: vérifier que le service tourne
+sudo journalctl -u ssh -f :: voir les connexions en direct
+! Garde ta session SSH ouverte pendant que tu testes une nouvelle connexion dans un autre terminal.
+@@voir
+ssh, ufw, ssh-keygen

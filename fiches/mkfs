@@ -1,0 +1,18 @@
+@@cat
+13 Disques
+@@desc
+Formate une partition (crée un système de fichiers). Efface tout son contenu, sans confirmation. mkswap crée un espace d'échange.
+@@syntaxe
+sudo mkfs.TYPE [options] partition
+@@base
+mkfs.ext4 :: système de fichiers standard de Linux
+-L NOM :: étiquette du volume
+@@exemple
+sudo mkfs.ext4 -L DATA /dev/sdb1 :: formate sdb1 en ext4, étiquette DATA
+@@ex
+sudo mkfs.vfat -F 32 -n USB /dev/sdc1 :: FAT32, lisible par Windows (clé USB)
+sudo mkfs.xfs /dev/sdb1 :: XFS (Red Hat)
+sudo mkswap /dev/sdb2 && sudo swapon /dev/sdb2 :: créer et activer un swap
+! Vérifie la partition avec lsblk avant : une erreur de lettre efface le mauvais disque.
+@@voir
+fdisk, mount, blkid

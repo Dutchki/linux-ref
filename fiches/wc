@@ -1,0 +1,21 @@
+@@cat
+02 Lire et éditer
+@@desc
+Compte les lignes, les mots et les caractères.
+@@syntaxe
+wc [options] fichier...
+@@base
+-l :: nombre de lignes
+-w :: nombre de mots
+-c :: nombre d'octets
+@@exemple
+wc -l /etc/passwd :: nombre de comptes
+ls /etc | wc -l :: nombre de fichiers dans /etc
+@@ex
+grep -c "404" access.log :: (alternative) compter les lignes qui contiennent 404
+find . -name "*.log" | wc -l :: nombre de fichiers .log
+@@op
+-m :: nombre de caractères (accents comptés une fois)
+-L :: longueur de la plus longue ligne
+@@voir
+grep -c, sort, uniq

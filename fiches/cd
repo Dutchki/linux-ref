@@ -1,0 +1,22 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Change de dossier.
+@@syntaxe
+cd [dossier]
+@@base
+(rien) ou ~ :: ton dossier personnel (/home/kamel)
+.. :: le dossier parent
+- :: le dossier précédent (comme « retour »)
+/ :: la racine
+@@exemple
+cd /etc :: chemin absolu : part de la racine /
+cd Documents :: chemin relatif : part du dossier courant
+cd - :: retourne au dossier précédent
+@@ex
+cd ../.. :: remonte de deux niveaux
+cd ~/projet :: dossier projet de ton dossier perso
+cd "Mes Documents" :: guillemets si le nom contient un espace
+! Linux respecte la casse : Documents ≠ documents. Utilise Tab pour compléter.
+@@voir
+pwd, ls

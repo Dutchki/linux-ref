@@ -1,0 +1,24 @@
+@@cat
+13 Disques
+@@desc
+Partitionne un disque, en mode interactif. Rien n'est écrit sur le disque avant la touche w.
+@@syntaxe
+sudo fdisk [-l] disque
+@@base
+-l :: liste les disques et leurs partitions
+m :: aide (dans fdisk)
+n · d · p :: nouvelle partition · supprimer · afficher
+g :: nouvelle table GPT (disques modernes, plus de 2 To)
+w · q :: écrire et quitter · quitter SANS rien changer
+@@exemple
+sudo fdisk -l :: tous les disques
+sudo fdisk /dev/sdb :: puis g, n, Entrée ×3, w
+@@ex
+lsblk :: vérifier que la nouvelle partition sdb1 apparaît
+sudo cfdisk /dev/sdb :: même chose avec des menus
+! Vérifie trois fois la lettre du disque (sda = souvent ton système !).
+@@op
+t :: changer le type d'une partition (ex. : Linux LVM)
+o :: nouvelle table MBR (anciens systèmes)
+@@voir
+lsblk, mkfs, parted

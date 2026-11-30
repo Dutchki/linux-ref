@@ -1,0 +1,22 @@
+@@cat
+08 Droits
+@@desc
+Comment lire et calculer les droits Linux (rwx).
+@@base
+-rwxr-x--- :: type · propriétaire (rwx) · groupe (r-x) · autres (---)
+d · - · l :: dossier · fichier · lien symbolique
+r = 4 · w = 2 · x = 1 :: on additionne : rwx = 7, r-x = 5, rw- = 6, r-- = 4
+# Sur un fichier : r lire · w modifier · x exécuter
+# Sur un dossier : r lister · w créer/supprimer dedans · x entrer (cd)
+@@exemple
+ls -l fichier :: voir les droits
+stat -c '%a %A %U %G' fichier :: droits en chiffres et en lettres
+@@ex
+# Les règles à retenir :
+# 1. Supprimer un fichier dépend du droit w sur le DOSSIER, pas sur le fichier.
+# 2. Une seule catégorie s'applique : propriétaire, sinon groupe, sinon autres.
+# 3. root ignore les droits r et w.
+# 4. Un groupe ajouté ne compte qu'après reconnexion.
+# Spéciaux : SUID 4 (s propriétaire) · SGID 2 (s groupe) · sticky 1 (t ou T)
+@@voir
+chmod, chown, umask, setfacl

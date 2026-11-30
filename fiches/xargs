@@ -1,0 +1,21 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Transforme une liste (reçue par |) en arguments pour une autre commande. Sert quand la commande ne lit pas le |, comme rm.
+@@syntaxe
+commande | xargs [options] autre_commande
+@@base
+-0 :: noms séparés par un caractère nul (avec find -print0) : gère les espaces
+-I {} :: place chaque élément à l'endroit de {}
+-p :: demande confirmation avant d'exécuter
+@@exemple
+find . -name "*.tmp" | xargs rm -v :: supprime les fichiers trouvés
+find . -name "*.tmp" -print0 | xargs -0 rm -v :: idem, même avec des espaces dans les noms
+@@ex
+cat serveurs.txt | xargs -I {} ping -c 1 {} :: ping chaque serveur de la liste
+ls *.log | xargs -n 1 gzip :: compresse les logs un par un
+@@op
+-n 1 :: un élément par commande
+-r :: ne lance rien si la liste est vide
+@@voir
+find -exec, find -delete

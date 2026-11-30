@@ -1,0 +1,20 @@
+@@cat
+08 Droits
+@@desc
+Change le propriétaire et/ou le groupe d'un fichier.
+@@syntaxe
+sudo chown [options] propriétaire[:groupe] fichier...
+@@base
+alice:compta :: propriétaire alice, groupe compta
+:compta :: seulement le groupe
+-R :: récursif
+@@exemple
+sudo chown alice rapport.txt :: alice devient propriétaire
+sudo chown -R root:compta /srv/compta :: dossier de service : root + groupe
+sudo chown -R www-data:www-data /var/www/glpi :: donner un site à Apache
+@@op
+--reference=fichier :: copie le propriétaire d'un autre fichier
+-h :: modifie le lien symbolique lui-même, pas sa cible
+-v :: affiche les changements
+@@voir
+chmod, chgrp

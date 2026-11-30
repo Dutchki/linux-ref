@@ -1,0 +1,25 @@
+@@cat
+13 Disques
+@@desc
+Monte une partition dans un dossier (jusqu'au prochain redémarrage). umount la démonte. Pour un montage permanent : /etc/fstab.
+@@syntaxe
+sudo mount [options] partition dossier    ·    sudo umount dossier
+@@base
+-a :: monte tout ce qui est listé dans /etc/fstab
+-t type :: type de système de fichiers
+-o options :: ro (lecture seule), rw, remount…
+@@exemple
+sudo mkdir -p /mnt/data && sudo mount /dev/sdb1 /mnt/data :: monter un disque
+sudo umount /mnt/data :: le démonter
+sudo mount -a :: tester /etc/fstab (aucune sortie = OK)
+@@ex
+findmnt /mnt/data :: vérifier un point de montage
+sudo mount -o remount,ro / :: repasser la racine en lecture seule
+sudo mount -t cifs //srv-fic/partage /mnt/partage -o username=kamel :: monter un partage Windows (paquet cifs-utils)
+findmnt --verify :: vérifier la syntaxe de /etc/fstab
+! « target is busy » : un terminal ou un programme est encore dans le dossier (cd ailleurs).
+@@op
+umount -l :: démontage différé (quand le dossier n'est plus utilisé)
+findmnt :: tous les montages, en arbre
+@@voir
+fstab, lsblk, df

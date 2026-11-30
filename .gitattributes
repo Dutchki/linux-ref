@@ -1,0 +1,3 @@
+# Fins de ligne Linux partout, même si le dépôt est cloné ou modifié sous Windows
+* text=auto eol=lf
+*.png binary

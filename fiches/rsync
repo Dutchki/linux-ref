@@ -1,0 +1,28 @@
+@@cat
+15 SSH et transferts
+@@desc
+Synchronise des dossiers : ne copie que ce qui a changé. Idéal pour les sauvegardes, en local ou par SSH.
+@@syntaxe
+rsync [options] source/ destination/
+@@base
+-a :: mode archive (droits, dates, liens, récursif)
+-v · -h :: affiche les fichiers · tailles lisibles
+-z :: compresse pendant le transfert (réseau)
+--delete :: supprime ce qui n'existe plus à la source (miroir)
+-n :: simulation, ne change rien
+@@exemple
+rsync -avh projet/ /sauvegarde/projet/ :: sauvegarde locale
+rsync -avz projet/ kamel@192.168.1.140:/sauvegardes/projet/ :: vers un autre serveur
+@@ex
+rsync -avhn --delete src/ dst/ :: simuler un miroir avant de le faire
+rsync -avz --progress gros.iso kamel@srv:/tmp/ :: avec barre de progression
+rsync -avz -e "ssh -p 2222" src/ kamel@srv:/dst/ :: SSH sur un autre port
+rsync -av --exclude="*.log" site/ /sauv/site/ :: sans les logs
+! Le / final compte : src/ copie le CONTENU de src, src copie le DOSSIER src.
+@@op
+--progress :: barre de progression
+--exclude="motif" :: exclure
+-e "ssh -p 2222" :: options SSH
+--bwlimit=5000 :: limiter le débit (Ko/s)
+@@voir
+scp, cp -a, crontab

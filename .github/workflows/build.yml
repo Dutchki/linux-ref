@@ -1,0 +1,40 @@
+# À chaque modification d'une fiche ou du script : tests, puis
+# régénération automatique de install-ref.sh (commit fait par GitHub).
+name: Tests et install-ref.sh
+
+on:
+  push:
+    branches: [main]
+    paths: ['fiches/**', 'ref.sh', 'alias.txt', 'build.sh', 'tests/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Utiliser mawk, l'awk par défaut de Debian
+        run: |
+          sudo apt-get install -y mawk
+          sudo update-alternatives --set awk /usr/bin/mawk || true
+          awk -W version 2>&1 | head -n 1 || true
+
+      - name: Tests
+        run: bash tests/test.sh
+
+      - name: Régénérer install-ref.sh
+        if: github.event_name != 'pull_request'
+        run: |
+          bash build.sh
+          if ! git diff --quiet -- install-ref.sh; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add install-ref.sh
+            git commit -m "Regénère install-ref.sh"
+            git push
+          fi

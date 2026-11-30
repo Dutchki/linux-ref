@@ -1,0 +1,39 @@
+@@cat
+18 Shell et scripts
+@@desc
+Les bases des scripts bash : un fichier de commandes qui commence par #!/bin/bash.
+@@syntaxe
+nano script.sh  →  chmod +x script.sh  →  ./script.sh
+@@base
+#!/bin/bash :: 1re ligne obligatoire (le « shebang »)
+NOM="valeur" :: variable (pas d'espace autour du =)
+"$NOM" :: lire la variable (toujours entre guillemets)
+$1 · $2 · $# · $@ :: arguments · nombre · tous
+$? :: code de retour de la dernière commande (0 = succès)
+@@exemple
+| #!/bin/bash
+| DOSSIER="$1"
+| if [ -d "$DOSSIER" ]; then
+|     tar -czf "sauv-$(date +%F).tar.gz" "$DOSSIER"
+|     echo "Sauvegarde de $DOSSIER terminée"
+| else
+|     echo "Dossier introuvable : $DOSSIER"
+|     exit 1
+| fi
+@@ex
+| for user in alice bob chloe; do
+|     sudo usermod -aG compta "$user"
+| done
+| while read ligne; do echo "$ligne"; done < liste.txt
+| read -p "Ton nom : " NOM
+| set -euo pipefail          # arrête le script à la première erreur
+bash -x script.sh :: lance en mode débogage (affiche chaque ligne)
+export EDITOR=nano :: variable transmise aux programmes lancés
+@@op
+[ -f f ] · [ -d d ] :: fichier · dossier existe
+[ -z "$v" ] · [ -n "$v" ] :: texte vide · non vide
+-eq -ne -gt -lt -ge -le :: comparaisons de nombres
+= · != :: comparaisons de textes
+exit 1 :: quitter avec une erreur
+@@voir
+redirections, crontab, chmod +x

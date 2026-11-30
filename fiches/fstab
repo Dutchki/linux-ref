@@ -1,0 +1,26 @@
+@@cat
+13 Disques
+@@desc
+Le fichier /etc/fstab : les partitions montées automatiquement à chaque démarrage. Une ligne fausse peut bloquer le démarrage : sauvegarde-le et teste avant de redémarrer.
+@@syntaxe
+sudo nano /etc/fstab
+@@base
+1 · quoi :: UUID=… (sudo blkid pour le trouver)
+2 · où :: le point de montage (le dossier doit exister)
+3 · type :: ext4, xfs, swap, vfat, cifs…
+4 · options :: defaults, nofail (ne bloque pas si le disque manque), ro…
+5 · dump :: 0
+6 · vérification :: 1 pour /, 2 pour les autres, 0 pour aucune
+@@exemple
+sudo cp /etc/fstab /etc/fstab.bak :: 1. sauvegarde
+sudo blkid /dev/sdb1 :: 2. récupérer l'UUID
+sudo mkdir -p /mnt/data :: 3. créer le point de montage
+| UUID=3e52aa52-d549-485b-828f-918ab98a92f6  /mnt/data  ext4  defaults,nofail  0  2
+sudo systemctl daemon-reload && sudo mount -a :: 4. tester (aucune sortie = OK)
+@@ex
+| /dev/sdb2  none  swap  sw  0  0
+| //srv-fic/partage  /mnt/partage  cifs  credentials=/root/.smbcred,nofail  0  0
+findmnt --verify :: vérifier la syntaxe
+df -h /mnt/data :: vérifier que c'est monté
+@@voir
+mount, blkid, lsblk

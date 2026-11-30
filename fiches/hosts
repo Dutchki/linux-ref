@@ -1,0 +1,16 @@
+@@cat
+14 Réseau
+@@desc
+/etc/hosts : des noms locaux (IP puis nom), consultés avant le DNS. /etc/resolv.conf : le serveur DNS à interroger (souvent généré automatiquement).
+@@syntaxe
+sudo nano /etc/hosts    ·    cat /etc/resolv.conf
+@@exemple
+| 192.168.1.130   support.kamel.lan   srv-glpi
+echo "192.168.1.130 srv-glpi" | sudo tee -a /etc/hosts :: ajouter une ligne
+getent hosts srv-glpi :: vérifier que le nom est reconnu
+@@ex
+cat /etc/resolv.conf :: la ligne nameserver = le serveur DNS utilisé
+# Sous Windows, le même fichier : C:\Windows\System32\drivers\etc\hosts
+! resolv.conf est souvent réécrit par NetworkManager : change le DNS avec nmcli.
+@@voir
+dig, nmcli

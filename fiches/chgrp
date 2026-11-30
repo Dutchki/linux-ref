@@ -1,0 +1,12 @@
+@@cat
+08 Droits
+@@desc
+Change seulement le groupe. Le propriétaire d'un fichier peut le faire sans sudo, vers un groupe dont il est membre.
+@@syntaxe
+chgrp [options] groupe fichier...
+@@base
+-R :: récursif
+@@exemple
+chgrp compta bilan.txt :: bilan.txt appartient maintenant au groupe compta
+@@voir
+chown

@@ -1,0 +1,26 @@
+@@cat
+19 Serveurs (Apache, MySQL, GRUB)
+@@desc
+Le serveur web Apache (paquet apache2). Sites dans /etc/apache2/sites-available/, activés par un lien dans sites-enabled/. Les fichiers doivent finir par .conf.
+@@syntaxe
+sudo a2ensite site.conf  →  sudo apache2ctl configtest  →  sudo systemctl reload apache2
+@@base
+a2ensite · a2dissite :: activer · désactiver un site
+a2enmod · a2dismod :: activer · désactiver un module (rewrite, ssl…)
+a2enconf · a2disconf :: activer · désactiver une configuration
+apache2ctl configtest :: vérifier la syntaxe (Syntax OK)
+@@exemple
+sudo a2ensite support.kamel.lan.conf && sudo a2dissite 000-default.conf :: activer son site
+sudo a2enmod rewrite :: activer la réécriture d'URL
+sudo apache2ctl configtest && sudo systemctl reload apache2 :: vérifier puis appliquer
+@@ex
+sudo apache2ctl -S :: les sites (virtual hosts) actifs
+sudo tail -f /var/log/apache2/error.log :: erreurs en direct
+sudo tail -f /var/log/apache2/access.log :: visites en direct
+| <VirtualHost *:80>
+|     ServerName support.kamel.lan
+|     DocumentRoot /var/www/glpi/public
+| </VirtualHost>
+# Le serveur tourne sous l'utilisateur www-data : chown -R www-data:www-data pour ses fichiers
+@@voir
+systemctl, curl, ufw

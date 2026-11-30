@@ -1,0 +1,26 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Crée un groupe (méthode Debian). Sur la même fiche : groupmod (modifier), delgroup (supprimer), gpasswd (membres) et les versions bas niveau groupadd / groupdel.
+@@syntaxe
+sudo addgroup [options] groupe
+@@base
+--system :: groupe système (GID < 1000)
+--gid 2000 :: impose le GID
+@@exemple
+sudo addgroup compta :: crée le groupe compta
+sudo groupmod -n rh RH :: renomme RH en rh (nouveau nom d'abord, groupe actuel en dernier)
+sudo delgroup --only-if-empty compta :: supprime seulement s'il est vide
+@@ex
+sudo gpasswd -a alice compta :: ajoute alice au groupe
+sudo gpasswd -d alice compta :: retire alice du groupe
+getent group compta :: compta:x:1001:alice,bob
+sudo groupadd -g 2000 projet :: version bas niveau
+@@op
+groupmod -n nom :: renommer
+groupmod -g 2000 :: changer le GID (les fichiers ne suivent pas !)
+delgroup --only-if-empty :: refuse si le groupe a des membres
+gpasswd -A alice :: alice devient administratrice du groupe
+# Fichiers : /etc/group (groupe:x:GID:membres) et /etc/gshadow
+@@voir
+adduser, usermod -aG, groups

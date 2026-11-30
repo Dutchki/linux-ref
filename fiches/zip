@@ -1,0 +1,19 @@
+@@cat
+05 Archives
+@@desc
+Le format .zip, compatible avec Windows (paquets zip et unzip).
+@@syntaxe
+zip [options] archive.zip fichiers...    ·    unzip archive.zip
+@@base
+-r :: zipper un dossier entier
+unzip -l :: lister le contenu
+unzip -d dossier :: extraire dans un dossier
+@@exemple
+zip -r projet.zip projet/ :: crée projet.zip
+unzip projet.zip -d /tmp/projet :: extrait dans /tmp/projet
+@@op
+-e :: protège l'archive par un mot de passe
+-q :: silencieux
+unzip -o :: écrase sans demander
+@@voir
+tar, gzip

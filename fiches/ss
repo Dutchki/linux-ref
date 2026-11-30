@@ -1,0 +1,24 @@
+@@cat
+14 Réseau
+@@desc
+Les ports ouverts et les connexions en cours. Remplace netstat.
+@@syntaxe
+ss [options]
+@@base
+-t · -u :: TCP · UDP
+-l :: seulement les ports en écoute
+-p :: avec le programme (sudo)
+-n :: numéros de port au lieu des noms
+@@exemple
+sudo ss -tulpn :: tous les ports en écoute et quel programme les ouvre
+sudo ss -tulpn | grep :80 :: qui écoute sur le port 80
+@@ex
+ss -tn state established :: les connexions TCP établies
+ss -s :: résumé statistique
+ss -tn dst 192.168.1.1 :: les connexions vers une adresse
+# 0.0.0.0:22 = écoute sur toutes les cartes · 127.0.0.1:3306 = seulement en local
+@@op
+-a :: toutes les sockets (écoute + connexions)
+-4 · -6 :: IPv4 · IPv6
+@@voir
+ufw, lsof, curl

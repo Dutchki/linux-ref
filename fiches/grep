@@ -1,0 +1,38 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Affiche les lignes qui contiennent un mot ou un motif.
+@@syntaxe
+grep [options] "motif" fichier...    ou    commande | grep "motif"
+@@base
+-i :: ignore la casse (majuscules/minuscules)
+-v :: inverse : les lignes qui NE contiennent PAS le motif
+-n :: affiche les numéros de ligne
+-c :: compte les lignes trouvées
+-r :: cherche dans tous les fichiers d'un dossier
+-E :: motifs étendus : | (ou), + , ? …
+@@exemple
+grep "kamel" /etc/passwd :: la ligne du compte kamel
+grep -E "compta|rh" /etc/group :: les lignes avec compta OU rh
+history | grep apt :: tes anciennes commandes apt
+@@ex
+grep -v "^#" /etc/ssh/sshd_config | grep -v "^$" :: le fichier sans commentaires ni lignes vides
+grep -rn "Listen" /etc/apache2/ :: où est configuré le port d'Apache, avec numéros de ligne
+grep -c "404" access.log :: combien de lignes contiennent 404
+grep -i "error" /var/log/syslog :: error, ERROR, Error…
+grep -w "rh" /etc/group :: le mot rh entier (pas « chrony », « rhel »…)
+grep -A 3 "Failed" fichier.log :: la ligne trouvée + les 3 suivantes
+grep -l "PermitRootLogin" /etc/ssh/* :: seulement les noms des fichiers qui contiennent le mot
+grep -oE "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" access.log | sort -u :: toutes les adresses IP, sans doublon
+@@op
+-w :: mot entier seulement
+-x :: ligne entière seulement
+-l · -L :: noms des fichiers qui contiennent · ne contiennent pas
+-o :: affiche seulement la partie trouvée
+-A 3 · -B 3 · -C 3 :: 3 lignes après · avant · autour
+-F :: motif pris littéralement (pas d'expression régulière)
+-h :: n'affiche pas le nom du fichier (avec -r)
+--color=auto :: surligne le motif (actif par défaut)
+# Motifs : ^mot = début de ligne · mot$ = fin de ligne · . = un caractère · .* = n'importe quoi
+@@voir
+egrep, sed, awk, find

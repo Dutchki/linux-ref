@@ -1,0 +1,22 @@
+@@cat
+02 Lire et éditer
+@@desc
+Compare deux fichiers ligne par ligne. Rien ne s'affiche s'ils sont identiques.
+@@syntaxe
+diff [options] fichier1 fichier2
+@@base
+-u :: format unifié (lignes - supprimées, + ajoutées)
+-y :: côte à côte
+-q :: dit seulement s'ils sont différents
+@@exemple
+diff -u /etc/fstab.bak /etc/fstab :: ce qui a changé depuis la sauvegarde
+@@ex
+diff -y --suppress-common-lines a.txt b.txt :: côte à côte, seulement les différences
+diff -rq dossier1 dossier2 :: compare deux dossiers
+@@op
+-r :: compare des dossiers récursivement
+-i :: ignore la casse
+-w :: ignore les espaces
+--color :: en couleur
+@@voir
+cmp, sha256sum

@@ -1,0 +1,20 @@
+@@cat
+12 Système et matériel
+@@desc
+Qui est connecté. Même fiche : w (et ce qu'ils font), last (historique des connexions), whoami.
+@@syntaxe
+who    ·    w    ·    last [-n N]
+@@base
+who :: utilisateurs connectés, terminal, origine (IP)
+w :: pareil + ce que fait chacun + charge
+last -n 10 :: les 10 dernières connexions
+whoami :: ton nom d'utilisateur
+@@exemple
+w :: qui est connecté et ce qu'il fait
+last -n 5 :: historique récent
+@@ex
+who -b :: date du dernier démarrage
+last reboot | head -n 5 :: les derniers redémarrages
+last alice :: les connexions d'alice
+@@voir
+pkill -u, journalctl -u ssh

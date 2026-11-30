@@ -1,0 +1,18 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Remplace ou supprime des caractères, un par un.
+@@syntaxe
+commande | tr [options] ENSEMBLE1 [ENSEMBLE2]
+@@base
+'a-z' 'A-Z' :: minuscules en majuscules
+-d :: supprime les caractères
+-s :: réduit les répétitions (plusieurs espaces → un seul)
+@@exemple
+echo kamel | tr 'a-z' 'A-Z' :: KAMEL
+echo "$PATH" | tr ':' '\n' :: un dossier du PATH par ligne
+@@ex
+cat fichier | tr -d '\r' > propre.txt :: enlève les retours chariot Windows
+echo "a    b" | tr -s ' ' :: « a b »
+@@voir
+sed

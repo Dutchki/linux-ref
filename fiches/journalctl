@@ -1,0 +1,38 @@
+@@cat
+11 Services et journaux
+@@desc
+Lit les journaux de systemd : services, noyau, connexions, sudo… Sous Debian 13, c'est le journal principal (pas de /var/log/syslog ni auth.log par défaut).
+@@syntaxe
+sudo journalctl [options]
+@@base
+-f :: suit en direct (Ctrl+C pour arrêter)
+-u service :: un seul service
+-b :: depuis le dernier démarrage (-b -1 = le précédent)
+-p err :: seulement les erreurs et plus grave
+-n 50 :: les 50 dernières lignes
+--since "1 hour ago" :: depuis une date
+@@exemple
+sudo journalctl -u apache2 -f :: les messages d'Apache en direct
+sudo journalctl -b -p err :: les erreurs depuis le démarrage
+sudo journalctl -u ssh -n 20 --no-pager :: les 20 derniers messages de SSH
+@@ex
+sudo journalctl -u ssh | grep "Failed password" :: les connexions SSH ratées
+sudo journalctl --since today :: aujourd'hui
+sudo journalctl --since "2026-11-30 10:00" --until "2026-11-30 11:00" :: une plage horaire
+sudo journalctl -k :: seulement les messages du noyau (comme dmesg)
+journalctl --list-boots :: la liste des démarrages
+sudo journalctl -xeu apache2 :: la fin du journal d'un service, avec explications
+logger "TP terminé par Kamel" :: écrire soi-même un message dans le journal
+sudo journalctl --disk-usage :: place prise par les journaux
+sudo journalctl --vacuum-time=7d :: supprime les journaux de plus de 7 jours
+@@op
+--no-pager :: tout afficher d'un coup
+-r :: plus récents en premier
+-g motif :: filtrer comme grep
+-x :: ajoute des explications
+-e :: va directement à la fin
+-o short-iso :: dates au format ISO
+_UID=1000 :: messages d'un utilisateur
+# Priorités : emerg alert crit err warning notice info debug
+@@voir
+systemctl, dmesg, tail -f

@@ -1,0 +1,21 @@
+@@cat
+10 Processus
+@@desc
+Envoie un signal à un processus, par son PID. Par défaut : TERM, une demande polie de s'arrêter.
+@@syntaxe
+kill [-signal] PID...
+@@base
+(rien) ou -15 :: TERM : arrêt propre (le programme peut enregistrer)
+-9 :: KILL : arrêt immédiat, sans nettoyage
+-1 :: HUP : recharger la configuration (selon le programme)
+-l :: liste des signaux
+@@exemple
+kill 2481 :: arrête proprement le processus 2481
+kill -9 2481 :: s'il ne répond pas
+@@ex
+kill $(pgrep -f script.sh) :: arrête un script par son nom
+kill -STOP 2481 :: met en pause
+kill -CONT 2481 :: reprend
+! Essaie toujours kill avant kill -9.
+@@voir
+pkill, killall, pgrep, ps

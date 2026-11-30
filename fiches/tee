@@ -1,0 +1,16 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Écrit ce qu'il reçoit dans un fichier ET l'affiche à l'écran (comme un raccord en T). Sert surtout à écrire dans un fichier protégé avec sudo.
+@@syntaxe
+commande | tee [options] fichier
+@@base
+-a :: ajoute à la fin au lieu d'écraser
+@@exemple
+echo "192.168.1.130 srv-glpi" | sudo tee -a /etc/hosts :: écrire dans un fichier de root
+@@ex
+sudo apt update | tee maj.log :: voir le résultat et le garder dans un fichier
+echo 'Acquire::ForceIPv4 "true";' | sudo tee /etc/apt/apt.conf.d/99ipv4 :: créer un fichier de config
+! « sudo echo … > /etc/fichier » ne marche pas : la redirection est faite par ton shell, pas par sudo.
+@@voir
+redirections

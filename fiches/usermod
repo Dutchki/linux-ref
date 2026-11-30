@@ -1,0 +1,30 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Modifie un utilisateur existant. Le nom de l'utilisateur est toujours le dernier mot.
+@@syntaxe
+sudo usermod [options] utilisateur
+@@base
+-aG g1,g2 :: ajoute à des groupes, en gardant les autres
+-L · -U :: verrouille · déverrouille le compte
+-s /bin/bash :: change le shell
+-d dossier -m :: change le dossier personnel et y déplace les fichiers
+@@exemple
+sudo usermod -aG sudo alice :: donne les droits sudo (alice doit se reconnecter)
+sudo usermod -L david :: bloque le compte de david
+@@ex
+sudo usermod -aG compta,rh david :: ajoute à deux groupes d'un coup
+sudo usermod -l alice2 alice :: renomme le compte (le dossier ne change pas)
+sudo usermod -s /usr/sbin/nologin svc :: interdit la connexion
+sudo usermod -e 2026-12-31 stagiaire :: date d'expiration
+! Sans -a, -G REMPLACE tous les groupes secondaires : l'utilisateur perd les autres.
+! Les nouveaux groupes ne comptent qu'à la prochaine connexion.
+@@op
+-G g1,g2 :: remplace la liste des groupes secondaires
+-g groupe :: change le groupe principal
+-l nouveau :: renomme le compte
+-u 1500 :: change l'UID (les fichiers ne suivent pas !)
+-c "texte" :: change le commentaire
+-e AAAA-MM-JJ :: date d'expiration
+@@voir
+adduser, deluser, id, groups

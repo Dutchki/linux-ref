@@ -1,0 +1,14 @@
+@@cat
+10 Processus
+@@desc
+Les processus en arbre. systemd (PID 1) est la racine de tout.
+@@syntaxe
+pstree [options]
+@@base
+-p :: avec les PID
+-u :: avec les changements d'utilisateur
+@@exemple
+pstree -p | head -n 20 :: le début de l'arbre
+pstree -p alice :: les processus d'alice
+@@voir
+ps -ef --forest

@@ -1,0 +1,23 @@
+@@cat
+14 Réseau
+@@desc
+Teste si une machine répond (paquets ICMP). Sous Linux, ne s'arrête pas tout seul : Ctrl+C ou -c.
+@@syntaxe
+ping [options] machine
+@@base
+-c 4 :: envoie 4 paquets puis s'arrête
+-4 · -6 :: forcer IPv4 · IPv6
+@@exemple
+ping -c 3 192.168.1.254 :: tester la passerelle
+ping -c 3 8.8.8.8 :: tester internet (sans DNS)
+ping -c 3 debian.org :: tester internet ET le DNS
+@@ex
+ping -c 100 -i 0.2 192.168.1.254 :: 100 paquets rapides, pour voir les pertes
+! Un ping qui échoue ne prouve pas que la machine est éteinte : beaucoup de serveurs ignorent les pings.
+@@op
+-i 0.5 :: intervalle entre les paquets
+-W 2 :: attendre 2 s maximum par réponse
+-I ens33 :: sortir par cette carte
+-s 1400 :: taille des paquets
+@@voir
+traceroute, ip route, dig

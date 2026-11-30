@@ -1,0 +1,15 @@
+@@cat
+08 Droits
+@@desc
+Le masque qui retire des droits aux fichiers et dossiers au moment de leur création. On part de 666 (fichiers) et 777 (dossiers).
+@@syntaxe
+umask [valeur]
+@@base
+-S :: affiche le masque en lettres
+@@exemple
+umask :: 0002 sous Debian 13 : fichiers en 664, dossiers en 775
+umask 027 :: pour cette session : fichiers 640, dossiers 750
+@@ex
+echo "umask 027" >> ~/.bashrc :: rendre le réglage permanent pour toi
+@@voir
+chmod

@@ -1,0 +1,28 @@
+@@cat
+14 Réseau
+@@desc
+Parle à un serveur web (HTTP/HTTPS) : tester un site, une API, télécharger.
+@@syntaxe
+curl [options] URL
+@@base
+-I :: seulement les en-têtes (le code de réponse)
+-L :: suit les redirections
+-o fichier · -O :: enregistre sous ce nom · avec le nom d'origine
+-v :: tout le détail de l'échange
+@@exemple
+curl http://localhost :: la page renvoyée par le serveur local
+curl -I http://support.kamel.lan :: HTTP/1.1 200 OK
+curl -LO https://exemple.com/fichier.tar.gz :: télécharger un fichier
+@@ex
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost :: seulement le code HTTP (pour un script)
+curl -k https://192.168.1.130 :: ignore un certificat auto-signé
+curl ifconfig.me :: ton adresse IP publique
+# Codes : 200 OK · 301/302 redirection · 403 interdit · 404 introuvable · 500 erreur serveur
+@@op
+-s :: silencieux
+-k :: n'arrête pas sur un certificat invalide
+-X POST -d "a=1" :: envoyer des données
+-H "Header: valeur" :: ajouter un en-tête
+-u user:mdp :: authentification
+@@voir
+wget, ss

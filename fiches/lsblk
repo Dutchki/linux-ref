@@ -1,0 +1,17 @@
+@@cat
+13 Disques
+@@desc
+Les disques et leurs partitions, en arbre : taille, type, point de montage.
+@@syntaxe
+lsblk [options]
+@@base
+-f :: système de fichiers, étiquette, UUID, espace libre
+@@exemple
+lsblk :: sda (1er disque), sdb (2e), et leurs partitions
+lsblk -f :: avec le type (ext4, swap…) et l'UUID
+@@ex
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS :: colonnes choisies
+lsblk -d :: les disques seulement, sans les partitions
+# sda = 1er disque · sda1 = sa 1re partition · nvme0n1p1 = 1re partition d'un SSD NVMe
+@@voir
+blkid, fdisk, df

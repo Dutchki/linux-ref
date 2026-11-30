@@ -1,0 +1,28 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Crée un utilisateur complet (méthode Debian) : dossier personnel, groupe du même nom, mot de passe demandé. Avec deux noms, ajoute un utilisateur existant à un groupe.
+@@syntaxe
+sudo adduser [options] utilisateur    ·    sudo adduser utilisateur groupe
+@@base
+--uid 1002 :: impose le numéro d'utilisateur
+--ingroup groupe :: groupe principal (au lieu d'un groupe à son nom)
+--shell /bin/bash :: shell de connexion
+--system :: compte système, pour un service (UID < 1000)
+@@exemple
+sudo adduser alice :: crée alice (questions interactives, Entrée pour passer)
+sudo adduser alice compta :: ajoute alice au groupe compta
+@@ex
+sudo adduser --comment "Alice Martin" alice :: avec le nom complet
+sudo adduser --disabled-password svc-backup :: compte sans mot de passe (connexion par clé SSH)
+sudo adduser --system --group --no-create-home monservice :: compte de service
+sudo adduser --home /data/bob bob :: dossier personnel ailleurs
+@@op
+--home dossier :: dossier personnel
+--no-create-home :: pas de dossier personnel
+--disabled-password :: pas de mot de passe (clé SSH seulement)
+--comment "texte" :: nom complet / commentaire
+--group :: (avec --system) crée aussi un groupe du même nom
+# Le modèle du dossier personnel est /etc/skel
+@@voir
+useradd, usermod, deluser, passwd

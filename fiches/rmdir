@@ -1,0 +1,16 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Supprime un dossier VIDE uniquement. C'est une sécurité : il refuse si le dossier contient quelque chose.
+@@syntaxe
+rmdir [options] dossier...
+@@base
+-v :: affiche ce qui est supprimé
+-p :: supprime aussi les dossiers parents s'ils deviennent vides
+@@exemple
+rmdir -v ancien :: supprime le dossier vide ancien
+@@ex
+rmdir -p a/b/c :: supprime c, puis b, puis a s'ils sont vides
+! « Le dossier n'est pas vide » : il contient peut-être des fichiers cachés (ls -a). Utilise rm -r.
+@@voir
+rm, mkdir

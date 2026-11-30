@@ -1,0 +1,29 @@
+@@cat
+02 Lire et éditer
+@@desc
+Éditeur de texte simple dans le terminal. Les raccourcis sont rappelés en bas de l'écran (^ = Ctrl, M- = Alt).
+@@syntaxe
+nano [options] fichier
+@@base
+Ctrl+O puis Entrée :: enregistrer
+Ctrl+X :: quitter (propose d'enregistrer)
+Ctrl+W :: chercher
+Ctrl+K · Ctrl+U :: couper la ligne · coller
+@@exemple
+nano notes.txt :: ouvre (ou crée) notes.txt
+sudo nano /etc/hosts :: fichier système : il faut sudo
+nano -l /etc/apache2/apache2.conf :: avec les numéros de ligne
+@@ex
+nano +226 /etc/apache2/apache2.conf :: ouvre directement à la ligne 226
+echo "set linenumbers" >> ~/.nanorc :: numéros de ligne à chaque ouverture
+@@op
+-l :: numéros de ligne
+-m :: active la souris
+Alt+N :: affiche / masque les numéros de ligne
+Ctrl+_ :: aller à une ligne
+Ctrl+\ :: chercher et remplacer
+Alt+U · Alt+E :: annuler · rétablir
+Alt+A :: commencer une sélection (puis Ctrl+K pour couper)
+Ctrl+C :: position du curseur (ligne, colonne)
+@@voir
+cat, less, sed

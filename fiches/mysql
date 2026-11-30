@@ -1,0 +1,28 @@
+@@cat
+19 Serveurs (Apache, MySQL, GRUB)
+@@desc
+Le client MySQL / MariaDB. Une instruction SQL = une ligne qui finit par ; (\c pour annuler une instruction en cours, EXIT; pour quitter).
+@@syntaxe
+mysql -u utilisateur -p [base]
+@@base
+sudo mysql :: se connecter en root (Debian)
+-u · -p :: utilisateur · demander le mot de passe
+mysqldump :: sauvegarder une base dans un fichier .sql
+@@exemple
+| CREATE DATABASE glpi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+| CREATE USER 'glpi_admin'@'localhost' IDENTIFIED BY 'MotDePasse';
+| GRANT ALL PRIVILEGES ON glpi.* TO 'glpi_admin'@'localhost';
+| FLUSH PRIVILEGES;
+mysql -u glpi_admin -p glpi :: tester la connexion du nouvel utilisateur
+@@ex
+| SHOW DATABASES;   USE glpi;   SHOW TABLES;
+| SELECT user, host FROM mysql.user;
+| SHOW GRANTS FOR 'glpi_admin'@'localhost';
+| ALTER USER 'glpi_admin'@'localhost' IDENTIFIED BY 'NouveauMdp';
+| DROP USER 'glpi_admin'@'localhost';
+sudo mysqldump glpi > glpi-$(date +%F).sql :: sauvegarder la base
+sudo mysql glpi < glpi-2026-11-30.sql :: restaurer
+sudo mysql_secure_installation :: sécuriser après l'installation
+! MySQL 8 : créer l'utilisateur (CREATE USER) avant le GRANT. Pas de IDENTIFIED BY dans GRANT.
+@@voir
+systemctl, apache

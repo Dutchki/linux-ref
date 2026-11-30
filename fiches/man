@@ -1,0 +1,18 @@
+@@cat
+18 Shell et scripts
+@@desc
+Le manuel complet d'une commande (q pour quitter, /mot pour chercher). Même fiche : --help, apropos, whatis.
+@@syntaxe
+man [section] commande
+@@base
+man ls :: le manuel de ls
+ls --help :: l'aide courte
+apropos mot · man -k mot :: chercher une commande par mot-clé
+whatis ls :: description en une ligne
+@@exemple
+man 5 sudoers :: section 5 = format des fichiers de config
+apropos partition :: quelles commandes parlent de partitions
+@@ex
+# Sections : 1 commandes · 5 fichiers de config · 8 commandes d'administration
+@@voir
+history

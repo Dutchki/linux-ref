@@ -1,0 +1,20 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Crée un fichier vide, ou met à jour la date d'un fichier existant (sans toucher à son contenu).
+@@syntaxe
+touch [options] fichier...
+@@base
+-c :: ne crée pas le fichier s'il n'existe pas
+@@exemple
+touch notes.txt :: crée notes.txt s'il n'existe pas
+touch fichier{1..5}.txt :: crée fichier1.txt à fichier5.txt
+@@ex
+touch -d "2026-01-01 08:00" vieux.txt :: change la date du fichier
+touch -r modele.txt copie.txt :: donne à copie.txt la date de modele.txt
+@@op
+-d "date" :: utiliser cette date au lieu de maintenant
+-r fichier :: copier la date d'un autre fichier
+-a · -m :: changer seulement la date d'accès · de modification
+@@voir
+nano, ls, stat

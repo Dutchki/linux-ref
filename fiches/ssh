@@ -1,0 +1,31 @@
+@@cat
+15 SSH et transferts
+@@desc
+Connexion sécurisée à distance. Le serveur (paquet openssh-server) s'appelle ssh sous Debian.
+@@syntaxe
+ssh [options] utilisateur@machine [commande]
+@@base
+-p 2222 :: port non standard
+-i clé :: utiliser une clé précise
+-v :: détails de la connexion (pour dépanner)
+@@exemple
+ssh kamel@192.168.1.130 :: se connecter
+ssh -p 2220 bandit0@bandit.labs.overthewire.org :: port spécial
+@@ex
+ssh kamel@srv "df -h" :: lancer une seule commande à distance
+ssh -L 8080:localhost:80 kamel@srv :: tunnel : http://localhost:8080 ouvre le site du serveur
+ssh -J kamel@rebond kamel@srv-interne :: passer par une machine de rebond
+# Raccourci dans ~/.ssh/config :
+| Host glpi
+|     HostName 192.168.1.130
+|     User kamel
+|     Port 22
+ssh glpi :: utilise le raccourci
+! « REMOTE HOST IDENTIFICATION HAS CHANGED » : la clé du serveur a changé. Si c'est normal (serveur réinstallé) : ssh-keygen -R IP
+@@op
+-L · -R :: tunnel local · distant
+-J :: machine de rebond
+-o StrictHostKeyChecking=no :: ne pas demander de confirmer l'empreinte (labo seulement)
+~. :: (taper Entrée puis ~.) couper une session bloquée
+@@voir
+ssh-keygen, scp, rsync, sshd

@@ -1,0 +1,31 @@
+@@cat
+16 Pare-feu
+@@desc
+Pare-feu simple (paquet ufw). Par défaut une fois activé : tout ce qui entre est bloqué, tout ce qui sort est autorisé.
+@@syntaxe
+sudo ufw [action] [règle]
+@@base
+status numbered :: état et règles numérotées
+allow OpenSSH :: autoriser SSH (À FAIRE AVANT enable)
+allow 80/tcp :: autoriser un port
+deny 23 :: bloquer un port
+enable · disable :: activer · désactiver
+delete N :: supprimer la règle numéro N
+@@exemple
+sudo ufw allow OpenSSH && sudo ufw enable :: activer sans se couper
+sudo ufw allow 'Apache Full' :: ports 80 et 443
+sudo ufw status numbered :: vérifier
+@@ex
+sudo ufw allow from 192.168.1.0/24 to any port 22 :: SSH seulement depuis le réseau local
+sudo ufw allow from 192.168.1.20 to any port 3306 :: MySQL pour une seule machine
+sudo ufw limit OpenSSH :: limite les tentatives répétées (anti force brute)
+sudo ufw app list :: les applications connues
+sudo ufw default deny incoming :: politique par défaut
+sudo ufw reload :: recharger les règles
+! Autorise OpenSSH avant ufw enable, sinon tu coupes ta propre connexion SSH.
+@@op
+status verbose :: avec les politiques par défaut
+reset :: tout remettre à zéro
+logging on :: journaliser les paquets bloqués
+@@voir
+ss, sshd

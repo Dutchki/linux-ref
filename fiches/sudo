@@ -1,0 +1,26 @@
+@@cat
+09 root et sudo
+@@desc
+Lance une commande avec les droits root, avec TON mot de passe. Les autorisations sont dans /etc/sudoers (et /etc/sudoers.d/). Chaque utilisation est journalisée.
+@@syntaxe
+sudo [options] commande
+@@base
+-i :: ouvre un shell root complet (comme su -)
+-s :: ouvre un shell root en gardant ton dossier courant
+-u alice :: lance la commande en tant qu'alice
+-l :: ce que tu as le droit de faire
+@@exemple
+sudo apt update :: commande d'administration
+sudo !! :: relance la dernière commande avec sudo
+@@ex
+sudo -u www-data php /var/www/glpi/bin/console :: en tant qu'utilisateur du serveur web
+sudo -k :: oublie le mot de passe mémorisé (le redemande la prochaine fois)
+sudo journalctl | grep sudo :: qui a utilisé sudo, et pour quoi
+echo "texte" | sudo tee -a /etc/fichier :: écrire dans un fichier protégé
+! « sudo cd » ne marche pas : cd est une commande interne du shell. Utilise sudo -i.
+@@op
+-e fichier :: modifie un fichier en root avec ton éditeur (sudoedit)
+-k :: oublie le mot de passe mémorisé
+-E :: garde tes variables d'environnement
+@@voir
+su, visudo, usermod -aG sudo

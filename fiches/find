@@ -1,0 +1,45 @@
+@@cat
+04 Chercher
+@@desc
+Cherche des fichiers en direct, dans un dossier et tous ses sous-dossiers, selon des critères (nom, type, taille, date, propriétaire…).
+@@syntaxe
+find [où] [critères] [action]
+@@base
+-name "*.log" :: par nom (casse respectée, guillemets obligatoires avec *)
+-iname "*.LOG" :: par nom, sans tenir compte de la casse
+-type f · -type d :: fichiers · dossiers seulement
+-size +100M :: plus de 100 Mo (k, M, G)
+-mtime -7 :: modifiés il y a moins de 7 jours
+-delete :: supprime ce qui est trouvé
+@@exemple
+find ~ -name "*.txt" :: tous les .txt de ton dossier perso
+sudo find / -type f -size +500M 2>/dev/null :: les fichiers de plus de 500 Mo
+find . -name "*.tmp" -delete :: supprime tous les .tmp du dossier courant
+@@ex
+find /var/log -name "*.log" -mtime +30 :: logs de plus de 30 jours
+sudo find / -user alice 2>/dev/null :: tous les fichiers d'alice
+sudo find / -nouser 2>/dev/null :: les fichiers orphelins (propriétaire supprimé)
+find /srv -perm 777 :: les fichiers ouverts à tous (risque de sécurité)
+find . -empty -type d :: les dossiers vides
+find . -name "*.log" -exec gzip {} \; :: compresse chaque .log trouvé
+find . -name "*.sh" -exec chmod +x {} + :: rend tous les scripts exécutables en une fois
+find /etc -maxdepth 1 -name "*.conf" :: sans descendre dans les sous-dossiers
+! Teste toujours sans -delete d'abord, pour voir la liste de ce qui serait supprimé.
+@@op
+-user nom · -group nom :: par propriétaire · par groupe
+-uid 1002 :: par numéro d'utilisateur
+-nouser · -nogroup :: propriétaire · groupe qui n'existe plus
+-perm 644 :: avec ces droits exacts
+-mmin -60 :: modifiés il y a moins de 60 minutes
+-newer fichier :: plus récents que ce fichier
+-empty :: fichiers ou dossiers vides
+-maxdepth 1 :: profondeur maximale
+-path "*/cache/*" :: par chemin
+-not -name :: négation (ou !), ex. : -not -name "*.conf"
+-o :: OU entre deux critères
+-exec cmd {} \; :: lance cmd sur chaque résultat ({} = le fichier)
+-exec cmd {} + :: lance cmd une seule fois avec tous les résultats
+-print0 :: séparateur nul, à combiner avec xargs -0
+2>/dev/null :: masque les « Permission non accordée »
+@@voir
+locate, grep -r, xargs

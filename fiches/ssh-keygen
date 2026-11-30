@@ -1,0 +1,23 @@
+@@cat
+15 SSH et transferts
+@@desc
+Crée une paire de clés SSH pour se connecter sans mot de passe. La clé privée reste sur ton PC, la clé publique va sur le serveur. ssh-copy-id l'envoie.
+@@syntaxe
+ssh-keygen -t ed25519    ·    ssh-copy-id utilisateur@machine
+@@base
+-t ed25519 :: type de clé recommandé
+-C "commentaire" :: pour reconnaître la clé
+-f fichier :: nom du fichier de clé
+-R machine :: supprime une ancienne empreinte de known_hosts
+@@exemple
+ssh-keygen -t ed25519 -C "kamel@pc" :: créer la paire (Entrée pour les valeurs par défaut)
+ssh-copy-id kamel@192.168.1.130 :: envoyer la clé publique au serveur
+ssh kamel@192.168.1.130 :: plus de mot de passe demandé
+@@ex
+ssh-copy-id -p 2222 -i ~/.ssh/id_ed25519.pub kamel@srv :: port et clé précis
+ssh-keygen -R 192.168.1.130 :: oublier l'empreinte d'un serveur réinstallé
+# Sous Windows (pas de ssh-copy-id) :
+| type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh kamel@srv "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+# Fichiers : ~/.ssh/id_ed25519 (privée, droits 600) · id_ed25519.pub (publique) · authorized_keys (côté serveur)
+@@voir
+ssh, sshd

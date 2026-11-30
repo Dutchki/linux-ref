@@ -1,0 +1,17 @@
+@@cat
+02 Lire et éditer
+@@desc
+Affiche le début d'un fichier (10 lignes par défaut).
+@@syntaxe
+head [options] fichier
+@@base
+-n 5 :: les 5 premières lignes
+@@exemple
+head -n 3 /etc/passwd :: les 3 premiers comptes
+@@ex
+ls -lt | head -n 5 :: les 5 fichiers les plus récents
+head -n -2 fichier :: tout sauf les 2 dernières lignes
+@@op
+-c 100 :: les 100 premiers octets
+@@voir
+tail, less

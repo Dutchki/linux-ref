@@ -1,0 +1,16 @@
+@@cat
+12 Système et matériel
+@@desc
+Date, heure, fuseau horaire et synchronisation NTP. Une mauvaise heure casse Kerberos (Active Directory) et les certificats.
+@@syntaxe
+timedatectl [action]
+@@base
+(rien) :: état actuel
+set-timezone Europe/Paris :: changer le fuseau
+set-ntp true :: activer la synchronisation automatique
+list-timezones :: liste des fuseaux
+@@exemple
+timedatectl :: vérifier l'heure et le NTP
+sudo timedatectl set-timezone Europe/Paris :: fuseau français
+@@voir
+date

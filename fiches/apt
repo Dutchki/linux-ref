@@ -1,0 +1,40 @@
+@@cat
+06 Paquets
+@@desc
+Installe, met à jour et supprime les logiciels depuis les dépôts Debian, en gérant les dépendances.
+@@syntaxe
+sudo apt [action] [paquet...]
+@@base
+update :: met à jour la LISTE des paquets (n'installe rien)
+upgrade :: installe les mises à jour
+install paquet :: installe un paquet et ses dépendances
+remove paquet :: supprime (garde la configuration)
+purge paquet :: supprime avec la configuration
+autoremove :: supprime les dépendances devenues inutiles
+search mot · show paquet :: chercher · voir la fiche (sans sudo)
+@@exemple
+sudo apt update && sudo apt upgrade -y :: mettre tout le système à jour
+sudo apt install -y tree htop curl :: installer plusieurs paquets
+apt search glpi :: chercher un paquet
+@@ex
+sudo apt full-upgrade :: mise à jour qui peut aussi ajouter ou retirer des paquets
+apt show apache2 :: version, taille, dépendances, description
+apt list --installed | grep php :: les paquets PHP installés
+apt list --upgradable :: ce qui a une mise à jour
+sudo apt purge apache2 && sudo apt autoremove :: désinstaller proprement
+sudo apt autoremove --dry-run :: voir ce qui serait supprimé, sans rien faire
+sudo apt install --reinstall openssh-server :: réinstaller un paquet abîmé
+apt policy nginx :: version installée et versions disponibles
+@@op
+-y :: répond oui automatiquement
+--dry-run :: simule sans rien changer
+--no-install-recommends :: n'installe pas les paquets « recommandés »
+full-upgrade :: mise à jour complète (peut supprimer des paquets)
+reinstall paquet :: réinstalle
+list --installed · --upgradable :: paquets installés · avec mise à jour
+policy paquet :: versions et dépôts
+clean · autoclean :: vide le cache des paquets téléchargés
+# Dépôts : /etc/apt/sources.list et /etc/apt/sources.list.d/
+# Historique : /var/log/apt/history.log
+@@voir
+dpkg

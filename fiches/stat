@@ -1,0 +1,19 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Tous les détails d'un fichier : taille, inode, droits (en chiffres et en lettres), propriétaire, dates.
+@@syntaxe
+stat [options] fichier
+@@base
+-c FORMAT :: affiche seulement ce que tu demandes
+@@exemple
+stat bilan.txt :: toutes les infos
+stat -c '%a %U %G %n' bilan.txt :: droits en chiffres, propriétaire, groupe, nom
+@@op
+%a · %A :: droits en chiffres · en lettres
+%U · %G :: propriétaire · groupe
+%s :: taille en octets
+%y :: date de dernière modification
+%i :: numéro d'inode
+@@voir
+ls -l, chmod

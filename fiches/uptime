@@ -1,0 +1,17 @@
+@@cat
+12 Système et matériel
+@@desc
+Depuis combien de temps la machine tourne, combien d'utilisateurs, et la charge moyenne sur 1, 5 et 15 minutes.
+@@syntaxe
+uptime [options]
+@@base
+-p :: durée lisible (up 2 hours, 5 minutes)
+-s :: date et heure du dernier démarrage
+@@exemple
+uptime :: 14:05:12 up 2:11, 1 user, load average: 0,20, 0,09, 0,01
+uptime -s :: 2026-11-30 10:20:02
+@@ex
+# La charge est bonne tant qu'elle reste sous le nombre de processeurs (nproc).
+who -b :: autre façon d'avoir l'heure du démarrage
+@@voir
+who, top, systemd-analyze

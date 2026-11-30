@@ -1,0 +1,27 @@
+@@cat
+13 Disques
+@@desc
+LVM : des volumes logiques qu'on peut agrandir sans arrêter le serveur (paquet lvm2). Ordre : disque physique (PV) → groupe de volumes (VG) → volume logique (LV) → système de fichiers.
+@@syntaxe
+pvcreate · vgcreate · lvcreate · lvextend
+@@base
+pvs · vgs · lvs :: afficher les PV, VG et LV
+pvcreate /dev/sdc :: préparer un disque pour LVM
+vgcreate vg_data /dev/sdc :: créer un groupe avec ce disque
+lvcreate -L 10G -n lv_data vg_data :: créer un volume de 10 Go
+lvextend -r -L +5G :: agrandir le volume ET le système de fichiers
+@@exemple
+sudo pvcreate /dev/sdc :: 1. préparer le disque
+sudo vgcreate vg_data /dev/sdc :: 2. créer le groupe
+sudo lvcreate -L 10G -n lv_data vg_data :: 3. créer le volume
+sudo mkfs.ext4 /dev/vg_data/lv_data :: 4. formater
+sudo mount /dev/vg_data/lv_data /mnt/data :: 5. monter
+@@ex
+sudo lvextend -r -L +5G /dev/vg_data/lv_data :: ajouter 5 Go, à chaud
+sudo lvextend -r -l +100%FREE /dev/vg_data/lv_data :: utiliser toute la place libre du groupe
+sudo vgextend vg_data /dev/sdd :: ajouter un disque au groupe
+@@op
+vgdisplay · lvdisplay :: détails complets
+lvremove /dev/vg_data/lv_data :: supprimer un volume (démonter avant)
+@@voir
+fdisk, mkfs, mount, df

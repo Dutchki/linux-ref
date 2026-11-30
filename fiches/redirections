@@ -1,0 +1,29 @@
+@@cat
+18 Shell et scripts
+@@desc
+Les symboles qui relient les commandes et les fichiers.
+@@base
+> :: écrit dans un fichier en REMPLAÇANT son contenu
+>> :: AJOUTE à la fin du fichier
+2> · 2>/dev/null :: envoie les erreurs dans un fichier · les fait disparaître
+&> · > f 2>&1 :: sortie ET erreurs dans le même fichier
+| :: envoie la sortie à la commande suivante
+&& · || :: lance la suivante si succès · si échec
+; :: enchaîne quoi qu'il arrive
+$( ) :: insère le résultat d'une commande
+< :: donne un fichier en entrée
+@@exemple
+ls -l > liste.txt :: crée ou remplace liste.txt
+echo "ligne" >> journal.txt :: ajoute une ligne
+find / -name "*.conf" 2>/dev/null :: sans les messages d'erreur
+history | grep apt | tail -n 3 :: enchaîner des filtres
+mkdir -p ~/test && cd ~/test :: cd seulement si mkdir a réussi
+@@ex
+ping -c1 8.8.8.8 > /dev/null && echo OK || echo "Pas d'internet" :: test en une ligne
+tar -czf sauv-$(date +%F).tar.gz dossier/ :: nom daté
+mysql -u root -p base < sauvegarde.sql :: fichier en entrée
+./script.sh > script.log 2>&1 :: tout garder dans un journal
+# Jokers : * n'importe quoi · ? un caractère · {a,b} liste · {1..5} suite
+! * ne prend pas les fichiers cachés (qui commencent par un point).
+@@voir
+tee, xargs, bash

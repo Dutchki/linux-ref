@@ -1,0 +1,24 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Dessine l'arborescence d'un dossier (paquet tree).
+@@syntaxe
+tree [options] [dossier]
+@@base
+-a :: avec les fichiers cachés
+-d :: dossiers seulement
+-L 2 :: descend de 2 niveaux maximum
+@@exemple
+tree -L 2 /srv :: les 2 premiers niveaux de /srv
+@@ex
+tree -a ~/projet :: tout, fichiers cachés compris
+tree -pug /srv/enterprise :: avec droits, propriétaire et groupe
+tree -h :: avec la taille des fichiers
+@@op
+-p :: affiche les droits
+-u · -g :: affiche le propriétaire · le groupe
+-h :: tailles lisibles
+-f :: chemin complet de chaque fichier
+-P "*.conf" :: seulement les fichiers qui correspondent au motif
+@@voir
+ls, find

@@ -1,0 +1,31 @@
+@@cat
+17 Planification
+@@desc
+Les tâches planifiées d'un utilisateur (paquet cron). Format : minute heure jour-du-mois mois jour-de-la-semaine commande.
+@@syntaxe
+crontab [-e | -l | -r] [-u utilisateur]
+@@base
+-e :: modifier tes tâches
+-l :: lister
+-r :: tout supprimer (attention)
+-u alice :: celles d'un autre utilisateur (avec sudo)
+@@exemple
+crontab -e :: ajouter une ligne, enregistrer, c'est actif
+| 0 2 * * * /home/kamel/sauvegarde.sh >> /home/kamel/sauvegarde.log 2>&1
+@@ex
+| */5 * * * *   toutes les 5 minutes
+| 0 * * * *     toutes les heures
+| 0 2 * * *     tous les jours à 2 h
+| 30 8 * * 1-5  à 8 h 30 du lundi au vendredi
+| 0 3 * * 0     le dimanche à 3 h
+| 0 0 1 * *     le 1er du mois à minuit
+| @reboot       au démarrage
+sudo crontab -e :: les tâches de root
+sudo journalctl -u cron :: vérifier que les tâches se lancent
+! Toujours des chemins absolus, et >> fichier.log 2>&1 pour garder une trace.
+@@op
+@daily · @weekly · @monthly :: raccourcis
+# Jour de la semaine : 0 ou 7 = dimanche, 1 = lundi
+# Tâches système : /etc/crontab et /etc/cron.d/ (avec un champ utilisateur en plus)
+@@voir
+systemctl list-timers, bash

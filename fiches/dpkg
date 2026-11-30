@@ -1,0 +1,23 @@
+@@cat
+06 Paquets
+@@desc
+L'outil de bas niveau sous apt : installe un fichier .deb local et donne des infos sur les paquets installés. Ne gère pas les dépendances.
+@@syntaxe
+dpkg [option] [paquet ou fichier]
+@@base
+-l :: liste les paquets installés (ii = installé)
+-L paquet :: les fichiers installés par un paquet
+-S fichier :: à quel paquet appartient un fichier
+-i fichier.deb :: installe un .deb téléchargé
+@@exemple
+dpkg -l | grep openssh :: les paquets OpenSSH installés
+dpkg -S /usr/bin/tree :: tree: /usr/bin/tree
+@@ex
+dpkg -L apache2 | grep etc :: les fichiers de configuration d'Apache
+sudo dpkg -i paquet.deb && sudo apt --fix-broken install :: installe puis répare les dépendances
+sudo dpkg --configure -a :: termine une installation interrompue
+@@op
+-r · -P paquet :: supprime · supprime avec la configuration
+-s paquet :: état et infos d'un paquet installé
+@@voir
+apt

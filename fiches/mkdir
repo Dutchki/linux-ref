@@ -1,0 +1,20 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Crée un ou plusieurs dossiers.
+@@syntaxe
+mkdir [options] dossier...
+@@base
+-p :: crée les dossiers parents si besoin, pas d'erreur s'il existe déjà
+-v :: affiche chaque dossier créé
+@@exemple
+mkdir projet :: crée le dossier projet
+mkdir -p projet/2026/janvier :: crée toute l'arborescence d'un coup
+@@ex
+mkdir -p /srv/enterprise/{compta,rh,commun} :: 3 dossiers grâce aux accolades
+mkdir -m 750 prive :: crée le dossier directement avec les droits 750
+mkdir -p ~/bird && cd ~/bird :: crée puis entre dedans
+@@op
+-m 750 :: droits du dossier à la création
+@@voir
+rmdir, rm, chmod

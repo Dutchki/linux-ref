@@ -1,0 +1,29 @@
+@@cat
+05 Archives
+@@desc
+Regroupe des fichiers et dossiers dans une archive, souvent compressée (.tar.gz). Moyen de retenir : c = créer, x = extraire, t = lister, z = gzip, v = verbeux, f = fichier (toujours en dernier).
+@@syntaxe
+tar [options] archive.tar.gz [fichiers...]
+@@base
+-czvf :: créer une archive compressée
+-xzvf :: extraire une archive compressée
+-tzvf :: lister le contenu sans extraire
+-C dossier :: extraire ailleurs que dans le dossier courant
+@@exemple
+tar -czvf projet.tar.gz projet/ :: compresse le dossier projet
+tar -xzvf projet.tar.gz :: extrait ici
+tar -xzvf projet.tar.gz -C /tmp :: extrait dans /tmp
+@@ex
+tar -tzvf projet.tar.gz :: voir le contenu avant d'extraire
+sudo tar -czpf etc-$(date +%F).tar.gz /etc :: sauvegarde datée de /etc, droits conservés
+tar -czvf site.tar.gz --exclude="*.log" /var/www/site :: sans les fichiers .log
+tar -xzvf projet.tar.gz projet/docs/rapport.txt :: extraire un seul fichier
+tar -cjvf archive.tar.bz2 dossier/ :: compression bzip2 (plus forte, plus lente)
+@@op
+-j :: compression bzip2 (.tar.bz2)
+-J :: compression xz (.tar.xz)
+-p :: garde les droits des fichiers
+--exclude="motif" :: exclut des fichiers
+-r :: ajoute des fichiers à une archive non compressée
+@@voir
+gzip, zip, rsync

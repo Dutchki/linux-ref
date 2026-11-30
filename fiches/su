@@ -1,0 +1,21 @@
+@@cat
+09 root et sudo
+@@desc
+Change d'utilisateur. su - ouvre une vraie session (environnement et PATH complets). Avec sudo devant, pas besoin du mot de passe de l'autre utilisateur.
+@@syntaxe
+su [-] [utilisateur]
+@@base
+su - :: devenir root (mot de passe de root)
+su - alice :: devenir alice
+-c "commande" :: lancer une seule commande
+exit :: revenir à ton utilisateur (ou Ctrl+D)
+@@exemple
+sudo su - alice :: devenir alice sans son mot de passe
+su - alice -c "touch /srv/commun/test.txt" :: une commande en tant qu'alice
+@@ex
+! su SANS tiret garde ton PATH : les commandes d'admin (usermod…) deviennent « introuvables ».
+! su - t'emmène dans le dossier personnel de l'utilisateur : utilise des chemins absolus.
+@@op
+-s /bin/bash :: utiliser ce shell
+@@voir
+sudo, exit

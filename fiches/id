@@ -1,0 +1,17 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Affiche l'UID, le GID et tous les groupes d'un utilisateur. Sans nom : ceux de ta session en cours.
+@@syntaxe
+id [options] [utilisateur]
+@@exemple
+id :: ta session (les groupes ajoutés récemment n'y sont qu'après reconnexion)
+id alice :: les groupes enregistrés pour alice
+@@ex
+id -u :: seulement ton UID (0 = root)
+id -nG alice :: seulement les noms des groupes
+@@op
+-u · -g · -G :: UID · GID principal · tous les GID
+-n :: noms au lieu des numéros
+@@voir
+groups, whoami

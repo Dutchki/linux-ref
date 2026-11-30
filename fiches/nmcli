@@ -1,0 +1,30 @@
+@@cat
+14 Réseau
+@@desc
+NetworkManager en ligne de commande (Debian avec bureau). Une connexion = un profil de réglages appliqué à une carte. nmtui fait pareil avec des menus.
+@@syntaxe
+nmcli [objet] [action]
+@@base
+device status :: les cartes et leur état
+con show :: les profils (pour connaître le nom exact)
+con mod NOM … :: modifier un profil
+con up NOM · con down NOM :: appliquer · couper
+@@exemple
+nmcli con show :: nom du profil, par ex. « Connexion filaire 1 »
+sudo nmcli con mod "Connexion filaire 1" ipv4.method manual ipv4.addresses 192.168.1.130/24 ipv4.gateway 192.168.1.254 ipv4.dns 192.168.1.254 :: IP fixe
+sudo nmcli con up "Connexion filaire 1" :: appliquer
+@@ex
+sudo nmcli con mod "Connexion filaire 1" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns "" :: revenir en DHCP
+nmcli con show "Connexion filaire 1" | grep ipv4 :: les réglages IPv4 du profil
+sudo nmtui :: la même chose avec des menus (pratique en SSH)
+nmcli dev wifi list :: les réseaux Wi-Fi visibles
+sudo nmcli dev wifi connect "MonWifi" password "motdepasse" :: se connecter en Wi-Fi
+! En SSH, changer l'IP coupe ta session : fais-le depuis la console de la VM.
+@@op
+general status :: état global de NetworkManager
+con add type ethernet ifname ens33 con-name Bureau :: créer un nouveau profil
+con delete NOM :: supprimer un profil
+radio wifi off :: couper le Wi-Fi
+# Profils enregistrés dans /etc/NetworkManager/system-connections/
+@@voir
+ip, interfaces, hosts

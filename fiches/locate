@@ -1,0 +1,18 @@
+@@cat
+04 Chercher
+@@desc
+Cherche un fichier par son nom dans une base indexée : très rapide, mais ne connaît que les fichiers présents lors du dernier updatedb (paquet plocate).
+@@syntaxe
+locate [options] motif
+@@base
+-i :: sans tenir compte de la casse
+-c :: compte les résultats
+sudo updatedb :: met la base à jour (automatique chaque jour)
+@@exemple
+locate sshd_config :: où se trouve ce fichier
+sudo updatedb && locate rapport :: après avoir créé un fichier
+@@op
+-l 10 :: limite à 10 résultats
+-b :: cherche seulement dans le nom, pas dans le chemin
+@@voir
+find, which

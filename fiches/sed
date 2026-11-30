@@ -1,0 +1,31 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Éditeur de flux : remplace, supprime ou affiche des lignes, sans ouvrir d'éditeur.
+@@syntaxe
+sed [options] 'commande' fichier
+@@base
+s/ancien/nouveau/ :: remplace la 1re occurrence de chaque ligne
+s/ancien/nouveau/g :: remplace toutes les occurrences
+-i :: modifie le fichier directement
+-i.bak :: modifie le fichier et garde une sauvegarde .bak
+-n 'Np' :: affiche seulement la ligne N
+@@exemple
+sed 's/http/https/g' liens.txt :: affiche le résultat, sans modifier le fichier
+sudo sed -i.bak 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=10/' /etc/default/grub :: modifie la ligne et garde grub.bak
+@@ex
+sed -n '5,10p' fichier :: affiche les lignes 5 à 10
+sed '/^#/d' fichier.conf :: supprime les commentaires
+sed '/^$/d' fichier :: supprime les lignes vides
+sed '226d' -i apache2.conf :: supprime la ligne 226
+sed 's/ancien/nouveau/gi' fichier :: remplacement sans tenir compte de la casse
+sed 's#/var/www#/srv/www#g' site.conf :: autre séparateur, pratique avec des chemins
+! sed -i modifie le fichier sans confirmation : préfère -i.bak, ou teste d'abord sans -i.
+@@op
+-E :: expressions régulières étendues
+Nd :: supprime la ligne N
+/motif/d :: supprime les lignes qui contiennent le motif
+Na texte :: ajoute une ligne après la ligne N
+Ni texte :: insère une ligne avant la ligne N
+@@voir
+grep, awk, tr

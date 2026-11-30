@@ -1,0 +1,15 @@
+@@cat
+04 Chercher
+@@desc
+Où se trouve le programme d'une commande. type dit en plus s'il s'agit d'un alias ou d'une commande interne du shell.
+@@syntaxe
+which commande    ·    type commande    ·    whereis commande
+@@exemple
+which nano :: /usr/bin/nano
+type cd ll :: cd est une primitive du shell, ll est un alias
+whereis ssh :: le programme et ses pages de manuel
+@@ex
+which -a python3 :: toutes les versions trouvées dans le PATH
+command -v docker || echo "pas installé" :: test pratique dans un script
+@@voir
+locate, find, echo $PATH

@@ -1,0 +1,22 @@
+@@cat
+12 Système et matériel
+@@desc
+La taille des dossiers et fichiers.
+@@syntaxe
+du [options] [dossier...]
+@@base
+-s :: total seulement
+-h :: tailles lisibles
+--max-depth=1 :: un niveau de sous-dossiers
+@@exemple
+sudo du -sh /var/log :: taille du dossier des journaux
+sudo du -sh /var/* | sort -h :: les dossiers de /var, du plus petit au plus gros
+@@ex
+du -ah . | sort -rh | head -n 10 :: les 10 plus gros fichiers ou dossiers ici
+sudo du -h --max-depth=1 / 2>/dev/null | sort -h :: qui remplit le disque
+@@op
+-a :: fichiers aussi, pas seulement les dossiers
+-c :: total général à la fin
+--exclude="*.iso" :: exclure des fichiers
+@@voir
+df, find -size

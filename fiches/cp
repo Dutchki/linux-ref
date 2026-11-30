@@ -1,0 +1,28 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Copie des fichiers ou des dossiers. Toujours : source, puis destination.
+@@syntaxe
+cp [options] source... destination
+@@base
+-r :: copie un dossier et tout son contenu
+-i :: demande avant d'écraser un fichier existant
+-v :: affiche chaque copie
+-p :: garde les droits, le propriétaire et les dates
+-a :: mode archive : -r + -p + liens (idéal pour une sauvegarde)
+@@exemple
+cp rapport.txt rapport.bak :: copie sous un autre nom
+cp -r projet/ /tmp/ :: copie un dossier entier
+@@ex
+sudo cp /etc/fstab /etc/fstab.bak :: sauvegarde avant de modifier un fichier système
+cp -v *.txt ~/Documents/ :: tous les .txt dans Documents
+cp -a /srv/site /srv/site.old :: copie fidèle (droits, dates, liens)
+cp -u *.log /sauvegarde/ :: seulement si la source est plus récente
+! cp écrase la destination sans prévenir : utilise -i en cas de doute.
+@@op
+-u :: copie seulement si la source est plus récente
+-l :: crée un lien physique au lieu de copier
+-s :: crée un lien symbolique au lieu de copier
+--backup :: garde une copie de la destination écrasée (fichier~)
+@@voir
+mv, rsync, scp

@@ -1,0 +1,11 @@
+@@cat
+10 Processus
+@@desc
+Lance une commande qui continue même après la déconnexion (SSH coupé, terminal fermé).
+@@syntaxe
+nohup commande &
+@@exemple
+nohup ./sauvegarde.sh & :: la sortie va dans nohup.out
+nohup ./script.sh > script.log 2>&1 & :: la sortie dans un fichier choisi
+@@voir
+jobs, screen, tmux

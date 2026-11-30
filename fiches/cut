@@ -1,0 +1,22 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Découpe des colonnes avec un séparateur fixe.
+@@syntaxe
+cut -d SÉPARATEUR -f COLONNES fichier
+@@base
+-d: :: le séparateur est « : »
+-f1 :: garde la colonne 1
+-f1,3 · -f2- :: colonnes 1 et 3 · de la 2 à la fin
+@@exemple
+cut -d: -f1 /etc/passwd :: les noms d'utilisateurs
+cut -d: -f1,7 /etc/passwd :: le nom et le shell
+@@ex
+cut -d, -f2 fichier.csv :: la 2e colonne d'un CSV
+cut -c1-10 fichier :: les 10 premiers caractères de chaque ligne
+! cut ne gère pas plusieurs espaces de suite : dans ce cas, utilise awk.
+@@op
+-c1-10 :: par position de caractères
+--complement :: tout sauf les colonnes indiquées
+@@voir
+awk, sort

@@ -1,0 +1,16 @@
+@@cat
+12 Système et matériel
+@@desc
+La mémoire vive (RAM) et l'espace d'échange (swap) : total, utilisé, disponible.
+@@syntaxe
+free [options]
+@@base
+-h :: tailles lisibles
+-s 2 :: rafraîchit toutes les 2 secondes
+@@exemple
+free -h :: regarder surtout la colonne « disponible »
+@@ex
+# « tamp/cache » = RAM utilisée par Linux pour accélérer, libérée dès que nécessaire
+swapon --show :: détail du swap
+@@voir
+top, df

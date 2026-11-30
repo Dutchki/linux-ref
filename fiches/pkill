@@ -1,0 +1,26 @@
+@@cat
+10 Processus
+@@desc
+Arrête des processus par nom ou par utilisateur. pgrep (même fiche) trouve leurs PID sans les arrêter. killall arrête par nom exact.
+@@syntaxe
+pkill [options] motif    ·    pgrep [options] motif    ·    killall nom
+@@base
+-u alice :: tous les processus d'alice
+-f :: cherche dans la ligne de commande complète
+-KILL :: de force (comme kill -9)
+-t pts/1 :: ceux d'un terminal
+@@exemple
+pgrep -a sshd :: les PID de sshd, avec leur commande
+sudo pkill -KILL -u david :: déconnecte david de force
+@@ex
+pkill -f sauvegarde.sh :: arrête un script précis
+sudo pkill -KILL -t pts/1 :: coupe une seule session (vue avec w)
+killall firefox-esr :: arrête tous les Firefox
+pgrep -u alice -l :: les processus d'alice
+sudo loginctl terminate-user alice :: déconnexion propre avec systemd
+@@op
+-x :: nom exact seulement
+-l (pgrep) :: affiche le nom avec le PID
+-a (pgrep) :: affiche la ligne de commande complète
+@@voir
+kill, ps, who

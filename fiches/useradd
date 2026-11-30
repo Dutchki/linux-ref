@@ -1,0 +1,24 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Version bas niveau de la création d'utilisateur, présente sur toutes les distributions. Fait le strict minimum : il faut préciser les options.
+@@syntaxe
+sudo useradd [options] utilisateur
+@@base
+-m :: crée le dossier personnel
+-s /bin/bash :: shell de connexion
+-G g1,g2 :: groupes secondaires
+@@exemple
+sudo useradd -m -s /bin/bash luce && sudo passwd luce :: équivalent manuel d'adduser
+@@ex
+sudo useradd -m -s /bin/bash -G sudo,compta paul :: avec des groupes
+sudo useradd -m -e 2026-12-31 stagiaire :: compte qui expire à une date
+@@op
+-u 1500 :: UID
+-g groupe :: groupe principal
+-c "texte" :: commentaire
+-d dossier :: dossier personnel
+-e AAAA-MM-JJ :: date d'expiration du compte
+! Sans -m, pas de dossier personnel. Sans passwd, pas de connexion possible.
+@@voir
+adduser, usermod

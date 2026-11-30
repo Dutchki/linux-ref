@@ -1,0 +1,26 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Supprime des fichiers (et des dossiers avec -r). Il n'y a pas de corbeille : c'est définitif.
+@@syntaxe
+rm [options] fichier...
+@@base
+-r :: supprime un dossier et tout son contenu
+-i :: demande confirmation pour chaque fichier
+-f :: force, sans rien demander
+-v :: affiche ce qui est supprimé
+@@exemple
+rm -v vieux.txt :: supprime un fichier
+rm -r ancien_projet/ :: supprime un dossier entier
+@@ex
+rm -i *.log :: demande avant chaque .log
+rm -- -fichier-bizarre :: supprime un fichier dont le nom commence par -
+rm -rf * .* :: vide le dossier courant, fichiers cachés compris (rm refuse . et ..)
+! Avant un rm -r : pwd puis ls pour vérifier où tu es. Une faute de chemin efface tout.
+! Une variable vide dans un script (rm -rf $DOSSIER/*) peut devenir rm -rf /* !
+@@op
+-I :: une seule confirmation pour plus de 3 fichiers (plus sûr que -i)
+-d :: supprime un dossier vide
+--preserve-root :: refuse rm -rf / (actif par défaut)
+@@voir
+rmdir, find -delete, shred

@@ -1,0 +1,23 @@
+@@cat
+14 Réseau
+@@desc
+Interroge un serveur DNS (paquet bind9-dnsutils). Même fiche : nslookup et host.
+@@syntaxe
+dig [@serveur] nom [type]
+@@base
++short :: seulement la réponse
+@serveur :: demander à un serveur DNS précis
+MX · NS · TXT · AAAA :: type d'enregistrement
+-x IP :: recherche inverse (IP → nom)
+@@exemple
+dig +short debian.org :: l'adresse IP
+dig @192.168.1.10 m2i.lan :: demander à ton contrôleur de domaine
+@@ex
+dig +short MX gmail.com :: les serveurs mail
+dig -x 8.8.8.8 +short :: le nom de cette IP
+dig _ldap._tcp.m2i.lan SRV :: les contrôleurs de domaine AD
+nslookup debian.org :: même chose, commande aussi présente sous Windows
+host debian.org :: version courte
+getent hosts debian.org :: comme le système (passe aussi par /etc/hosts)
+@@voir
+hosts, ping, nmcli

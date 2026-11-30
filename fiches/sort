@@ -1,0 +1,25 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Trie les lignes.
+@@syntaxe
+sort [options] fichier
+@@base
+-n :: tri numérique (2 avant 10)
+-r :: ordre inverse
+-h :: tailles humaines (2K < 5M < 1G)
+-u :: supprime les doublons
+-k2 :: trie sur la 2e colonne
+@@exemple
+sort noms.txt :: ordre alphabétique
+sudo du -sh /var/* | sort -h :: les dossiers du plus petit au plus gros
+@@ex
+sort -t: -k3 -n /etc/passwd :: trie les comptes par UID
+sort -rn fichier :: les plus grands nombres en premier
+sort ips.txt | uniq -c | sort -rn :: compter les doublons, les plus fréquents en premier
+@@op
+-t: :: séparateur de colonnes
+-f :: ignore la casse
+-o fichier :: écrit le résultat dans un fichier
+@@voir
+uniq, cut, awk

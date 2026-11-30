@@ -1,0 +1,21 @@
+@@cat
+02 Lire et éditer
+@@desc
+Affiche tout le contenu d'un fichier d'un coup (idéal pour les petits fichiers). Sert aussi à coller des fichiers ensemble.
+@@syntaxe
+cat [options] fichier...
+@@base
+-n :: numérote les lignes
+-A :: montre les caractères invisibles (tabulations ^I, fins de ligne $)
+@@exemple
+cat /etc/hostname :: affiche le fichier
+cat -n /etc/fstab :: avec les numéros de ligne
+@@ex
+cat partie1.txt partie2.txt > complet.txt :: colle deux fichiers dans un troisième
+cat -n /etc/apache2/apache2.conf | tail -n 5 :: les 5 dernières lignes, avec leur vrai numéro
+cat > note.txt :: écrire au clavier dans un fichier, puis Ctrl+D pour finir
+@@op
+-b :: numérote seulement les lignes non vides
+-s :: regroupe les lignes vides qui se suivent
+@@voir
+less, head, tail, nano

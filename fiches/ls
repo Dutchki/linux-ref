@@ -1,0 +1,34 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Liste le contenu d'un dossier.
+@@syntaxe
+ls [options] [dossier ou fichier...]
+@@base
+-l :: format long : droits, propriétaire, groupe, taille, date
+-a :: affiche aussi les fichiers cachés (qui commencent par .)
+-h :: tailles lisibles (4,0K, 2,3M) avec -l
+-t :: trie par date (plus récent en premier)
+-R :: affiche aussi le contenu des sous-dossiers
+@@exemple
+ls -lah :: tout, en détail, tailles lisibles
+ls -ld /srv/compta :: les infos du dossier lui-même, pas son contenu
+@@ex
+ls -lt | head -n 5 :: les 5 fichiers modifiés en dernier
+ls -lS :: trié par taille (plus gros en premier)
+ls -ltr :: trié par date, le plus récent en bas
+ls *.txt :: seulement les fichiers .txt
+ls -li :: avec le numéro d'inode (liens physiques)
+ls -ln :: UID/GID en chiffres au lieu des noms
+@@op
+-A :: comme -a, sans . et ..
+-d :: le dossier lui-même, pas son contenu
+-i :: numéro d'inode
+-n :: UID/GID en chiffres
+-r :: inverse l'ordre de tri
+-S :: trie par taille
+-1 :: un nom par ligne (pratique dans un script)
+--color=auto :: couleurs (actif par défaut)
+# Lecture de -l : type+droits · liens · propriétaire · groupe · taille · date · nom
+@@voir
+tree, stat, find

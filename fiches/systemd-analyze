@@ -1,0 +1,15 @@
+@@cat
+11 Services et journaux
+@@desc
+Analyse le temps de démarrage de la machine.
+@@syntaxe
+systemd-analyze [action]
+@@base
+(rien) :: durée totale : noyau + services
+blame :: les services triés du plus lent au plus rapide
+critical-chain :: la chaîne de services qui a vraiment retardé le démarrage
+@@exemple
+systemd-analyze :: Startup finished in 2.4s (kernel) + 2.1s (userspace)
+systemd-analyze blame | head -n 10 :: les 10 services les plus lents
+@@voir
+systemctl, uptime

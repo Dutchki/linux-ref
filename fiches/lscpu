@@ -1,0 +1,15 @@
+@@cat
+12 Système et matériel
+@@desc
+Le processeur. Même fiche : lsusb (USB), lspci (cartes PCI : réseau, graphique…), lsmem, nproc.
+@@syntaxe
+lscpu    ·    lsusb    ·    lspci [-k]
+@@exemple
+lscpu | grep -E "Model name|^CPU\(s\)" :: modèle et nombre de processeurs
+lspci -k | grep -A 3 -i ethernet :: la carte réseau et son pilote
+lsusb :: les périphériques USB
+@@ex
+nproc :: nombre de cœurs
+cat /proc/cpuinfo · cat /proc/meminfo :: infos brutes du noyau
+@@voir
+free, lsblk, dmesg

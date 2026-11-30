@@ -1,0 +1,39 @@
+@@cat
+11 Services et journaux
+@@desc
+Pilote systemd : démarrer, arrêter, activer les services, et gérer le mode de démarrage. Sous Debian, le service SSH s'appelle ssh.
+@@syntaxe
+sudo systemctl [action] [service]
+@@base
+status · start · stop :: état · démarrer · arrêter
+restart · reload :: redémarrer (coupe les connexions) · recharger la config (sans couper)
+enable · disable :: démarrage automatique au boot : oui · non
+enable --now :: activer ET démarrer tout de suite
+is-active · is-enabled :: réponse en un mot (pour les scripts)
+@@exemple
+systemctl status apache2 :: état, PID, derniers journaux (q pour quitter)
+sudo systemctl restart ssh :: redémarrer SSH
+sudo systemctl enable --now apache2 :: démarrer et activer au boot
+@@ex
+systemctl --failed :: les services en échec
+systemctl list-units --type=service --state=running :: les services qui tournent
+systemctl list-unit-files --type=service :: tous les services et s'ils sont activés
+systemctl get-default :: mode de démarrage actuel
+sudo systemctl set-default multi-user.target :: démarrer en mode texte (serveur)
+sudo systemctl set-default graphical.target :: démarrer en mode graphique
+sudo systemctl daemon-reload :: relire la config de systemd (après modif d'un .service ou de fstab)
+systemctl cat ssh :: le fichier de définition du service
+sudo systemctl edit apache2 :: ajouter un réglage sans toucher au fichier d'origine
+sudo systemctl mask apache2 :: empêcher totalement le démarrage (unmask pour annuler)
+systemctl list-timers :: les tâches planifiées de systemd
+@@op
+reload-or-restart :: recharge si possible, sinon redémarre
+is-failed :: le service est-il en échec ?
+mask · unmask :: interdire · réautoriser complètement un service
+list-dependencies :: ce dont dépend un service
+show -p ActiveState ssh :: une propriété précise
+reboot · poweroff :: redémarrer · éteindre
+isolate rescue.target :: passer en mode secours
+# Fichiers des services : /usr/lib/systemd/system/ (paquets) et /etc/systemd/system/ (tes réglages)
+@@voir
+journalctl, systemd-analyze

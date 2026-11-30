@@ -1,0 +1,29 @@
+@@cat
+03 Filtrer et transformer le texte
+@@desc
+Traite le texte colonne par colonne : extraire, filtrer, calculer. $1 = 1re colonne, $NF = dernière, $0 = la ligne entière.
+@@syntaxe
+awk [-F séparateur] 'condition { action }' fichier
+@@base
+'{print $1}' :: affiche la 1re colonne (séparées par des espaces)
+-F: :: utilise « : » comme séparateur
+$NF :: la dernière colonne
+NR :: le numéro de ligne
+@@exemple
+awk -F: '{print $1}' /etc/passwd :: les noms d'utilisateurs
+awk -F: '$3 >= 1000 {print $1}' /etc/passwd :: les vrais utilisateurs (UID ≥ 1000)
+@@ex
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -n 5 :: les 5 IP qui visitent le plus
+awk '$9 == 404 {print $7}' access.log :: les pages en erreur 404 (log Apache)
+df -h | awk 'NR>1 {print $5, $6}' :: le % utilisé de chaque partition, sans l'en-tête
+awk '{total += $5} END {print total}' fichier :: additionne la 5e colonne
+awk -F: '{printf "%-12s %s\n", $1, $7}' /etc/passwd :: utilisateur et shell, alignés
+@@op
+BEGIN { } :: action avant de lire le fichier
+END { } :: action à la fin (totaux)
+$0 :: la ligne entière
+NF :: le nombre de colonnes
+~ /motif/ :: la colonne contient le motif (ex. : $7 ~ /admin/)
+printf :: affichage formaté
+@@voir
+cut, sed, sort

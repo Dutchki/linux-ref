@@ -1,0 +1,12 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Affiche le dossier courant (chemin absolu).
+@@syntaxe
+pwd
+@@base
+-P :: chemin réel, en suivant les liens symboliques
+@@exemple
+pwd :: affiche par exemple /home/kamel
+@@voir
+cd, ls

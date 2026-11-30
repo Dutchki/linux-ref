@@ -1,0 +1,22 @@
+@@cat
+01 Navigation et fichiers
+@@desc
+Déplace OU renomme un fichier ou un dossier (il n'y a pas de commande « rename » séparée).
+@@syntaxe
+mv [options] source... destination
+@@base
+-i :: demande avant d'écraser
+-v :: affiche chaque action
+@@exemple
+mv ancien.txt nouveau.txt :: renomme
+mv rapport.txt ~/Documents/ :: déplace
+@@ex
+mv rapport.txt ~/Documents/rapport-2026.txt :: déplace et renomme en même temps
+mv *.jpg ~/Images/ :: déplace tous les .jpg
+mv -v projet projet-old :: renomme un dossier (pas besoin de -r)
+! mv écrase la destination sans prévenir : utilise -i en cas de doute.
+@@op
+-u :: déplace seulement si la source est plus récente
+--backup :: garde une copie de la destination écrasée
+@@voir
+cp, rename

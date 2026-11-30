@@ -1,0 +1,18 @@
+@@cat
+15 SSH et transferts
+@@desc
+Copie des fichiers par SSH, d'une machine à l'autre.
+@@syntaxe
+scp [options] source destination    (machine distante = utilisateur@machine:chemin)
+@@base
+-r :: copier un dossier
+-P 2222 :: port (P majuscule)
+-p :: garder les dates et droits
+@@exemple
+scp rapport.txt kamel@192.168.1.130:/tmp/ :: envoyer un fichier
+scp kamel@192.168.1.130:/var/log/syslog . :: récupérer un fichier ici
+@@ex
+scp -r projet/ kamel@srv:~/ :: envoyer un dossier
+scp install.sh kamel@192.168.1.130:~ :: depuis Windows (PowerShell), même syntaxe
+@@voir
+rsync, ssh

@@ -1,0 +1,21 @@
+@@cat
+02 Lire et éditer
+@@desc
+Affiche la fin d'un fichier (10 lignes par défaut), ou la suit en direct.
+@@syntaxe
+tail [options] fichier
+@@base
+-n 20 :: les 20 dernières lignes
+-f :: suit le fichier en direct (Ctrl+C pour arrêter)
+@@exemple
+tail -n 20 /var/log/apt/history.log :: les dernières installations
+sudo tail -f /var/log/apache2/error.log :: surveiller les erreurs en direct
+@@ex
+tail -n +5 fichier :: à partir de la ligne 5
+cat -n fichier | tail -n 5 :: les 5 dernières lignes avec leur vrai numéro
+tail -f access.log | grep 404 :: en direct, seulement les erreurs 404
+@@op
+-F :: comme -f, mais continue si le fichier est remplacé (rotation des logs)
+-n +5 :: à partir de la ligne 5
+@@voir
+head, less, journalctl -f
