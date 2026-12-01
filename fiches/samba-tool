@@ -23,6 +23,7 @@ sudo samba-tool ou add "OU=Lyon" :: créer une OU (la partie DC=… du domaine e
 sudo samba-tool user add bob --userou="OU=Lyon" :: créer bob directement dans l'OU Lyon
 sudo samba-tool user setpassword alice :: changer le mot de passe d'alice
 sudo samba-tool user disable alice :: désactiver le compte (enable pour le réactiver)
+sudo samba-tool user setexpiry administrator --noexpiry :: le mot de passe n'expire plus (par défaut : 42 jours)
 sudo samba-tool user show alice :: tous les attributs d'alice
 sudo samba-tool group add Compta :: créer un groupe
 sudo samba-tool group listmembers "Domain Admins" :: les membres d'un groupe
