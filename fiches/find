@@ -20,6 +20,7 @@ find /var/log -name "*.log" -mtime +30 :: logs de plus de 30 jours
 sudo find / -user alice 2>/dev/null :: tous les fichiers d'alice
 sudo find / -nouser 2>/dev/null :: les fichiers orphelins (propriétaire supprimé)
 find /srv -perm 777 :: les fichiers ouverts à tous (risque de sécurité)
+sudo find / -perm -4000 -type f 2>/dev/null :: les programmes SUID (à surveiller : ils s'exécutent avec les droits de leur propriétaire)
 find . -empty -type d :: les dossiers vides
 find . -name "*.log" -exec gzip {} \; :: compresse chaque .log trouvé
 find . -name "*.sh" -exec chmod +x {} + :: rend tous les scripts exécutables en une fois

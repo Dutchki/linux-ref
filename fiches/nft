@@ -1,0 +1,33 @@
+@@cat
+16 Pare-feu
+@@desc
+nftables, le pare-feu du noyau Linux utilisé par Debian (successeur d'iptables). Les règles sont rangées dans des tables et des chaînes : input = ce qui entre, output = ce qui sort, forward = ce qui traverse. Fichier permanent : /etc/nftables.conf.
+@@syntaxe
+sudo nft [commande]    ·    sudo nano /etc/nftables.conf
+@@base
+list ruleset :: toutes les règles en place
+-f /etc/nftables.conf :: charger le fichier de règles
+-c -f fichier :: vérifier la syntaxe sans rien appliquer
+flush ruleset :: TOUT supprimer (plus aucun filtrage)
+@@exemple
+sudo nft list ruleset :: voir les règles actuelles
+sudo systemctl enable --now nftables :: charger /etc/nftables.conf à chaque démarrage
+@@ex
+# Exemple de /etc/nftables.conf : tout bloquer en entrée, sauf les réponses, le ping, SSH et le web
+| #!/usr/sbin/nft -f
+| flush ruleset
+| table inet filtre {
+|     chain input {
+|         type filter hook input priority 0; policy drop;
+|         ct state established,related accept
+|         iif lo accept
+|         icmp type echo-request accept
+|         meta l4proto ipv6-icmp accept
+|         tcp dport { 22, 80, 443 } accept
+|     }
+| }
+sudo nft -c -f /etc/nftables.conf :: vérifier
+sudo nft -f /etc/nftables.conf :: appliquer
+! Autorise SSH AVANT de mettre policy drop, et garde une session ouverte, sinon tu te coupes l'accès.
+@@voir
+iptables, ufw, ss

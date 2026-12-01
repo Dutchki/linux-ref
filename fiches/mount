@@ -17,9 +17,9 @@ findmnt /mnt/data :: vérifier un point de montage
 sudo mount -o remount,ro / :: repasser la racine en lecture seule
 sudo mount -t cifs //srv-fic/partage /mnt/partage -o username=kamel :: monter un partage Windows (paquet cifs-utils)
 findmnt --verify :: vérifier la syntaxe de /etc/fstab
-! « target is busy » : un terminal ou un programme est encore dans le dossier (cd ailleurs).
+! « target is busy » : un terminal ou un programme utilise encore le dossier. Qui ? sudo lsof +D /mnt/data (ou fuser -vm).
 @@op
 umount -l :: démontage différé (quand le dossier n'est plus utilisé)
 findmnt :: tous les montages, en arbre
 @@voir
-fstab, lsblk, df
+fstab, lsblk, df, lsof

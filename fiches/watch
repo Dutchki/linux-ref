@@ -1,0 +1,18 @@
+@@cat
+10 Processus
+@@desc
+Relance une commande toutes les 2 secondes et affiche le résultat en plein écran : pratique pour surveiller quelque chose en direct. Ctrl+C pour arrêter.
+@@syntaxe
+watch [options] commande
+@@base
+-n 5 :: toutes les 5 secondes
+-d :: surligner ce qui a changé
+@@exemple
+watch -n 1 'ss -tn state established' :: les connexions TCP en direct
+watch -d free -h :: la mémoire, changements surlignés
+@@ex
+watch -n 5 'ls -lh /var/backups' :: voir une sauvegarde arriver
+watch -n 2 'df -h /' :: surveiller l'espace disque pendant une grosse copie
+! Mets la commande entre apostrophes si elle contient un | ou des options.
+@@voir
+top, tail, journalctl

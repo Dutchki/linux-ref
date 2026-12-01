@@ -15,12 +15,14 @@ sudo chmod 770 /srv/compta :: dossier réservé au propriétaire et au groupe
 @@ex
 chmod 755 script.sh :: tout le monde exécute, seul le propriétaire modifie
 chmod 600 ~/.ssh/id_ed25519 :: clé privée : lisible par toi seul
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys :: les droits exigés par SSH, sinon « Permission denied (publickey) »
 chmod u=rwx,g=rx,o= dossier :: équivalent de 750 en lettres
 sudo chmod 2770 /srv/compta :: SGID : les nouveaux fichiers prennent le groupe du dossier
 sudo chmod 3770 /srv/commun :: SGID + sticky : chacun ne supprime que ses fichiers
 chmod -R u=rwX,go=rX site/ :: X = exécution seulement pour les dossiers
 chmod --reference=modele.txt fichier.txt :: copie les droits d'un autre fichier
 # Courants : 755 script/dossier · 644 fichier · 600 privé · 770 dossier de groupe · 750 · 640
+! Sur un dossier, x = le droit d'y ENTRER : chmod 600 sur un dossier le rend inutilisable, même pour toi. Un dossier privé, c'est 700.
 @@op
 X (majuscule) :: exécution seulement sur les dossiers (et fichiers déjà exécutables)
 --reference=fichier :: copie les droits d'un autre fichier

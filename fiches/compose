@@ -1,0 +1,32 @@
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Docker Compose décrit plusieurs conteneurs dans un fichier compose.yaml (une application et sa base de données…) et les lance ensemble. La commande moderne s'écrit « docker compose », avec un espace.
+@@syntaxe
+docker compose [commande]   (dans le dossier qui contient compose.yaml)
+@@base
+up -d :: tout créer et lancer, en arrière-plan
+down :: tout arrêter et supprimer (les volumes restent)
+ps :: l'état des services
+logs -f :: les messages de tous les services
+pull :: télécharger les nouvelles versions des images
+@@exemple
+| services:
+|   web:
+|     image: nginx
+|     ports:
+|       - "8080:80"
+|     volumes:
+|       - ./site:/usr/share/nginx/html:ro
+|     restart: unless-stopped
+docker compose up -d :: lancer
+docker compose ps :: vérifier
+@@ex
+docker compose pull && docker compose up -d :: mettre à jour les applications
+docker compose logs -f web :: les messages d'un seul service
+docker compose exec web sh :: un terminal dans un service
+docker compose config :: vérifier le fichier (erreurs d'indentation…)
+docker compose down -v :: tout supprimer, volumes compris (données perdues)
+! Le YAML compte les espaces : jamais de tabulation, et une indentation régulière.
+@@voir
+docker

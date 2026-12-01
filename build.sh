@@ -8,6 +8,8 @@
 set -e
 cd "$(dirname "$0")"
 OUT="${1:-install-ref.sh}"
+# Version = empreinte du contenu : la même partout (en local comme sur GitHub)
+VER=$(cat ref.sh alias.txt build.sh fiches/* | sha256sum | cut -c1-7)
 
 {
 cat <<'HEAD'
@@ -56,12 +58,14 @@ done
 # 1. Le script
 cat > "$BIN/$NAME" <<'__REF_SH_END__'
 HEAD
-cat ref.sh
+sed "s/__REF_VERSION__/$VER/" ref.sh
 cat <<'MID'
 __REF_SH_END__
 chmod 755 "$BIN/$NAME"
 
-# 2. Les fiches (un fichier par commande)
+# 2. Les fiches (un fichier par commande) ; on note l'état d'avant pour le résumé
+OLD=""
+[ -d "$DATA" ] && OLD=$(cd "$DATA" && find . -maxdepth 1 -type f -exec md5sum {} + 2>/dev/null)
 rm -rf "$DATA"; mkdir -p "$DATA"
 awk -v d="$DATA" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__FICHES_END__'
 MID
@@ -85,11 +89,26 @@ __ALIAS_END__
 # 4. PATH + complétion avec Tab dans ~/.bashrc
 "$BIN/$NAME" --setup "$NAME"
 
+# 5. Résumé
 nb=$(find "$DATA" -type f | wc -l)
 echo
-echo "Installé : $nb fiches. Commande : $NAME"
-echo "Active-la maintenant avec :  source ~/.bashrc"
-echo "Puis essaie :  $NAME      $NAME ls      $NAME -ex tar      $NAME -h"
+if [ -n "$OLD" ]; then
+  NEW=$(cd "$DATA" && find . -maxdepth 1 -type f -exec md5sum {} +)
+  echo "Mise à jour terminée : $nb fiches."
+  awk 'NR == FNR { o[$2] = $1; next }
+       { n = $2; sub(/^\.\//, "", n) }
+       !($2 in o) { a = a (a ? ", " : "") n; na++; next }
+       o[$2] != $1 { c = c (c ? ", " : "") n; nc++ }
+       END { if (na) print "Nouvelles fiches (" na ") : " a
+             if (nc) print "Fiches enrichies (" nc ") : " c
+             if (!na && !nc) print "Aucune fiche n\047a changé : seule la commande a été améliorée." }' \
+    <(printf '%s\n' "$OLD") <(printf '%s\n' "$NEW" | sort -k2) | fold -s -w 78
+  echo "Nouveautés de la commande : $NAME -h   (si Tab ne propose pas les nouvelles options : source ~/.bashrc)"
+else
+  echo "Installé : $nb fiches. Commande : $NAME"
+  echo "Active-la maintenant avec :  source ~/.bashrc"
+  echo "Puis essaie :  $NAME      $NAME ls      $NAME -ex tar      $NAME -h"
+fi
 TAIL2
 } > "$OUT"
 chmod +x "$OUT"

@@ -1,0 +1,33 @@
+@@cat
+16 Pare-feu
+@@desc
+L'ancienne commande de pare-feu, encore très enseignée (paquet iptables). Sous Debian 13, elle crée en réalité des règles nftables. Les règles sont lues dans l'ordre : la première qui correspond décide.
+@@syntaxe
+sudo iptables [-A|-I|-D] CHAÎNE [critères] -j ACTION
+@@base
+-L -n -v :: lister les règles (adresses en chiffres, compteurs)
+-A INPUT … -j ACCEPT :: ajouter une règle à la fin de la chaîne
+-I INPUT 1 … :: insérer une règle en 1re position
+-P INPUT DROP :: politique par défaut : tout bloquer
+-D INPUT 3 :: supprimer la règle n° 3
+@@exemple
+sudo iptables -L -n -v --line-numbers :: voir les règles, numérotées
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT :: autoriser SSH
+@@ex
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT :: laisser passer les réponses
+sudo iptables -A INPUT -i lo -j ACCEPT :: autoriser la boucle locale
+sudo iptables -A INPUT -s 192.168.50.0/24 -p tcp --dport 3306 -j ACCEPT :: MySQL pour le réseau local seulement
+sudo iptables -P INPUT DROP :: puis bloquer tout le reste
+sudo netfilter-persistent save :: garder les règles au redémarrage (paquet iptables-persistent)
+! Sans sauvegarde, les règles disparaissent au redémarrage.
+! Autorise SSH AVANT -P INPUT DROP, sinon tu te coupes l'accès.
+@@op
+-p tcp · udp · icmp :: le protocole
+--dport · --sport :: port de destination · port source
+-s · -d :: adresse source · destination
+-i · -o :: carte d'entrée · de sortie
+-j ACCEPT · DROP · REJECT :: accepter · ignorer · refuser en prévenant
+-F :: vider toutes les règles d'une chaîne (attention)
+-t nat -A POSTROUTING -o ens33 -j MASQUERADE :: partager la connexion (NAT)
+@@voir
+nft, ufw, ss

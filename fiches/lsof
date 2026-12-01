@@ -1,0 +1,21 @@
+@@cat
+10 Processus
+@@desc
+Liste les fichiers ouverts par les processus. Sous Linux tout est fichier, donc ça montre aussi les ports réseau : idéal pour savoir QUI utilise un fichier, un dossier ou un port. Paquet lsof. fuser (même fiche) fait pareil, plus simplement.
+@@syntaxe
+sudo lsof [options]    ·    sudo fuser -vm dossier
+@@base
+-i :80 :: qui utilise le port 80
+-u alice :: les fichiers ouverts par alice
++D dossier :: qui utilise ce dossier (et ses sous-dossiers)
+-p PID :: les fichiers ouverts par un processus
+@@exemple
+sudo lsof -i :22 :: les connexions SSH et le processus sshd
+sudo lsof +D /mnt/data :: « target is busy » au démontage : qui bloque ?
+@@ex
+sudo fuser -vm /mnt/data :: la même chose avec fuser
+sudo fuser -km /mnt/data :: tuer tout ce qui utilise le dossier (attention)
+sudo lsof -i -P -n :: toutes les connexions, ports et adresses en chiffres
+sudo lsof | grep deleted :: fichiers supprimés mais encore ouverts (le disque reste plein malgré la suppression)
+@@voir
+ss, ps, kill, mount

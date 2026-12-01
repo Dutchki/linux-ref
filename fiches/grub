@@ -1,5 +1,5 @@
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+12 Système et matériel
 @@desc
 Le menu de démarrage. Réglages dans /etc/default/grub, puis update-grub pour les appliquer (régénère /boot/grub/grub.cfg).
 @@syntaxe

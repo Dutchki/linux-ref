@@ -1,0 +1,21 @@
+@@cat
+18 Shell et scripts
+@@desc
+Garde des sessions de terminal ouvertes sur le serveur : si ta connexion SSH coupe, la session continue et tu la retrouves. Permet aussi plusieurs fenêtres et l'écran partagé. Paquet tmux. screen (même fiche) est son ancêtre.
+@@syntaxe
+tmux new -s nom    ·    tmux attach -t nom
+@@base
+tmux new -s maj :: nouvelle session nommée « maj »
+Ctrl+b puis d :: se détacher (la session continue en arrière-plan)
+tmux ls :: les sessions ouvertes
+tmux attach -t maj :: revenir dans la session
+@@exemple
+tmux new -s maj :: puis lancer une longue mise à jour sans risque
+tmux attach -t maj :: après une coupure SSH : tout est encore là
+@@ex
+# Dans tmux, Ctrl+b puis : c nouvelle fenêtre · n / p fenêtre suivante / précédente · % écran coupé verticalement · " coupé horizontalement · flèches : changer de panneau · [ remonter dans l'affichage (q pour sortir)
+tmux kill-session -t maj :: fermer une session
+screen -S maj :: avec screen : nouvelle session (Ctrl+a puis d pour se détacher)
+screen -r maj :: revenir dans une session screen
+@@voir
+nohup, jobs, ssh

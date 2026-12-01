@@ -20,7 +20,10 @@ ssh -J kamel@rebond kamel@srv-interne :: passer par une machine de rebond
 |     HostName 192.168.1.130
 |     User kamel
 |     Port 22
+|     IdentityFile ~/.ssh/id_ed25519
 ssh glpi :: utilise le raccourci
+ssh -v -p 22333 admin@srv 2>&1 | grep -iE "offering|can continue" :: quelle clé est proposée, quelles méthodes le serveur accepte
+! « Permission denied (publickey) » : le serveur n'accepte que les clés, et refuse la tienne. La raison exacte est dans sudo journalctl -u ssh, côté serveur.
 ! « REMOTE HOST IDENTIFICATION HAS CHANGED » : la clé du serveur a changé. Si c'est normal (serveur réinstallé) : ssh-keygen -R IP
 @@op
 -L · -R :: tunnel local · distant

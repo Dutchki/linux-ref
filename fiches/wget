@@ -8,10 +8,14 @@ wget [options] URL
 -O nom :: enregistre sous ce nom
 -c :: reprend un téléchargement interrompu
 -q :: silencieux
+-qO- :: télécharger et afficher à l'écran (O majuscule, pas zéro)
 @@exemple
 wget https://github.com/glpi-project/glpi/releases/download/VERSION/glpi-VERSION.tgz :: télécharger GLPI (remplace VERSION par la dernière version)
 @@ex
 wget -c https://exemple.com/debian.iso :: reprendre là où ça s'est arrêté
 wget --spider https://exemple.com :: vérifier qu'une URL existe sans télécharger
+wget -O install.sh https://exemple.com/install.sh :: écraser le fichier existant (sans -O : install.sh.1, install.sh.2…)
+wget -qO- https://exemple.com/install.sh | bash :: télécharger et exécuter un script (seulement s'il est de confiance)
+! -qO- : c'est la lettre O (Output), pas le chiffre 0. Et mets toujours https:// devant un script que tu exécutes.
 @@voir
 curl

@@ -1,0 +1,33 @@
+@@cat
+06 Paquets
+@@desc
+Les dépôts : les adresses où apt télécharge les paquets. Sous Debian 13, ils sont décrits dans /etc/apt/sources.list.d/debian.sources (nouveau format deb822). Les dépôts d'éditeurs (Docker, Proxmox…) s'ajoutent avec leur propre fichier .sources et leur clé de signature.
+@@syntaxe
+sudo nano /etc/apt/sources.list.d/debian.sources  →  sudo apt update
+@@base
+Types · URIs · Suites · Components :: deb · adresse · trixie, trixie-updates… · main contrib non-free non-free-firmware
+Signed-By :: la clé qui garantit que les paquets viennent bien de ce dépôt
+/etc/apt/keyrings/ :: là où ranger les clés des dépôts ajoutés
+apt modernize-sources :: convertir un ancien sources.list au nouveau format
+@@exemple
+| Types: deb
+| URIs: http://deb.debian.org/debian
+| Suites: trixie trixie-updates
+| Components: main contrib non-free non-free-firmware
+| Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+# Le dépôt principal. Les mises à jour de sécurité ont leur propre bloc (security.debian.org, trixie-security).
+@@ex
+# Ajouter le dépôt d'un éditeur, exemple Docker :
+sudo install -m 0755 -d /etc/apt/keyrings :: créer le dossier des clés
+sudo wget -qO /etc/apt/keyrings/docker.asc https://download.docker.com/linux/debian/gpg :: télécharger sa clé
+| Types: deb
+| URIs: https://download.docker.com/linux/debian
+| Suites: trixie
+| Components: stable
+| Signed-By: /etc/apt/keyrings/docker.asc
+# ↑ à écrire dans /etc/apt/sources.list.d/docker.sources, puis sudo apt update
+apt policy :: les dépôts utilisés et leurs priorités
+! apt-key est obsolète : la clé va dans /etc/apt/keyrings/, et le dépôt la cite avec Signed-By.
+! Ne mélange jamais deux versions de Debian (bookworm et trixie) dans tes dépôts : c'est le meilleur moyen de casser le système.
+@@voir
+apt, dpkg, flatpak

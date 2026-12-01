@@ -25,6 +25,7 @@ sudo journalctl -xeu apache2 :: la fin du journal d'un service, avec explication
 logger "TP terminé par Kamel" :: écrire soi-même un message dans le journal
 sudo journalctl --disk-usage :: place prise par les journaux
 sudo journalctl --vacuum-time=7d :: supprime les journaux de plus de 7 jours
+! -u attend le vrai nom du service : si systemctl status samba affiche samba-ad-dc.service, c'est samba-ad-dc qu'il faut donner.
 @@op
 --no-pager :: tout afficher d'un coup
 -r :: plus récents en premier
@@ -35,4 +36,4 @@ sudo journalctl --vacuum-time=7d :: supprime les journaux de plus de 7 jours
 _UID=1000 :: messages d'un utilisateur
 # Priorités : emerg alert crit err warning notice info debug
 @@voir
-systemctl, dmesg, tail -f
+systemctl, logs, dmesg, tail

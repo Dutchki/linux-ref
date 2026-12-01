@@ -41,8 +41,36 @@ for n in $(ls "$T/.local/share/ref-data"); do
 done
 [ "$(HOME="$T" "$R" | grep -c '^  ')" -eq "$(ls fiches | wc -l)" ] || ko "liste incomplète"
 HOME="$T" "$R" -s port | grep -q ss || ko "recherche"
+HOME="$T" "$R" -s redemarrer | grep -q shutdown || ko "recherche sans accents"
+HOME="$T" "$R" -s mot de passe | grep -q passwd || ko "recherche de plusieurs mots"
 
-# 4. Renommage et désinstallation
+# 4. Thèmes, version
+[ "$(HOME="$T" "$R" -t | grep -Ec 'fiches?$')" -eq "$(grep -h -A1 '^@@cat$' fiches/* | grep -v '^@@cat$\|^--$' | sort -u | wc -l)" ] || ko "liste des thèmes"
+HOME="$T" "$R" -l reseau | grep -q '^  ping ' || ko "filtre par thème (mot sans accent)"
+HOME="$T" "$R" -l 16 | grep -q '^  ufw ' || ko "filtre par thème (numéro)"
+HOME="$T" "$R" --version | grep -Eq 'version [0-9a-f]{7}' || ko "numéro de version"
+
+# 5. Quiz (réponses lues dans un fichier au lieu du clavier)
+printf '\no\n\nn\nq\n' > "$T/reponses"
+q=$(HOME="$T" REF_QUIZ_IN="$T/reponses" "$R" -q droits 2>&1)
+echo "$q" | grep -q 'Score : 1 / 2' || ko "quiz : $q"
+
+# 6. Notes perso (éditeur remplacé par un script)
+printf '#!/bin/bash\necho "Ma note de test :: explication" >> "$1"\n' > "$T/editeur"; chmod +x "$T/editeur"
+HOME="$T" EDITOR="$T/editeur" "$R" -n pgrep >/dev/null || ko "création de note"
+[ -f "$T/.local/share/ref-notes/pkill" ] || ko "note rangée sous le vrai nom de la fiche"
+HOME="$T" "$R" pkill | grep -q 'Ma note de test' || ko "note affichée sous la fiche"
+HOME="$T" EDITOR="$T/editeur" "$R" -n perso >/dev/null && HOME="$T" "$R" perso | grep -q 'ta fiche perso' || ko "fiche perso"
+HOME="$T" EDITOR=true "$R" -n vide >/dev/null; [ -e "$T/.local/share/ref-notes/vide" ] && ko "note vide gardée"
+
+# 7. Mise à jour : résumé des nouveautés
+rm "$T/.local/share/ref-data/ls"; echo "modif" >> "$T/.local/share/ref-data/cd"
+u=$(HOME="$T" bash "$T/install-ref.sh" </dev/null 2>&1)
+echo "$u" | grep -q 'Nouvelles fiches (1) : ls' || ko "résumé : fiche ajoutée"
+echo "$u" | grep -q 'Fiches enrichies (1) : cd' || ko "résumé : fiche modifiée"
+[ -f "$T/.local/share/ref-notes/pkill" ] || ko "notes perdues à la mise à jour"
+
+# 8. Renommage et désinstallation
 HOME="$T" "$R" --rename ls >/dev/null 2>&1 && ko "renommage en « ls » accepté"
 HOME="$T" "$R" --rename aidetest >/dev/null || ko "renommage"
 [ -x "$T/.local/bin/aidetest" ] || ko "commande renommée absente"

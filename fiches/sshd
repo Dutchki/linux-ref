@@ -17,6 +17,11 @@ sudo systemctl restart ssh :: appliquer
 sudo nano /etc/ssh/sshd_config.d/99-securite.conf :: méthode propre : un fichier à part
 systemctl status ssh :: vérifier que le service tourne
 sudo journalctl -u ssh -f :: voir les connexions en direct
+sudo journalctl -u ssh -n 20 :: pourquoi une connexion est refusée (bad ownership or modes, Invalid user…)
+sudo sshd -T | grep -iE "^(port|passwordauthentication|permitrootlogin) " :: la configuration réellement appliquée
+! Nouveau port : ouvre-le dans le pare-feu (sudo ufw allow 22333/tcp) AVANT de redémarrer ssh.
+! Pour une même option, c'est la PREMIÈRE valeur lue qui gagne : les fichiers de sshd_config.d/, lus en premier, l'emportent sur sshd_config.
+! Clé refusée ? Côté serveur : ~/.ssh en 700, ~/.ssh/authorized_keys en 600 (bien écrit : authorized), et tous deux appartenant à l'utilisateur.
 ! Garde ta session SSH ouverte pendant que tu testes une nouvelle connexion dans un autre terminal.
 @@voir
 ssh, ufw, ssh-keygen

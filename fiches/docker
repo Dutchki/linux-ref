@@ -1,0 +1,37 @@
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Lance des applications dans des conteneurs : chaque application avec tout ce qu'il lui faut, isolée du reste du système. Une image = le modèle ; un conteneur = une copie qui tourne.
+@@syntaxe
+docker <commande> [options]
+@@base
+ps · ps -a :: les conteneurs qui tournent · tous
+run -d --name web -p 8080:80 nginx :: lancer un conteneur en arrière-plan
+logs -f web :: les messages du conteneur, en direct
+exec -it web sh :: ouvrir un terminal DANS le conteneur
+stop · start · rm web :: arrêter · démarrer · supprimer
+@@exemple
+docker run -d --name web -p 8080:80 nginx :: un serveur web sur http://IP:8080
+docker ps :: vérifier qu'il tourne (STATUS : Up)
+docker logs -f web :: suivre ses messages
+@@ex
+docker images :: les images téléchargées
+docker pull debian:13 :: télécharger une image
+docker run -it --rm debian:13 bash :: un Debian jetable, supprimé en sortant
+docker run -d --name web -p 8080:80 -v /srv/site:/usr/share/nginx/html:ro nginx :: avec un dossier de l'hôte monté dans le conteneur
+docker inspect web :: toute la configuration (IP, volumes…)
+docker stats :: la consommation CPU et RAM en direct
+docker system prune :: supprimer les conteneurs arrêtés et les images inutiles (libère de la place)
+# Installation : sudo apt install docker.io (dépôts Debian), ou docker-ce depuis le dépôt officiel de Docker (plus récent, voir sources-list)
+! Être dans le groupe docker revient à être root : n'y mets que des administrateurs.
+@@op
+-d :: en arrière-plan
+-p 8080:80 :: port de l'hôte : port du conteneur
+-v hôte:conteneur :: monter un dossier (les données survivent au conteneur)
+-e VAR=valeur :: une variable d'environnement
+--name nom :: nommer le conteneur
+--rm :: supprimer le conteneur à l'arrêt
+--restart unless-stopped :: redémarrage automatique (après un reboot)
+volume ls · network ls :: les volumes · les réseaux
+@@voir
+compose, proxmox

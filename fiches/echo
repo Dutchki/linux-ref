@@ -1,0 +1,23 @@
+@@cat
+18 Shell et scripts
+@@desc
+Affiche du texte ou le contenu d'une variable. printf (même fiche) fait pareil avec un format précis, plus fiable dans les scripts.
+@@syntaxe
+echo [options] texte    ·    printf "format" valeurs
+@@base
+-n :: sans retour à la ligne final
+-e :: interprète \n (retour à la ligne) et \t (tabulation)
+"$VAR" :: guillemets doubles : la variable est remplacée par sa valeur
+'$VAR' :: apostrophes : affiché tel quel, rien n'est remplacé
+@@exemple
+echo "Bonjour $USER" :: Bonjour kamel
+echo $? :: le code de retour de la dernière commande (0 = succès)
+echo "192.168.1.130 srv-glpi" | sudo tee -a /etc/hosts :: écrire dans un fichier système
+@@ex
+echo -e "Nom\tUID\nalice\t1001" :: deux lignes, en colonnes
+printf "%-10s %5s\n" alice 1001 :: texte aligné (%s = texte, %-10s = 10 caractères à gauche)
+echo $PATH :: les dossiers où le shell cherche les commandes
+echo "Fin du script" >> journal.txt :: ajouter une ligne à un fichier
+! sudo echo "x" > /etc/fichier échoue : la redirection > est faite par TON shell, sans sudo. Utilise | sudo tee.
+@@voir
+env, redirections, tee

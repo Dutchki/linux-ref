@@ -1,0 +1,20 @@
+@@cat
+13 Disques
+@@desc
+Vérifie et répare un système de fichiers (après une coupure de courant, des erreurs disque…). La partition doit être DÉMONTÉE : jamais sur un disque en cours d'utilisation.
+@@syntaxe
+sudo fsck [options] partition
+@@base
+-f :: forcer la vérification, même si le disque semble propre
+-y :: répondre oui à toutes les réparations
+-n :: vérifier seulement, sans rien réparer
+@@exemple
+sudo umount /dev/sdb1 && sudo fsck -f /dev/sdb1 :: vérifier une partition de données
+sudo fsck -n /dev/sdb1 :: un diagnostic sans risque (aucune modification)
+@@ex
+sudo fsck -fy /dev/sdb1 :: vérifier et tout réparer automatiquement
+sudo tune2fs -l /dev/sda1 | grep -i "last checked" :: la date de la dernière vérification (ext4)
+# Pour la partition système (/) : au démarrage, dans GRUB, touche e, puis ajouter fsck.mode=force à la ligne linux
+! fsck sur une partition montée peut la détruire.
+@@voir
+mount, lsblk, smartctl, dmesg

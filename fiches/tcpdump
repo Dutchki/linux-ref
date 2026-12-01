@@ -1,0 +1,23 @@
+@@cat
+14 Réseau
+@@desc
+Capture le trafic réseau dans le terminal, comme Wireshark mais sans écran (parfait sur un serveur). Paquet tcpdump. Ctrl+C pour arrêter.
+@@syntaxe
+sudo tcpdump [options] [filtre]
+@@base
+-i ens33 :: sur cette carte réseau (any = toutes)
+-n :: adresses et ports en chiffres (plus rapide)
+-c 20 :: s'arrêter après 20 paquets
+-w fichier.pcap :: enregistrer, pour l'ouvrir dans Wireshark
+@@exemple
+sudo tcpdump -i any -n port 22333 :: le trafic SSH arrive-t-il jusqu'au serveur ?
+sudo tcpdump -n icmp :: voir passer les ping
+@@ex
+sudo tcpdump -n host 192.168.50.24 :: tout le trafic d'une machine
+sudo tcpdump -n port 53 :: les requêtes DNS
+sudo tcpdump -n 'tcp port 80 and host 192.168.50.24' :: des filtres combinés (and, or, not)
+sudo tcpdump -i ens33 -w capture.pcap :: enregistrer, puis ouvrir le fichier dans Wireshark
+tcpdump -n -r capture.pcap :: relire une capture
+sudo tcpdump -n -A port 80 :: afficher le contenu (le HTTP non chiffré se lit en clair)
+@@voir
+ss, nc, nmap

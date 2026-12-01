@@ -3,9 +3,13 @@
 Des fiches courtes, en français, pour les commandes Linux du quotidien (Debian 13) :
 une explication, les options utiles et des exemples, directement dans le terminal.
 
-**121 fiches** en 20 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
+**150 fiches** en 21 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
 droits, sudo, processus, services et journaux, système, disques, réseau, SSH, pare-feu,
-cron, scripts bash, Apache, MySQL, GRUB, Samba et Active Directory.
+planification, scripts bash, serveurs (Apache, Nginx, MySQL, BIND), Samba et Active Directory,
+Docker, Proxmox et Git.
+
+Et pour réviser : un **quiz**, une **recherche** sans se soucier des accents, et tes **notes
+personnelles** affichées sous chaque fiche.
 
 ![Aperçu dans le terminal](docs/apercu.png)
 
@@ -31,8 +35,9 @@ Pour l'installer sous un autre nom (si `ref` est déjà pris) : `bash install-re
 ref --update
 ```
 
-Télécharge la dernière version et réinstalle (en gardant le nom de ta commande).
-Si tout est déjà à jour, rien ne change.
+Télécharge la dernière version et réinstalle (en gardant le nom de ta commande et tes notes),
+puis affiche les nouvelles fiches et celles qui ont été enrichies. Si tout est déjà à jour,
+rien ne change.
 
 ## Utilisation
 
@@ -43,14 +48,38 @@ Si tout est déjà à jour, rien ne change.
 | `ref -ex tar` | plus d'exemples, avec d'autres options |
 | `ref -op find` | toutes les options utiles |
 | `ref -a fstab` | tout d'un coup |
-| `ref -s port` | les fiches qui parlent d'un mot |
+| `ref -s mot de passe` | les fiches qui parlent de ces mots, avec les lignes trouvées (accents facultatifs) |
+| `ref -t` | les thèmes, avec leur numéro |
+| `ref -l reseau` ou `ref -l 14` | les fiches d'un thème |
+| `ref -q` ou `ref -q droits` | un quiz de révision, sur tout ou sur un thème |
+| `ref -n chmod` | écrire tes propres notes sur une commande |
 | `ref --update` | met à jour les fiches et la commande |
+| `ref --version` | la version installée |
 | `ref -h` | l'aide |
 
 - La touche **Tab** complète les noms de fiches.
 - Les noms proches mènent à la bonne fiche : `ref pgrep` ouvre `pkill`, `ref umount` ouvre `mount`
   (liste dans [alias.txt](alias.txt)).
 - Si c'est long, ça s'affiche page par page : **q** pour quitter.
+
+## Le quiz
+
+![Recherche sans accents et quiz](docs/apercu-revision.png)
+
+`ref -q` pose des questions tirées des fiches : « Que fait `chmod -R` ? » ou « Quelle commande
+change les droits d'un fichier ? ». Entrée affiche la réponse, puis tu dis si tu savais (o / n).
+À la fin : ton score, et la liste des fiches à revoir. `ref -q 08` ou `ref -q droits` limite
+le quiz à un thème (`ref -t` donne les numéros).
+
+## Tes notes personnelles
+
+`ref -n chmod` ouvre ton éditeur sur une note à toi : un piège rencontré en TP, une commande
+de ton cours… Elle s'affiche sous la fiche, `ref -s` la trouve, et elle **reste après une mise
+à jour** (dossier `~/.local/share/ref-notes`). Pour une commande sans fiche, `ref -n monscript`
+crée ta propre fiche. `ref -n` tout seul liste tes notes.
+
+Dans une note, mêmes formats que dans les fiches : `commande :: explication`, `! attention`,
+`| code`. Les lignes qui commencent par `#` ne s'affichent pas.
 
 ## Changer le nom de la commande
 
@@ -61,7 +90,7 @@ source ~/.bashrc
 
 Le nom est refusé s'il existe déjà : vraie commande, alias ou fonction dans `~/.bashrc`.
 
-Tout désinstaller : `ref --uninstall`.
+Tout désinstaller : `ref --uninstall` (tes notes sont gardées, au cas où).
 
 ## Ajouter ou corriger une fiche
 
@@ -94,7 +123,7 @@ autre_commande, encore_une
 - `| texte` : ligne de code affichée telle quelle (contenu d'un fichier de config, par exemple).
 - `! texte` : avertissement (en jaune).
 - `# texte` : note (en gris).
-- `@@cat` : le numéro sert à l'ordre des thèmes (01 à 20).
+- `@@cat` : le numéro sert à l'ordre des thèmes (01 à 21).
 
 Nouveau nom alternatif : une ligne `alias fiche` dans [alias.txt](alias.txt).
 

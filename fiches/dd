@@ -1,0 +1,22 @@
+@@cat
+13 Disques
+@@desc
+Copie des données octet par octet : créer une clé USB d'installation, cloner ou effacer un disque. Puissant et sans confirmation : une erreur de lettre écrase le mauvais disque.
+@@syntaxe
+sudo dd if=SOURCE of=DESTINATION bs=4M status=progress
+@@base
+if= · of= :: fichier ou disque d'entrée · de sortie
+bs=4M :: taille des blocs (plus rapide)
+status=progress :: afficher l'avancement
+conv=fsync :: tout écrire vraiment sur le disque avant de terminer
+@@exemple
+lsblk :: 1. repérer la clé USB (par sa taille), par exemple sdb
+sudo dd if=debian.iso of=/dev/sdb bs=4M status=progress conv=fsync :: 2. créer la clé d'installation (le disque entier sdb, pas sdb1)
+@@ex
+sudo dd if=/dev/sda of=/mnt/sauv/sda.img bs=4M status=progress :: cloner un disque dans un fichier image
+sudo dd if=/dev/zero of=/dev/sdb bs=4M status=progress :: effacer tout un disque (avec des zéros)
+dd if=/dev/zero of=test.img bs=1M count=100 :: créer un fichier de 100 Mo, pour des tests
+sudo dd if=/dev/sda of=mbr.img bs=512 count=1 :: sauvegarder le secteur de démarrage (MBR)
+! Vérifie trois fois of= avec lsblk : dd n'a ni corbeille ni confirmation.
+@@voir
+lsblk, mkfs, fdisk

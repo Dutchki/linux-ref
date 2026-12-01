@@ -16,8 +16,18 @@ ssh kamel@192.168.1.130 :: plus de mot de passe demandé
 @@ex
 ssh-copy-id -p 2222 -i ~/.ssh/id_ed25519.pub kamel@srv :: port et clé précis
 ssh-keygen -R 192.168.1.130 :: oublier l'empreinte d'un serveur réinstallé
+ssh-keygen -lf ~/.ssh/id_ed25519.pub :: l'empreinte de ta clé publique (SHA256:…)
+ssh-keygen -lf ~/.ssh/authorized_keys :: (sur le serveur) les empreintes des clés autorisées : la tienne doit y figurer
+ssh-add ~/.ssh/id_ed25519 :: retenir la phrase de passe pour la session (agent SSH)
 # Sous Windows (pas de ssh-copy-id) :
 | type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh kamel@srv "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
 # Fichiers : ~/.ssh/id_ed25519 (privée, droits 600) · id_ed25519.pub (publique) · authorized_keys (côté serveur)
+! id_ed25519 = la clé PRIVÉE : elle ne quitte jamais ton PC. On copie uniquement id_ed25519.pub.
+! Copie ta clé AVANT de mettre PasswordAuthentication no : après, ssh-copy-id ne peut plus se connecter.
+@@op
+-lf fichier :: l'empreinte d'une clé (pour comparer le client et le serveur)
+-p -f clé :: changer la phrase de passe d'une clé
+-y -f clé_privée :: retrouver la clé publique à partir de la clé privée
+-t rsa -b 4096 :: une clé RSA, pour les vieux systèmes qui ne connaissent pas ed25519
 @@voir
 ssh, sshd

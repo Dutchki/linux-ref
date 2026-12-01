@@ -46,11 +46,14 @@ cat > "$BIN/$NAME" <<'__REF_SH_END__'
 # ------------------------------------------------------------------
 #  Aide-mémoire des commandes Linux (Debian 13)
 #  Fiches : ~/.local/share/ref-data (un fichier par commande)
+#  Notes perso : ~/.local/share/ref-notes (gardées aux mises à jour)
 #  Le nom de la commande vient du nom de ce fichier : renomme-la avec
 #  « --rename nouveau_nom ».
 # ------------------------------------------------------------------
 DATA="${REF_DATA:-$HOME/.local/share/ref-data}"
+NOTES="${REF_NOTES:-$HOME/.local/share/ref-notes}"
 URL="${REF_URL:-https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh}"
+VERSION="30cc309"
 SELF="$(readlink -f "$0")"
 ME="$(basename "$0")"
 
@@ -76,15 +79,27 @@ function pad(s,n,  k){k=n-vlen(s); return (k>0)? s sprintf("%" k "s","") : s}
 function wrap(t,w,ind,  n,i,x,line,out){ if(w<20) w=20; n=split(t,x," "); line=""; out=""
   for(i=1;i<=n;i++){ if(line=="") line=x[i]; else if(vlen(line)+1+vlen(x[i])<=w) line=line " " x[i]; else {out=out line "\n" ind; line=x[i]} }
   return out line }
+function fold(s){ s=tolower(s)
+  gsub(/à|â|ä|À|Â|Ä/,"a",s); gsub(/é|è|ê|ë|É|È|Ê|Ë/,"e",s); gsub(/î|ï|Î|Ï/,"i",s)
+  gsub(/ô|ö|Ô|Ö/,"o",s); gsub(/ù|û|ü|Ù|Û|Ü/,"u",s); gsub(/ç|Ç/,"c",s); gsub(/œ|Œ/,"oe",s); return s }
+function wstart(l,q,  i,p,c){ if(q !~ /^[a-z0-9]/) return index(l,q)>0
+  p=0; while((i=index(substr(l,p+1),q))>0){ p+=i; if(p==1) return 1; c=substr(l,p-1,1); if(c !~ /[a-z0-9]/) return 1 }
+  return 0 }
 '
 
-# Une page de manuel existe-t-elle ? (les fiches « concept » comme fstab n'en ont pas)
-has_man() { command -v man >/dev/null && man -w "$1" >/dev/null 2>&1; }
+# Une page de manuel existe-t-elle ? (les fiches « concept » comme comptes n'en ont pas)
+has_man() { local p; p=$(man -w "$1" 2>/dev/null | head -n 1); [ "${p#/}" != "$p" ]; }
 
 # Contenu d'une section (@@nom) d'une fiche
 sec() { awk -v s="@@$2" '/^@@/{p=($0==s); next} p' "$1"; }
 
 title() { printf '\n%s%s%s\n' "$H" "$1" "$N"; }
+
+# Texte replié sur la largeur du terminal, avec un retrait (et un préfixe facultatif)
+wraptext() {
+  awk -v ind="$1" -v pre="${2:-}" -v WID="$COLS" "$AWKLIB"'
+    { p=sprintf("%" ind "s",""); print p pre wrap($0, WID-ind-vlen(pre)-1, p pad("",vlen(pre))) }'
+}
 
 # Lignes « option :: explication »
 fmt_opt() {
@@ -112,20 +127,58 @@ fmt_ex() {
       print "      " D "-> " wrap(substr($0,i+4),WID-10,"         ") N }'
 }
 
-find_card() {
+# Notes perso : texte libre, # = ligne cachée, mêmes formats que les fiches
+fmt_note() {
+  awk -v C="$C" -v N="$N" -v W="$W" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+    /^#/ {next}
+    /^[[:space:]]*$/ { if(started) print ""; next }
+    { started=1 }
+    /^! / {print "  " W "! " wrap(substr($0,3),WID-6,"    ") N; next}
+    /^\| / {print "    " C substr($0,3) N; next}
+    { i=index($0," :: ")
+      if(i){ print "  " C "$ " substr($0,1,i-1) N; print "      " D "-> " wrap(substr($0,i+4),WID-10,"         ") N; next }
+      print "  " wrap($0,WID-4,"  ") }'
+}
+
+# Une note contient-elle autre chose que des commentaires et des lignes vides ?
+has_note() { [ -f "$NOTES/$1" ] && grep -Eqv '^[[:space:]]*(#.*)?$' "$NOTES/$1"; }
+show_notes() { has_note "$1" || return 0; title "Mes notes"; fmt_note < "$NOTES/$1"; }
+
+# Chemin de la fiche (les noms alternatifs sont des liens), sans message
+resolve() {
   local n="$1" f
-  [ -z "$n" ] && die "Quelle commande ? Exemple : $ME ls"
-  f="$DATA/$n"
-  [ -f "$f" ] || f="$DATA/${n,,}"
-  if [ ! -f "$f" ]; then
-    echo "${W}Pas de fiche pour « $n ».${N}" >&2
-    local s; s=$(ls "$DATA" 2>/dev/null | grep -iF -- "$n" | head -n 8 | tr '\n' ' ')
-    [ -z "$s" ] && [ ${#n} -ge 3 ] && s=$(ls "$DATA" 2>/dev/null | grep -iF -- "${n:0:3}" | head -n 8 | tr '\n' ' ')
-    [ -n "$s" ] && echo "Fiches proches : ${O}$s${N}" >&2
-    echo "Essaie : ${B}$ME -s $n${N} (chercher dans les fiches), ${B}man $n${N} ou ${B}$n --help${N}" >&2
-    exit 1
-  fi
+  case "$n" in ""|*/*) return 1 ;; esac
+  f="$DATA/$n"; [ -f "$f" ] || f="$DATA/${n,,}"
+  [ -f "$f" ] || return 1
   readlink -f "$f"
+}
+
+not_found() {
+  local n="$1" s w
+  echo "${W}Pas de fiche pour « $n ».${N}" >&2
+  if command -v whatis >/dev/null; then
+    w=$(whatis "$n" 2>/dev/null | head -n 1)
+    [ -n "$w" ] && echo "D'après le manuel : $w" >&2
+  fi
+  s=$(ls "$DATA" 2>/dev/null | grep -iF -- "$n" | head -n 8 | tr '\n' ' ')
+  [ -z "$s" ] && [ ${#n} -ge 3 ] && s=$(ls "$DATA" 2>/dev/null | grep -iF -- "${n:0:3}" | head -n 8 | tr '\n' ' ')
+  [ -n "$s" ] && echo "Fiches proches : ${O}$s${N}" >&2
+  echo "Essaie : ${B}$ME -s $n${N} (chercher dans les fiches) · ${B}man $n${N} · ou écris ta propre fiche : ${B}$ME -n $n${N}" >&2
+  exit 1
+}
+
+note_only() {
+  printf '\n%s%s%s  %s(ta fiche perso)%s\n' "$T" "$1" "$N" "$D" "$N"
+  show_notes "$1"
+  printf '\n  %sModifier : %s -n %s%s\n\n' "$D" "$ME" "$1" "$N"
+}
+
+# Ouvre la fiche demandée (CARD = son chemin) ; sinon la note perso seule ; sinon des suggestions
+open_card() {
+  [ -z "$1" ] && die "Quelle commande ? Exemple : $ME ls"
+  CARD=$(resolve "$1") && return 0
+  if has_note "$1"; then note_only "$1"; exit 0; fi
+  not_found "$1"
 }
 
 head_card() {
@@ -137,45 +190,48 @@ head_card() {
 }
 
 foot() {
-  local f="$1" name v; name=$(basename "$f")
+  local f="$1" v
   v=$(sec "$f" voir)
   [ -n "$v" ] && printf '\n  %sVoir aussi :%s %s\n' "$D" "$N" "$v"
-  printf '  %s%s%s\n\n' "$D" "$2" "$N"
+  [ -n "$2" ] && printf '  %s%s%s\n' "$D" "$2" "$N"
+  echo
 }
 
 show_base() {
-  local f; f=$(find_card "$1") || exit 1
+  open_card "$1"; local f="$CARD" n; n=$(basename "$CARD")
   head_card "$f"
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" exemple)" ]; then title "Exemples"; sec "$f" exemple | fmt_ex; fi
-  local n; n=$(basename "$f")
+  show_notes "$n"
   local m=""; has_man "$n" && m="  ·  man $n"
   foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
 }
 
 show_ex() {
-  local f; f=$(find_card "$1") || exit 1
+  open_card "$1"; local f="$CARD" n; n=$(basename "$CARD")
   head_card "$f"
   title "Exemples"
   { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
-  foot "$f" "Fiche courte : $ME $(basename "$f")"
+  show_notes "$n"
+  foot "$f" "Fiche courte : $ME $n"
 }
 
 show_op() {
-  local f; f=$(find_card "$1") || exit 1
+  open_card "$1"; local f="$CARD" n; n=$(basename "$CARD")
   head_card "$f"
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
-  has_man "$(basename "$f")" && foot "$f" "Liste exhaustive : man $(basename "$f")" || foot "$f" ""
+  if has_man "$n"; then foot "$f" "Liste exhaustive : man $n"; else foot "$f" ""; fi
 }
 
 show_all() {
-  local f; f=$(find_card "$1") || exit 1
+  open_card "$1"; local f="$CARD" n; n=$(basename "$CARD")
   head_card "$f"
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
   title "Exemples"; { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
-  has_man "$(basename "$f")" && foot "$f" "man $(basename "$f")" || foot "$f" ""
+  show_notes "$n"
+  if has_man "$n"; then foot "$f" "man $n"; else foot "$f" ""; fi
 }
 
 # Pour chaque fiche donnée : « catégorie<TAB>nom<TAB>description » (un seul awk, rapide)
@@ -200,27 +256,186 @@ rows() {
 }
 
 # Fiches réelles (sans les noms alternatifs, qui sont des liens)
-cards() { find "$DATA" -maxdepth 1 -type f "$@" | sort; }
+cards() { find "$DATA" -maxdepth 1 -type f "$@" 2>/dev/null | sort; }
 
-list_all() {
-  [ -d "$DATA" ] || die "Dossier des fiches introuvable : $DATA"
-  printf '\n%sFiches disponibles%s  %s(%s <commande> pour l'"'"'ouvrir · %s -h pour l'"'"'aide)%s\n' "$T" "$N" "$D" "$ME" "$ME" "$N"
+# Garde les lignes d'index dont le thème correspond : numéro (14) ou mot (reseau, réseau…)
+filter_theme() {
+  awk -F'\t' -v q="$1" "$AWKLIB"'
+    BEGIN { num = (q ~ /^[0-9]+$/); fq = fold(q) }
+    { if (num) { if (substr($1,1,2)+0 == q+0) print }
+      else if (index(fold($1), fq)) print }'
+}
+
+themes() {
   local -a files; mapfile -t files < <(cards)
-  index_cards "${files[@]}" | sort -t $'\t' -k1,1 -k2,2 | rows 1
+  [ ${#files[@]} -eq 0 ] && die "Aucune fiche installée : $DATA"
+  printf '\n%sThèmes%s  %s(%s -l <numéro ou mot> : les fiches d'"'"'un thème · %s -q <thème> : un quiz)%s\n\n' "$T" "$N" "$D" "$ME" "$ME" "$N"
+  index_cards "${files[@]}" | awk -F'\t' '{ c[$1]++ } END { for (k in c) print k "\t" c[k] }' | sort |
+    awk -F'\t' -v O="$O" -v N="$N" -v D="$D" "$AWKLIB"'
+      { t=$1; num=substr(t,1,2); sub(/^[0-9]+ /,"",t)
+        print "  " O num N "  " pad(t,34) D $2 " fiche" ($2>1 ? "s" : "") N }'
   echo
 }
 
-search() {
-  local q="$1" re out
-  [ -z "$q" ] && die "Que cherches-tu ? Exemple : $ME -s port"
-  # mot qui COMMENCE par q (port -> ports, pas rapport)
-  re=$(printf '%s' "$q" | sed 's/[][\.*^$/]/\\&/g')
-  [[ "$q" =~ ^[[:alnum:]] ]] && re="\\<$re"
-  local -a files; mapfile -t files < <(cards -exec grep -il -- "$re" {} +)
-  out=$(index_cards "${files[@]}" | sort -t $'\t' -k2,2 | rows 0)
-  printf '\n%sFiches qui parlent de « %s »%s\n\n' "$T" "$q" "$N"
-  if [ -n "$out" ]; then echo "$out"; else echo "  Rien trouvé. Essaie un autre mot, ou : apropos $q"; fi
+list_notes() {
+  local f n first
+  local -a l=()
+  [ -d "$NOTES" ] || return 1
+  for f in "$NOTES"/*; do [ -f "$f" ] && has_note "$(basename "$f")" && l+=("$f"); done
+  [ ${#l[@]} -eq 0 ] && return 1
+  printf '\n%sMes notes%s\n' "$H" "$N"
+  for f in "${l[@]}"; do
+    n=$(basename "$f"); first=$(grep -Ev '^[[:space:]]*(#.*)?$' "$f" | head -n 1)
+    printf '%s\t%s\t%s\n' "" "$n" "$first"
+  done | rows 0
+}
+
+list_all() {
+  [ -d "$DATA" ] || die "Dossier des fiches introuvable : $DATA"
+  local filt="$1" idx
+  local -a files; mapfile -t files < <(cards)
+  idx=$(index_cards "${files[@]}" | sort -t $'\t' -k1,1 -k2,2)
+  if [ -n "$filt" ]; then
+    idx=$(printf '%s\n' "$idx" | filter_theme "$filt")
+    if [ -z "$idx" ]; then echo "${W}Aucun thème ne correspond à « $filt ».${N}"; themes; return; fi
+  fi
+  printf '\n%sFiches disponibles%s  %s(%s <commande> · %s -t : les thèmes · %s -h : l'"'"'aide)%s\n' "$T" "$N" "$D" "$ME" "$ME" "$ME" "$N"
+  printf '%s\n' "$idx" | rows 1
+  [ -z "$filt" ] && list_notes
   echo
+}
+
+# Recherche sans tenir compte des majuscules ni des accents, dans les fiches et les notes :
+# mot qui COMMENCE par le texte cherché (port -> ports, pas rapport) ; affiche les lignes trouvées
+search() {
+  local q="$1" out n
+  [ -z "$q" ] && die "Que cherches-tu ? Exemple : $ME -s port"
+  local -a files; mapfile -t files < <(cards; [ -d "$NOTES" ] && find "$NOTES" -maxdepth 1 -type f | sort)
+  [ ${#files[@]} -eq 0 ] && die "Aucune fiche installée : $DATA"
+  out=$(awk -v q="$q" -v NOTES="$NOTES/" "$AWKLIB"'
+    function clean(t,  i){ sub(/^[!#|] /,"",t); i=index(t," :: "); if(i) t=substr(t,1,i-1) "  →  " substr(t,i+4); return t }
+    function flush(  k,line){ if(name=="" || score==0) return
+      if (wstart(fold(name),q)) score+=100
+      line=sprintf("%05d\t%s\t%s", score, name, d)
+      for(k=1;k<=nh;k++) line=line "\t" L[k]
+      print line }
+    BEGIN { q=fold(q) }
+    FNR==1 { flush(); name=FILENAME; note=(index(FILENAME,NOTES)==1); sub(/.*\//,"",name)
+             s=""; d=(note ? "(ta note)" : ""); nh=0; score=0 }
+    /^@@/ { s=$0; next }
+    s=="@@cat" { next }
+    s=="@@desc" && d=="" { d=$0 }
+    note && /^#/ { next }
+    wstart(fold($0),q) { score++
+      if (s=="@@desc") { score+=10
+        # le mot est dans une phrase cachée de la description : on montre cette phrase
+        ns=split($0, SS, /\. /); for (k=2; k<=ns; k++) if (wstart(fold(SS[k]),q)) { if (nh<2) L[++nh]=SS[k]; break } }
+      else if (nh<2) L[++nh]=clean($0) }
+    END { flush() }' "${files[@]}" | sort -t $'\t' -k1,1r -k2,2)
+  n=$(printf '%s' "$out" | grep -c .)
+  printf '\n%sFiches qui parlent de « %s »%s  %s(%s)%s\n\n' "$T" "$q" "$N" "$D" "$n" "$N"
+  if [ -n "$out" ]; then
+    printf '%s\n' "$out" | awk -F'\t' -v O="$O" -v N="$N" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+      { d=$3; if(vlen(d)>62){ j=index(d,". "); if(j>=20 && j<=62) d=substr(d,1,j); else d=vcut(d,62) }
+        print "  " O pad($2,16) N " " d
+        for(k=4;k<=NF;k++) print "      " D "· " vcut($k,WID-10) N }'
+  else
+    echo "  Rien trouvé. Essaie un autre mot, ou : apropos $q"
+  fi
+  echo
+}
+
+# Quiz : « que fait cette option ? » et « quelle commande correspond à cette description ? »
+quiz() {
+  local filt="$1" pool in="${REF_QUIZ_IN:-/dev/tty}"
+  local -a files; mapfile -t files < <(cards)
+  [ ${#files[@]} -eq 0 ] && die "Aucune fiche installée : $DATA"
+  if [ -n "$filt" ]; then
+    mapfile -t files < <(index_cards "${files[@]}" | filter_theme "$filt" | cut -f2 | sed "s|^|$DATA/|")
+    if [ ${#files[@]} -eq 0 ]; then echo "${W}Aucun thème ne correspond à « $filt ».${N}"; themes; return; fi
+  fi
+  pool=$(awk "$AWKLIB"'
+    function mask(s,n,  ls,ln,i,b,e,out){ ls=tolower(s); ln=tolower(n); out=""
+      while((i=index(ls,ln))>0){ b=(i==1) ? "" : substr(ls,i-1,1); e=substr(ls,i+length(ln),1)
+        if (b !~ /[a-z0-9]/ && e !~ /[a-z0-9]/) out=out substr(s,1,i-1) "…"; else out=out substr(s,1,i-1+length(ln))
+        s=substr(s,i+length(ln)); ls=substr(ls,i+length(ln)) }
+      return out s }
+    FNR==1 { name=FILENAME; sub(/.*\//,"",name); s=""; syn="" }
+    /^@@/ { s=$0; next }
+    s=="@@syntaxe" && syn=="" { syn=$0 }
+    s=="@@desc" && !(name in seen) { seen[name]=1; d=$0; j=index(d,". "); if (j>=20) d=substr(d,1,j)
+      if (vlen(d)>=20) print "B\t" name "\t" mask(d,name) "\t" name }
+    s=="@@base" && index($0," :: ") { i=index($0," :: "); o=substr($0,1,i-1); a=substr($0,i+4)
+      print "A\t" name "\t" ((o ~ /^[-+]/ && index(syn,name)) ? name " " o : name " — " o) "\t" a }' "${files[@]}")
+  [ -z "$pool" ] && die "Pas de questions pour ce thème."
+  { exec 4<"$in"; } 2>/dev/null || die "Le quiz a besoin d'un terminal."
+  local total=0 ok=0 kind name q a r
+  local -a miss=()
+  printf '\n%sQuiz%s  %s(Entrée : voir la réponse · q puis Entrée : arrêter)%s\n' "$T" "$N" "$D" "$N"
+  while IFS=$'\t' read -r kind name q a <&3; do
+    total=$((total+1))
+    if [ "$kind" = B ]; then
+      printf '\n%s%d.%s Quelle commande (ou quelle fiche) ?\n' "$B" "$total" "$N"
+      printf '%s\n' "$q" | wraptext 3
+    else
+      printf '\n%s%d.%s Que fait :  %s%s%s ?\n' "$B" "$total" "$N" "$O" "$q" "$N"
+    fi
+    printf '   %s…%s ' "$D" "$N"
+    if ! read -r r <&4 || [ "$r" = q ]; then total=$((total-1)); break; fi
+    if [ "$kind" = B ]; then printf '   → %s%s%s\n' "$C" "$a" "$N"
+    else printf '%s\n' "$a" | wraptext 3 "→ "; fi
+    printf '   %sTu savais ? o = oui · n = non · q = arrêter :%s ' "$D" "$N"
+    read -r r <&4 || { total=$((total-1)); break; }
+    case "$r" in
+      o|O|oui|Oui|y|Y) ok=$((ok+1)) ;;
+      q|Q) total=$((total-1)); break ;;
+      *) miss+=("$name") ;;
+    esac
+  done 3< <(printf '%s\n' "$pool" | shuf)
+  exec 4<&-
+  echo
+  [ "$total" -le 0 ] && return 0
+  printf '%sScore : %d / %d%s\n' "$T" "$ok" "$total" "$N"
+  if [ ${#miss[@]} -gt 0 ]; then
+    printf 'À revoir : %s\n' "$(printf '%s\n' "${miss[@]}" | awk -v me="$ME" '!s[$0]++ { l = l (l ? " · " : "") me " " $0 } END { print l }')"
+  fi
+  echo
+}
+
+# Écrire ses propres notes (gardées aux mises à jour) ; sans nom : la liste des notes
+edit_note() {
+  local n="$1" f nf ed
+  if [ -z "$n" ]; then
+    list_notes || echo "Aucune note pour l'instant. Pour en écrire une : ${B}$ME -n chmod${N}"
+    echo; return 0
+  fi
+  f=$(resolve "$n") && n=$(basename "$f")
+  [[ "$n" =~ ^[A-Za-z0-9._+-]+$ ]] || die "Nom invalide : lettres, chiffres, . _ + - seulement."
+  mkdir -p "$NOTES" || die "Impossible de créer $NOTES"
+  nf="$NOTES/$n"
+  if [ ! -f "$nf" ]; then
+    cat > "$nf" <<EOF
+# Mes notes sur « $n » : elles s'affichent sous la fiche ($ME $n) et restent après une mise à jour.
+# Les lignes qui commencent par # ne s'affichent pas. Écris librement, ou utilise ces formats :
+#   commande :: explication     -> affichée comme un exemple
+#   ! texte                     -> avertissement, en jaune
+#   | texte                     -> ligne de code, affichée telle quelle
+
+EOF
+  fi
+  ed="${VISUAL:-${EDITOR:-}}"
+  if [ -z "$ed" ]; then if command -v nano >/dev/null; then ed=nano; else ed=vi; fi; fi
+  $ed "$nf"
+  if has_note "$n"; then echo "Note enregistrée. Elle s'affiche avec : ${B}$ME $n${N}"
+  else rm -f "$nf"; echo "Note vide : rien n'a été enregistré."; fi
+}
+
+version() {
+  local v="$VERSION"
+  case "$v" in __REF_*) v="dev" ;; esac
+  echo "$ME · aide-mémoire Linux · version $v · $(cards | wc -l) fiches"
+  echo "Fiches : $DATA"
+  echo "Notes perso : $NOTES"
 }
 
 setup() {
@@ -231,7 +446,7 @@ setup() {
 # >>> ref-block >>>
 # Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main
 case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
-_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -h --update --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
+_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
 complete -F _ref_tool_complete $name
 # <<< ref-block <<<
 EOF
@@ -265,7 +480,7 @@ update() {
   grep -q "__FICHES_END__" "$tmp" && bash -n "$tmp" 2>/dev/null \
     || { rm -f "$tmp"; die "Le fichier téléchargé n'est pas valide, rien n'a été changé."; }
   if [ -f "$cache" ] && cmp -s "$tmp" "$cache" && [ -d "$DATA" ]; then
-    rm -f "$tmp"; echo "Déjà à jour ($(find "$DATA" -maxdepth 1 -type f | wc -l) fiches)."; return
+    rm -f "$tmp"; echo "Déjà à jour ($(cards | wc -l) fiches)."; return
   fi
   mv "$tmp" "$cache"
   # exec : l'installateur remplace ce script pendant qu'il tourne, sans risque
@@ -276,6 +491,8 @@ uninstall() {
   rm -f "$SELF"; rm -rf "$DATA"
   sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
   echo "Aide-mémoire désinstallé."
+  [ -d "$NOTES" ] && echo "Tes notes personnelles sont gardées dans $NOTES (supprime ce dossier si tu n'en veux plus)."
+  return 0
 }
 
 usage() {
@@ -283,18 +500,24 @@ cat <<EOF
 
 ${T}$ME${N} : aide-mémoire des commandes Linux
 
-  ${O}$ME${N}                   liste toutes les fiches, par thème
+  ${O}$ME${N}                   toutes les fiches, par thème
   ${O}$ME <commande>${N}        explication, options essentielles et exemples
   ${O}$ME -ex <commande>${N}    plus d'exemples
   ${O}$ME -op <commande>${N}    toutes les options utiles
   ${O}$ME -a <commande>${N}     tout d'un coup
-  ${O}$ME -s <mot>${N}          chercher un mot dans toutes les fiches (ex. : $ME -s port)
+  ${O}$ME -s <mots>${N}         chercher dans toutes les fiches, accents facultatifs (ex. : $ME -s mot de passe)
+  ${O}$ME -t${N}                les thèmes, avec leur numéro
+  ${O}$ME -l <thème>${N}        les fiches d'un thème (ex. : $ME -l 14  ou  $ME -l reseau)
+  ${O}$ME -q [thème]${N}        quiz de révision, sur tout ou sur un thème (ex. : $ME -q droits)
+  ${O}$ME -n <commande>${N}     écrire tes propres notes, affichées sous la fiche ($ME -n seul : la liste)
   ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)
+  ${O}$ME --version${N}         version installée
   ${O}$ME --rename <nom>${N}    renommer la commande (ex. : $ME --rename aide)
-  ${O}$ME --uninstall${N}       tout désinstaller
+  ${O}$ME --uninstall${N}       tout désinstaller (tes notes sont gardées)
 
   Astuce : la touche Tab complète les noms de commandes.
   Fiches : $DATA
+  Notes  : $NOTES
 
 EOF
 }
@@ -304,11 +527,13 @@ pager() { if [ -t 1 ] && command -v less >/dev/null; then less -RFX; else cat; f
 
 main() {
   case "$1" in
-    ""|-l|--list)   list_all ;;
+    "")             list_all ;;
+    -l|--list)      list_all "${*:2}" ;;
+    -t|--themes)    themes ;;
     -ex|--ex)       show_ex "$2" ;;
     -op|--op)       show_op "$2" ;;
     -a|--all)       show_all "$2" ;;
-    -s|--search)    search "$2" ;;
+    -s|--search)    search "${*:2}" ;;
     -*)             die "Option inconnue : $1 (tape $ME -h)" ;;
     *)              show_base "$1" ;;
   esac
@@ -316,6 +541,9 @@ main() {
 
 case "$1" in
   -h|--help)      usage ;;
+  -v|--version)   version ;;
+  -q|--quiz)      quiz "${*:2}" ;;
+  -n|--note)      edit_note "$2" ;;
   --rename)       rename_cmd "$2" ;;
   --setup)        setup "$2" ;;
   --update)       update ;;
@@ -325,7 +553,9 @@ esac
 __REF_SH_END__
 chmod 755 "$BIN/$NAME"
 
-# 2. Les fiches (un fichier par commande)
+# 2. Les fiches (un fichier par commande) ; on note l'état d'avant pour le résumé
+OLD=""
+[ -d "$DATA" ] && OLD=$(cd "$DATA" && find . -maxdepth 1 -type f -exec md5sum {} + 2>/dev/null)
 rm -rf "$DATA"; mkdir -p "$DATA"
 awk -v d="$DATA" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__FICHES_END__'
 ===== addgroup
@@ -405,7 +635,7 @@ history, bash
 
 ===== apache
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+19 Serveurs (web, BDD, DNS)
 @@desc
 Le serveur web Apache (paquet apache2). Sites dans /etc/apache2/sites-available/, activés par un lien dans sites-enabled/. Les fichiers doivent finir par .conf.
 @@syntaxe
@@ -459,6 +689,7 @@ sudo apt purge apache2 && sudo apt autoremove :: désinstaller proprement
 sudo apt autoremove --dry-run :: voir ce qui serait supprimé, sans rien faire
 sudo apt install --reinstall openssh-server :: réinstaller un paquet abîmé
 apt policy nginx :: version installée et versions disponibles
+! « Impossible d'obtenir le verrou /var/lib/dpkg/lock » : une autre installation tourne (souvent une mise à jour automatique). Attends qu'elle finisse.
 @@op
 -y :: répond oui automatiquement
 --dry-run :: simule sans rien changer
@@ -468,10 +699,33 @@ reinstall paquet :: réinstalle
 list --installed · --upgradable :: paquets installés · avec mise à jour
 policy paquet :: versions et dépôts
 clean · autoclean :: vide le cache des paquets téléchargés
-# Dépôts : /etc/apt/sources.list et /etc/apt/sources.list.d/
+# Dépôts : /etc/apt/sources.list.d/ (voir la fiche sources-list)
 # Historique : /var/log/apt/history.log
 @@voir
-dpkg
+dpkg, sources-list, flatpak
+
+===== at
+@@cat
+17 Planification
+@@desc
+Lance une commande UNE seule fois, à l'heure voulue (crontab, c'est pour répéter). Paquet at. Tape les commandes, puis Ctrl+D pour valider.
+@@syntaxe
+at HEURE    ·    atq    ·    atrm N
+@@base
+at 22:00 :: programmer pour 22 h (taper les commandes, puis Ctrl+D)
+at now + 30 minutes :: dans 30 minutes
+atq :: les tâches en attente, avec leur numéro
+atrm 3 :: annuler la tâche n° 3
+@@exemple
+echo "systemctl reboot" | sudo at 03:00 :: redémarrer le serveur cette nuit à 3 h (tâche de root)
+sudo atq :: vérifier qu'elle est bien programmée
+@@ex
+echo "/home/kamel/sauvegarde.sh" | at 23:30 tomorrow :: demain à 23 h 30
+at 09:00 2026-12-24 :: une date précise
+at -c 3 :: voir le contenu de la tâche n° 3
+! La sortie des commandes n'apparaît pas à l'écran : redirige-la vers un fichier (>> tache.log 2>&1).
+@@voir
+crontab, systemctl, shutdown
 
 ===== awk
 @@cat
@@ -536,6 +790,7 @@ $? :: code de retour de la dernière commande (0 = succès)
 | set -euo pipefail          # arrête le script à la première erreur
 bash -x script.sh :: lance en mode débogage (affiche chaque ligne)
 export EDITOR=nano :: variable transmise aux programmes lancés
+! « /bin/bash^M : mauvais interpréteur » : le script a été écrit sous Windows (fins de ligne CRLF). Corrige avec sed -i 's/\r$//' script.sh
 @@op
 [ -f f ] · [ -d d ] :: fichier · dossier existe
 [ -z "$v" ] · [ -n "$v" ] :: texte vide · non vide
@@ -544,6 +799,47 @@ export EDITOR=nano :: variable transmise aux programmes lancés
 exit 1 :: quitter avec une erreur
 @@voir
 redirections, crontab, chmod +x
+
+===== bind9
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+BIND, le serveur DNS de référence (paquet bind9). On déclare les zones dans /etc/bind/named.conf.local, et chaque zone a son fichier d'enregistrements. Le service s'appelle named.
+@@syntaxe
+sudo named-checkconf  →  sudo named-checkzone zone fichier  →  sudo systemctl reload named
+@@base
+named.conf.local :: la déclaration des zones
+named-checkconf :: vérifier la configuration (rien = OK)
+named-checkzone :: vérifier un fichier de zone
+rndc reload :: recharger les zones sans redémarrer
+@@exemple
+# Dans /etc/bind/named.conf.local :
+| zone "kamel.lan" {
+|     type master;
+|     file "/etc/bind/db.kamel.lan";
+| };
+sudo named-checkzone kamel.lan /etc/bind/db.kamel.lan :: zone kamel.lan/IN: loaded serial … OK
+sudo systemctl reload named :: appliquer
+@@ex
+# Le fichier de zone /etc/bind/db.kamel.lan :
+| $TTL 86400
+| @         IN  SOA   ns1.kamel.lan. admin.kamel.lan. (
+|                     2026120101 ; numéro de série (AAAAMMJJnn)
+|                     3600 1800 604800 86400 )
+| @         IN  NS    ns1.kamel.lan.
+| ns1       IN  A     192.168.50.10
+| srv-glpi  IN  A     192.168.50.30
+| support   IN  CNAME srv-glpi
+dig @192.168.50.10 srv-glpi.kamel.lan +short :: interroger directement ce serveur
+! Augmente le numéro de série à chaque modification, sinon les serveurs secondaires ne voient pas le changement.
+! Un nom complet finit par un point (ns1.kamel.lan.) ; sans le point, le nom de la zone est ajouté derrière.
+@@op
+type master · type slave :: serveur principal · secondaire (on écrit aussi primary · secondary)
+allow-transfer { IP; }; :: qui a le droit de copier la zone (le secondaire)
+forwarders { 1.1.1.1; }; :: (named.conf.options) à qui transmettre les autres noms
+# Zone inverse : zone "50.168.192.in-addr.arpa", avec des enregistrements PTR (30 IN PTR srv-glpi.kamel.lan.)
+@@voir
+dig, hosts, samba-ad
 
 ===== blkid
 @@cat
@@ -660,12 +956,14 @@ sudo chmod 770 /srv/compta :: dossier réservé au propriétaire et au groupe
 @@ex
 chmod 755 script.sh :: tout le monde exécute, seul le propriétaire modifie
 chmod 600 ~/.ssh/id_ed25519 :: clé privée : lisible par toi seul
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys :: les droits exigés par SSH, sinon « Permission denied (publickey) »
 chmod u=rwx,g=rx,o= dossier :: équivalent de 750 en lettres
 sudo chmod 2770 /srv/compta :: SGID : les nouveaux fichiers prennent le groupe du dossier
 sudo chmod 3770 /srv/commun :: SGID + sticky : chacun ne supprime que ses fichiers
 chmod -R u=rwX,go=rX site/ :: X = exécution seulement pour les dossiers
 chmod --reference=modele.txt fichier.txt :: copie les droits d'un autre fichier
 # Courants : 755 script/dossier · 644 fichier · 600 privé · 770 dossier de groupe · 750 · 640
+! Sur un dossier, x = le droit d'y ENTRER : chmod 600 sur un dossier le rend inutilisable, même pour toi. Un dossier privé, c'est 700.
 @@op
 X (majuscule) :: exécution seulement sur les dossiers (et fichiers déjà exécutables)
 --reference=fichier :: copie les droits d'un autre fichier
@@ -721,6 +1019,83 @@ allow 192.168.1.0/24 :: (chrony.conf) servir l'heure à ce réseau
 ntpsigndsocket /var/lib/samba/ntp_signd :: (chrony.conf, sur un DC Samba) signer l'heure pour les postes Windows
 @@voir
 timedatectl, kinit
+
+===== clear
+@@cat
+18 Shell et scripts
+@@desc
+Efface l'écran du terminal (Ctrl+L fait pareil). reset (même fiche) répare un terminal dont l'affichage est cassé.
+@@syntaxe
+clear    ·    reset
+@@base
+clear · Ctrl+L :: effacer l'écran (l'historique des commandes reste)
+reset :: réinitialiser complètement le terminal
+@@exemple
+clear :: un écran propre
+reset :: après un cat sur un fichier binaire qui a mis des caractères bizarres partout
+@@voir
+history
+
+===== compose
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Docker Compose décrit plusieurs conteneurs dans un fichier compose.yaml (une application et sa base de données…) et les lance ensemble. La commande moderne s'écrit « docker compose », avec un espace.
+@@syntaxe
+docker compose [commande]   (dans le dossier qui contient compose.yaml)
+@@base
+up -d :: tout créer et lancer, en arrière-plan
+down :: tout arrêter et supprimer (les volumes restent)
+ps :: l'état des services
+logs -f :: les messages de tous les services
+pull :: télécharger les nouvelles versions des images
+@@exemple
+| services:
+|   web:
+|     image: nginx
+|     ports:
+|       - "8080:80"
+|     volumes:
+|       - ./site:/usr/share/nginx/html:ro
+|     restart: unless-stopped
+docker compose up -d :: lancer
+docker compose ps :: vérifier
+@@ex
+docker compose pull && docker compose up -d :: mettre à jour les applications
+docker compose logs -f web :: les messages d'un seul service
+docker compose exec web sh :: un terminal dans un service
+docker compose config :: vérifier le fichier (erreurs d'indentation…)
+docker compose down -v :: tout supprimer, volumes compris (données perdues)
+! Le YAML compte les espaces : jamais de tabulation, et une indentation régulière.
+@@voir
+docker
+
+===== comptes
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Les fichiers où Linux range les comptes : /etc/passwd (les comptes), /etc/shadow (les mots de passe chiffrés, lisibles par root seulement), /etc/group (les groupes). Une ligne par compte, avec des champs séparés par des deux-points.
+@@syntaxe
+getent passwd alice    ·    sudo getent shadow alice    ·    getent group compta
+@@base
+/etc/passwd :: nom:x:UID:GID:commentaire:dossier:shell
+/etc/shadow :: nom:mot de passe chiffré:dernier changement:min:max:avertissement:…
+/etc/group :: nom:x:GID:membres séparés par des virgules
+/etc/skel :: modèle copié dans le dossier de chaque nouvel utilisateur
+@@exemple
+| alice:x:1001:1001:Alice Martin:/home/alice:/bin/bash
+# x = le mot de passe est dans /etc/shadow · 1001 = UID · 1001 = GID du groupe principal
+| compta:x:1005:alice,bob
+# le groupe compta, GID 1005, avec alice et bob comme membres secondaires
+@@ex
+| alice:$y$j9T$…:20425:0:99999:7:::
+# $y$ = yescrypt (Debian) · $6$ = SHA-512 · ! au début = compte verrouillé · * = pas de connexion par mot de passe
+awk -F: '$3 >= 1000 {print $1}' /etc/passwd :: les comptes « humains » (UID 1000 et plus)
+wc -l /etc/passwd :: le nombre de comptes, services compris
+# UID 0 = root · 1 à 999 = comptes système (services) · 1000 et plus = utilisateurs
+! Ne modifie pas ces fichiers à la main : utilise adduser, usermod, passwd, ou vipw / vigr qui verrouillent le fichier.
+@@voir
+getent, id, adduser, usermod, chage
 
 ===== cp
 @@cat
@@ -858,8 +1233,34 @@ tar -czf sauv-$(date +%F).tar.gz dossier/ :: un nom de fichier daté
 date -d yesterday +%F :: la date d'hier
 date -d "+7 days" :: dans 7 jours
 date +%s :: secondes depuis 1970 (pour calculer des durées)
+! $(date+%F) sans espace : « date+%F : commande introuvable ». Il faut date, un espace, puis +%F.
+! $(date) tout seul contient des espaces : dans un nom de fichier, utilise toujours un format comme +%F.
 @@voir
 timedatectl, cal
+
+===== dd
+@@cat
+13 Disques
+@@desc
+Copie des données octet par octet : créer une clé USB d'installation, cloner ou effacer un disque. Puissant et sans confirmation : une erreur de lettre écrase le mauvais disque.
+@@syntaxe
+sudo dd if=SOURCE of=DESTINATION bs=4M status=progress
+@@base
+if= · of= :: fichier ou disque d'entrée · de sortie
+bs=4M :: taille des blocs (plus rapide)
+status=progress :: afficher l'avancement
+conv=fsync :: tout écrire vraiment sur le disque avant de terminer
+@@exemple
+lsblk :: 1. repérer la clé USB (par sa taille), par exemple sdb
+sudo dd if=debian.iso of=/dev/sdb bs=4M status=progress conv=fsync :: 2. créer la clé d'installation (le disque entier sdb, pas sdb1)
+@@ex
+sudo dd if=/dev/sda of=/mnt/sauv/sda.img bs=4M status=progress :: cloner un disque dans un fichier image
+sudo dd if=/dev/zero of=/dev/sdb bs=4M status=progress :: effacer tout un disque (avec des zéros)
+dd if=/dev/zero of=test.img bs=1M count=100 :: créer un fichier de 100 Mo, pour des tests
+sudo dd if=/dev/sda of=mbr.img bs=512 count=1 :: sauvegarder le secteur de démarrage (MBR)
+! Vérifie trois fois of= avec lsblk : dd n'a ni corbeille ni confirmation.
+@@voir
+lsblk, mkfs, fdisk
 
 ===== deluser
 @@cat
@@ -972,6 +1373,69 @@ sudo dmesg -w :: brancher une clé USB et voir sa détection
 @@voir
 journalctl -k, lsblk
 
+===== dmidecode
+@@cat
+12 Système et matériel
+@@desc
+Lit les informations du BIOS/UEFI : fabricant, modèle, numéro de série, barrettes de RAM, version du BIOS. Parfait pour un inventaire (GLPI). lshw (même fiche) liste tout le matériel.
+@@syntaxe
+sudo dmidecode [-t type]    ·    sudo lshw -short
+@@base
+-t system :: fabricant, modèle, numéro de série
+-t memory :: les barrettes de RAM et les emplacements libres
+-t bios :: version et date du BIOS
+-s system-serial-number :: juste le numéro de série
+@@exemple
+sudo dmidecode -s system-serial-number :: le n° de série, à noter dans l'inventaire
+sudo dmidecode -t memory | grep -E "Size|Speed|Locator" :: la RAM installée et les emplacements
+@@ex
+sudo dmidecode -s system-product-name :: le modèle exact de la machine
+sudo lshw -short :: tout le matériel en une liste (paquet lshw)
+sudo lshw -C network :: les cartes réseau, avec pilote et adresse MAC
+inxi -Fz :: un résumé complet et lisible, sans les infos sensibles (paquet inxi)
+# Dans une VM, dmidecode affiche le matériel virtuel (VMware, QEMU…)
+@@voir
+lscpu, lsblk, free
+
+===== docker
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Lance des applications dans des conteneurs : chaque application avec tout ce qu'il lui faut, isolée du reste du système. Une image = le modèle ; un conteneur = une copie qui tourne.
+@@syntaxe
+docker <commande> [options]
+@@base
+ps · ps -a :: les conteneurs qui tournent · tous
+run -d --name web -p 8080:80 nginx :: lancer un conteneur en arrière-plan
+logs -f web :: les messages du conteneur, en direct
+exec -it web sh :: ouvrir un terminal DANS le conteneur
+stop · start · rm web :: arrêter · démarrer · supprimer
+@@exemple
+docker run -d --name web -p 8080:80 nginx :: un serveur web sur http://IP:8080
+docker ps :: vérifier qu'il tourne (STATUS : Up)
+docker logs -f web :: suivre ses messages
+@@ex
+docker images :: les images téléchargées
+docker pull debian:13 :: télécharger une image
+docker run -it --rm debian:13 bash :: un Debian jetable, supprimé en sortant
+docker run -d --name web -p 8080:80 -v /srv/site:/usr/share/nginx/html:ro nginx :: avec un dossier de l'hôte monté dans le conteneur
+docker inspect web :: toute la configuration (IP, volumes…)
+docker stats :: la consommation CPU et RAM en direct
+docker system prune :: supprimer les conteneurs arrêtés et les images inutiles (libère de la place)
+# Installation : sudo apt install docker.io (dépôts Debian), ou docker-ce depuis le dépôt officiel de Docker (plus récent, voir sources-list)
+! Être dans le groupe docker revient à être root : n'y mets que des administrateurs.
+@@op
+-d :: en arrière-plan
+-p 8080:80 :: port de l'hôte : port du conteneur
+-v hôte:conteneur :: monter un dossier (les données survivent au conteneur)
+-e VAR=valeur :: une variable d'environnement
+--name nom :: nommer le conteneur
+--rm :: supprimer le conteneur à l'arrêt
+--restart unless-stopped :: redémarrage automatique (après un reboot)
+volume ls · network ls :: les volumes · les réseaux
+@@voir
+compose, proxmox
+
 ===== dpkg
 @@cat
 06 Paquets
@@ -1045,6 +1509,83 @@ sudo du -h --max-depth=1 / 2>/dev/null | sort -h :: qui remplit le disque
 @@voir
 df, find -size
 
+===== echo
+@@cat
+18 Shell et scripts
+@@desc
+Affiche du texte ou le contenu d'une variable. printf (même fiche) fait pareil avec un format précis, plus fiable dans les scripts.
+@@syntaxe
+echo [options] texte    ·    printf "format" valeurs
+@@base
+-n :: sans retour à la ligne final
+-e :: interprète \n (retour à la ligne) et \t (tabulation)
+"$VAR" :: guillemets doubles : la variable est remplacée par sa valeur
+'$VAR' :: apostrophes : affiché tel quel, rien n'est remplacé
+@@exemple
+echo "Bonjour $USER" :: Bonjour kamel
+echo $? :: le code de retour de la dernière commande (0 = succès)
+echo "192.168.1.130 srv-glpi" | sudo tee -a /etc/hosts :: écrire dans un fichier système
+@@ex
+echo -e "Nom\tUID\nalice\t1001" :: deux lignes, en colonnes
+printf "%-10s %5s\n" alice 1001 :: texte aligné (%s = texte, %-10s = 10 caractères à gauche)
+echo $PATH :: les dossiers où le shell cherche les commandes
+echo "Fin du script" >> journal.txt :: ajouter une ligne à un fichier
+! sudo echo "x" > /etc/fichier échoue : la redirection > est faite par TON shell, sans sudo. Utilise | sudo tee.
+@@voir
+env, redirections, tee
+
+===== env
+@@cat
+18 Shell et scripts
+@@desc
+Les variables d'environnement : des réglages transmis aux programmes (PATH, HOME, LANG, EDITOR…). PATH = la liste des dossiers où le shell cherche les commandes.
+@@syntaxe
+env    ·    export VAR=valeur    ·    echo $VAR
+@@base
+env · printenv :: toutes les variables d'environnement
+echo $PATH :: les dossiers des commandes, séparés par :
+export VAR=valeur :: créer une variable transmise aux programmes
+unset VAR :: supprimer une variable
+@@exemple
+printenv HOME :: /home/kamel
+export EDITOR=nano :: l'éditeur utilisé par crontab -e, visudo…
+@@ex
+export PATH="$PATH:$HOME/scripts" :: ajouter un dossier au PATH (pour cette session)
+echo 'export PATH="$PATH:$HOME/scripts"' >> ~/.bashrc :: le rendre permanent
+LANG=C ls --help :: lancer une commande en anglais, juste cette fois
+env | grep -i proxy :: un proxy est-il configuré ?
+# ~/.bashrc : lu à chaque nouveau terminal · ~/.profile : lu à la connexion
+! Sous Debian, le PATH d'un utilisateur normal ne contient pas /usr/sbin : après su (sans tiret), des commandes d'admin restent « introuvables ». su - charge le vrai environnement de root.
+@@voir
+echo, bash, su, alias
+
+===== fail2ban
+@@cat
+16 Pare-feu
+@@desc
+Surveille les journaux et bannit temporairement les adresses IP qui ratent trop de connexions (force brute sur SSH…). Paquet fail2ban. Sous Debian 13, la protection de SSH est active dès l'installation et lit le journal systemd.
+@@syntaxe
+sudo fail2ban-client [commande]
+@@base
+status :: les prisons (jails) actives
+status sshd :: les IP bannies par la prison SSH
+set sshd unbanip IP :: débannir une adresse IP
+@@exemple
+sudo apt install fail2ban :: installer : SSH est protégé tout de suite
+sudo fail2ban-client status sshd :: Currently banned / Banned IP list
+@@ex
+# SSH sur un autre port : créer /etc/fail2ban/jail.local avec :
+| [sshd]
+| port = 22333
+| maxretry = 3
+| bantime = 1h
+sudo systemctl restart fail2ban :: appliquer
+sudo fail2ban-client set sshd unbanip 192.168.50.24 :: tu t'es banni toi-même en faisant des tests
+sudo journalctl -u fail2ban -f :: les bannissements en direct
+# Ne modifie jamais jail.conf (remplacé à chaque mise à jour) : tes réglages vont dans jail.local ou jail.d/
+@@voir
+ufw, sshd, journalctl
+
 ===== fdisk
 @@cat
 13 Disques
@@ -1109,6 +1650,7 @@ find /var/log -name "*.log" -mtime +30 :: logs de plus de 30 jours
 sudo find / -user alice 2>/dev/null :: tous les fichiers d'alice
 sudo find / -nouser 2>/dev/null :: les fichiers orphelins (propriétaire supprimé)
 find /srv -perm 777 :: les fichiers ouverts à tous (risque de sécurité)
+sudo find / -perm -4000 -type f 2>/dev/null :: les programmes SUID (à surveiller : ils s'exécutent avec les droits de leur propriétaire)
 find . -empty -type d :: les dossiers vides
 find . -name "*.log" -exec gzip {} \; :: compresse chaque .log trouvé
 find . -name "*.sh" -exec chmod +x {} + :: rend tous les scripts exécutables en une fois
@@ -1133,6 +1675,31 @@ find /etc -maxdepth 1 -name "*.conf" :: sans descendre dans les sous-dossiers
 @@voir
 locate, grep -r, xargs
 
+===== flatpak
+@@cat
+06 Paquets
+@@desc
+Installe des applications de bureau dans des « bacs à sable », à part des paquets Debian, souvent en version plus récente (dépôt Flathub). Paquet flatpak. Discover, la logithèque de KDE, s'en sert aussi.
+@@syntaxe
+flatpak [commande] [application]
+@@base
+install flathub ID :: installer une application
+list --app :: les applications installées
+update :: tout mettre à jour
+uninstall ID :: désinstaller
+run ID :: lancer une application
+@@exemple
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo :: ajouter le dépôt Flathub (une seule fois)
+flatpak install flathub md.obsidian.Obsidian :: installer Obsidian
+@@ex
+flatpak search obsidian :: trouver l'identifiant d'une application
+flatpak update -y :: tout mettre à jour, sans questions
+flatpak uninstall --unused :: supprimer les composants devenus inutiles
+flatpak info md.obsidian.Obsidian :: version, taille, origine
+# Les applications Flatpak se mettent à jour avec flatpak update, PAS avec apt upgrade.
+@@voir
+apt
+
 ===== free
 @@cat
 12 Système et matériel
@@ -1150,6 +1717,28 @@ free -h :: regarder surtout la colonne « disponible »
 swapon --show :: détail du swap
 @@voir
 top, df
+
+===== fsck
+@@cat
+13 Disques
+@@desc
+Vérifie et répare un système de fichiers (après une coupure de courant, des erreurs disque…). La partition doit être DÉMONTÉE : jamais sur un disque en cours d'utilisation.
+@@syntaxe
+sudo fsck [options] partition
+@@base
+-f :: forcer la vérification, même si le disque semble propre
+-y :: répondre oui à toutes les réparations
+-n :: vérifier seulement, sans rien réparer
+@@exemple
+sudo umount /dev/sdb1 && sudo fsck -f /dev/sdb1 :: vérifier une partition de données
+sudo fsck -n /dev/sdb1 :: un diagnostic sans risque (aucune modification)
+@@ex
+sudo fsck -fy /dev/sdb1 :: vérifier et tout réparer automatiquement
+sudo tune2fs -l /dev/sda1 | grep -i "last checked" :: la date de la dernière vérification (ext4)
+# Pour la partition système (/) : au démarrage, dans GRUB, touche e, puis ajouter fsck.mode=force à la ligne linux
+! fsck sur une partition montée peut la détruire.
+@@voir
+mount, lsblk, smartctl, dmesg
 
 ===== fstab
 @@cat
@@ -1199,6 +1788,38 @@ getent passwd 'M2I\alice' :: un compte du domaine (via winbind)
 getent ahosts debian.org :: toutes les adresses d'un nom
 @@voir
 id, wbinfo, hosts
+
+===== git
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Gère les versions de fichiers (scripts, configurations, documentation) : chaque « commit » est une photo du projet, qu'on peut retrouver plus tard. GitHub héberge les dépôts en ligne.
+@@syntaxe
+git <commande> [options]
+@@base
+clone URL :: télécharger un dépôt
+status :: ce qui a changé
+add fichier · add . :: préparer un fichier · tout
+commit -m "message" :: enregistrer une version
+push · pull :: envoyer sur GitHub · récupérer
+log --oneline :: l'historique, en bref
+@@exemple
+git clone https://github.com/Dutchki/linux-ref.git :: télécharger un dépôt
+git pull && git add . && git commit -m "Ajout du journal" && git push :: le cycle de tous les jours
+@@ex
+git config --global user.name "Kamel" :: ton nom dans les commits (une seule fois)
+git config --global user.email "adresse@exemple.fr" :: ton e-mail dans les commits
+git diff :: le détail des modifications pas encore préparées
+git restore fichier :: annuler les modifications d'un fichier (retour à la dernière version)
+git switch -c essai :: créer une branche et passer dessus
+git switch main :: revenir sur la branche principale
+git log --oneline --graph --all :: l'historique, avec les branches
+git remote -v :: l'adresse du dépôt en ligne
+# .gitignore : la liste des fichiers que Git doit ignorer (mots de passe, .env, fichiers temporaires)
+# GitHub refuse le mot de passe du compte pour git push : utilise une clé SSH ou gh auth login.
+! Ne commit jamais de mot de passe ni de clé : même supprimé ensuite, il reste dans l'historique.
+@@voir
+ssh-keygen
 
 ===== grep
 @@cat
@@ -1255,7 +1876,7 @@ id, addgroup
 
 ===== grub
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+12 Système et matériel
 @@desc
 Le menu de démarrage. Réglages dans /etc/default/grub, puis update-grub pour les appliquer (régénère /boot/grub/grub.cfg).
 @@syntaxe
@@ -1454,6 +2075,41 @@ route get 8.8.8.8 :: par où passe le trafic vers cette adresse
 @@voir
 nmcli, interfaces, ss, ping
 
+===== iptables
+@@cat
+16 Pare-feu
+@@desc
+L'ancienne commande de pare-feu, encore très enseignée (paquet iptables). Sous Debian 13, elle crée en réalité des règles nftables. Les règles sont lues dans l'ordre : la première qui correspond décide.
+@@syntaxe
+sudo iptables [-A|-I|-D] CHAÎNE [critères] -j ACTION
+@@base
+-L -n -v :: lister les règles (adresses en chiffres, compteurs)
+-A INPUT … -j ACCEPT :: ajouter une règle à la fin de la chaîne
+-I INPUT 1 … :: insérer une règle en 1re position
+-P INPUT DROP :: politique par défaut : tout bloquer
+-D INPUT 3 :: supprimer la règle n° 3
+@@exemple
+sudo iptables -L -n -v --line-numbers :: voir les règles, numérotées
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT :: autoriser SSH
+@@ex
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT :: laisser passer les réponses
+sudo iptables -A INPUT -i lo -j ACCEPT :: autoriser la boucle locale
+sudo iptables -A INPUT -s 192.168.50.0/24 -p tcp --dport 3306 -j ACCEPT :: MySQL pour le réseau local seulement
+sudo iptables -P INPUT DROP :: puis bloquer tout le reste
+sudo netfilter-persistent save :: garder les règles au redémarrage (paquet iptables-persistent)
+! Sans sauvegarde, les règles disparaissent au redémarrage.
+! Autorise SSH AVANT -P INPUT DROP, sinon tu te coupes l'accès.
+@@op
+-p tcp · udp · icmp :: le protocole
+--dport · --sport :: port de destination · port source
+-s · -d :: adresse source · destination
+-i · -o :: carte d'entrée · de sortie
+-j ACCEPT · DROP · REJECT :: accepter · ignorer · refuser en prévenant
+-F :: vider toutes les règles d'une chaîne (attention)
+-t nat -A POSTROUTING -o ens33 -j MASQUERADE :: partager la connexion (NAT)
+@@voir
+nft, ufw, ss
+
 ===== jobs
 @@cat
 10 Processus
@@ -1504,6 +2160,7 @@ sudo journalctl -xeu apache2 :: la fin du journal d'un service, avec explication
 logger "TP terminé par Kamel" :: écrire soi-même un message dans le journal
 sudo journalctl --disk-usage :: place prise par les journaux
 sudo journalctl --vacuum-time=7d :: supprime les journaux de plus de 7 jours
+! -u attend le vrai nom du service : si systemctl status samba affiche samba-ad-dc.service, c'est samba-ad-dc qu'il faut donner.
 @@op
 --no-pager :: tout afficher d'un coup
 -r :: plus récents en premier
@@ -1514,7 +2171,7 @@ sudo journalctl --vacuum-time=7d :: supprime les journaux de plus de 7 jours
 _UID=1000 :: messages d'un utilisateur
 # Priorités : emerg alert crit err warning notice info debug
 @@voir
-systemctl, dmesg, tail -f
+systemctl, logs, dmesg, tail
 
 ===== kill
 @@cat
@@ -1640,6 +2297,32 @@ sudo updatedb && locate rapport :: après avoir créé un fichier
 @@voir
 find, which
 
+===== logs
+@@cat
+11 Services et journaux
+@@desc
+Où trouver les journaux sous Debian 13 : presque tout est dans le journal systemd (journalctl) ; certains services écrivent encore leurs propres fichiers dans /var/log. Pas de /var/log/syslog ni auth.log par défaut.
+@@syntaxe
+sudo journalctl …    ·    sudo ls /var/log
+@@base
+journalctl :: le journal principal : système, services, connexions, sudo
+/var/log/apt/history.log :: ce qui a été installé ou supprimé, et quand
+/var/log/apache2/ · /var/log/nginx/ :: accès et erreurs des serveurs web
+/var/log/samba/ :: les journaux de Samba
+/etc/logrotate.d/ :: rotation des fichiers de log (archivage, compression, suppression)
+@@exemple
+sudo journalctl -u ssh -n 20 :: les derniers messages de SSH (remplace auth.log)
+grep Commandline /var/log/apt/history.log :: toutes les commandes apt lancées
+sudo tail -f /var/log/apache2/error.log :: les erreurs d'Apache en direct
+@@ex
+zcat /var/log/apt/history.log.*.gz | grep Commandline :: la même chose dans les archives compressées
+sudo apt install rsyslog :: retrouver /var/log/syslog et /var/log/auth.log comme avant
+sudo du -sh /var/log/* | sort -h :: quels journaux prennent de la place
+cat /etc/logrotate.d/apache2 :: comment les logs d'Apache sont archivés
+sudo logrotate -d /etc/logrotate.conf :: tester la rotation sans rien changer
+@@voir
+journalctl, dmesg, tail, gzip
+
 ===== ls
 @@cat
 01 Navigation et fichiers
@@ -1711,6 +2394,29 @@ nproc :: nombre de cœurs
 cat /proc/cpuinfo · cat /proc/meminfo :: infos brutes du noyau
 @@voir
 free, lsblk, dmesg
+
+===== lsof
+@@cat
+10 Processus
+@@desc
+Liste les fichiers ouverts par les processus. Sous Linux tout est fichier, donc ça montre aussi les ports réseau : idéal pour savoir QUI utilise un fichier, un dossier ou un port. Paquet lsof. fuser (même fiche) fait pareil, plus simplement.
+@@syntaxe
+sudo lsof [options]    ·    sudo fuser -vm dossier
+@@base
+-i :80 :: qui utilise le port 80
+-u alice :: les fichiers ouverts par alice
++D dossier :: qui utilise ce dossier (et ses sous-dossiers)
+-p PID :: les fichiers ouverts par un processus
+@@exemple
+sudo lsof -i :22 :: les connexions SSH et le processus sshd
+sudo lsof +D /mnt/data :: « target is busy » au démontage : qui bloque ?
+@@ex
+sudo fuser -vm /mnt/data :: la même chose avec fuser
+sudo fuser -km /mnt/data :: tuer tout ce qui utilise le dossier (attention)
+sudo lsof -i -P -n :: toutes les connexions, ports et adresses en chiffres
+sudo lsof | grep deleted :: fichiers supprimés mais encore ouverts (le disque reste plein malgré la suppression)
+@@voir
+ss, ps, kill, mount
 
 ===== lvm
 @@cat
@@ -1823,12 +2529,12 @@ findmnt /mnt/data :: vérifier un point de montage
 sudo mount -o remount,ro / :: repasser la racine en lecture seule
 sudo mount -t cifs //srv-fic/partage /mnt/partage -o username=kamel :: monter un partage Windows (paquet cifs-utils)
 findmnt --verify :: vérifier la syntaxe de /etc/fstab
-! « target is busy » : un terminal ou un programme est encore dans le dossier (cd ailleurs).
+! « target is busy » : un terminal ou un programme utilise encore le dossier. Qui ? sudo lsof +D /mnt/data (ou fuser -vm).
 @@op
 umount -l :: démontage différé (quand le dossier n'est plus utilisé)
 findmnt :: tous les montages, en arbre
 @@voir
-fstab, lsblk, df
+fstab, lsblk, df, lsof
 
 ===== mv
 @@cat
@@ -1856,7 +2562,7 @@ cp, rename
 
 ===== mysql
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+19 Serveurs (web, BDD, DNS)
 @@desc
 Le client MySQL / MariaDB. Une instruction SQL = une ligne qui finit par ; (\c pour annuler une instruction en cours, EXIT; pour quitter).
 @@syntaxe
@@ -1915,6 +2621,29 @@ Ctrl+C :: position du curseur (ligne, colonne)
 @@voir
 cat, less, sed
 
+===== nc
+@@cat
+14 Réseau
+@@desc
+Netcat, le « couteau suisse » du réseau : tester si un port est ouvert, écouter sur un port, envoyer du texte d'une machine à l'autre. Paquet netcat-openbsd.
+@@syntaxe
+nc [options] machine port
+@@base
+-z :: tester sans envoyer de données
+-v :: afficher le résultat
+-w 3 :: abandonner au bout de 3 secondes
+-l :: écouter (mode serveur)
+@@exemple
+nc -zv 192.168.50.23 22333 :: le port SSH est-il joignable ?
+nc -zv -w 2 srv-glpi 443 :: le site HTTPS répond-il ?
+@@ex
+nc -l 5000 :: sur la machine A : écouter sur le port 5000
+nc 192.168.50.20 5000 :: sur la machine B : se connecter, puis taper du texte (il s'affiche sur A)
+nc -zv -w 2 192.168.50.1 20-25 :: une plage de ports
+# succeeded = ouvert · Connection refused = rien n'écoute sur ce port · timed out = un pare-feu bloque sans doute
+@@voir
+ss, nmap, ufw, curl
+
 ===== net
 @@cat
 20 Samba et Active Directory
@@ -1937,6 +2666,79 @@ sudo net ads keytab create -U administrator :: créer le fichier keytab Kerberos
 @@voir
 realm, wbinfo, samba-ad
 
+===== nft
+@@cat
+16 Pare-feu
+@@desc
+nftables, le pare-feu du noyau Linux utilisé par Debian (successeur d'iptables). Les règles sont rangées dans des tables et des chaînes : input = ce qui entre, output = ce qui sort, forward = ce qui traverse. Fichier permanent : /etc/nftables.conf.
+@@syntaxe
+sudo nft [commande]    ·    sudo nano /etc/nftables.conf
+@@base
+list ruleset :: toutes les règles en place
+-f /etc/nftables.conf :: charger le fichier de règles
+-c -f fichier :: vérifier la syntaxe sans rien appliquer
+flush ruleset :: TOUT supprimer (plus aucun filtrage)
+@@exemple
+sudo nft list ruleset :: voir les règles actuelles
+sudo systemctl enable --now nftables :: charger /etc/nftables.conf à chaque démarrage
+@@ex
+# Exemple de /etc/nftables.conf : tout bloquer en entrée, sauf les réponses, le ping, SSH et le web
+| #!/usr/sbin/nft -f
+| flush ruleset
+| table inet filtre {
+|     chain input {
+|         type filter hook input priority 0; policy drop;
+|         ct state established,related accept
+|         iif lo accept
+|         icmp type echo-request accept
+|         meta l4proto ipv6-icmp accept
+|         tcp dport { 22, 80, 443 } accept
+|     }
+| }
+sudo nft -c -f /etc/nftables.conf :: vérifier
+sudo nft -f /etc/nftables.conf :: appliquer
+! Autorise SSH AVANT de mettre policy drop, et garde une session ouverte, sinon tu te coupes l'accès.
+@@voir
+iptables, ufw, ss
+
+===== nginx
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+Serveur web et proxy inverse (reverse proxy), plus léger qu'Apache. Sous Debian : les sites sont dans /etc/nginx/sites-available/, et activés par un lien dans sites-enabled/. Paquet nginx.
+@@syntaxe
+sudo nginx -t  →  sudo systemctl reload nginx
+@@base
+nginx -t :: vérifier la configuration (syntax is ok)
+systemctl reload nginx :: appliquer sans couper les visiteurs
+sites-available/ · sites-enabled/ :: les sites écrits · les sites actifs (liens)
+/var/log/nginx/ :: access.log et error.log
+@@exemple
+sudo ln -s /etc/nginx/sites-available/intranet /etc/nginx/sites-enabled/ :: activer un site
+sudo nginx -t && sudo systemctl reload nginx :: vérifier, puis appliquer
+@@ex
+# Un site simple, dans /etc/nginx/sites-available/intranet :
+| server {
+|     listen 80;
+|     server_name intranet.kamel.lan;
+|     root /var/www/intranet;
+|     index index.html;
+| }
+# Un proxy inverse vers une application qui tourne sur le port 3000 :
+| server {
+|     listen 80;
+|     server_name app.kamel.lan;
+|     location / {
+|         proxy_pass http://127.0.0.1:3000;
+|         proxy_set_header Host $host;
+|     }
+| }
+sudo rm /etc/nginx/sites-enabled/default :: désactiver le site par défaut
+sudo tail -f /var/log/nginx/error.log :: les erreurs en direct
+! Apache et Nginx ne peuvent pas écouter tous les deux sur le port 80.
+@@voir
+apache, openssl, curl, ufw
+
 ===== nice
 @@cat
 10 Processus
@@ -1949,6 +2751,31 @@ nice -n 19 tar -czf grosse.tar.gz /srv :: tâche lourde qui ne gêne pas les aut
 sudo renice -n 10 -p 3051 :: rendre un processus moins prioritaire
 @@voir
 top, ps
+
+===== nmap
+@@cat
+14 Réseau
+@@desc
+Scanner réseau : trouver les machines allumées, leurs ports ouverts et les services qui tournent. Paquet nmap. Seulement sur ton réseau, ou avec une autorisation écrite.
+@@syntaxe
+nmap [options] cible
+@@base
+-sn :: découverte : quelles machines répondent (sans scanner les ports)
+-p 22,80,443 :: scanner ces ports
+-p- :: tous les ports (1 à 65535)
+-sV :: les versions des services
+@@exemple
+nmap -sn 192.168.50.0/24 :: les machines allumées du réseau
+nmap 192.168.50.23 :: les 1000 ports les plus courants d'une machine
+@@ex
+nmap -p- 192.168.50.23 :: tous les ports (trouve un SSH déplacé sur 22333)
+nmap -sV -p 22,80,445 192.168.50.20 :: quels logiciels, quelles versions
+sudo nmap -O 192.168.50.23 :: deviner le système d'exploitation
+sudo nmap -sU -p 53,123 192.168.50.20 :: les ports UDP (DNS, NTP)
+nmap -A 192.168.50.23 :: tout d'un coup : versions, système, scripts (lent et très visible)
+! Ne scanne que tes réseaux, ou avec une autorisation écrite : sur un réseau d'entreprise, un scan imprévu déclenche les alarmes.
+@@voir
+nc, ss, ping
 
 ===== nmcli
 @@cat
@@ -1994,6 +2821,31 @@ nohup ./sauvegarde.sh & :: la sortie va dans nohup.out
 nohup ./script.sh > script.log 2>&1 & :: la sortie dans un fichier choisi
 @@voir
 jobs, screen, tmux
+
+===== openssl
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+La boîte à outils des certificats et du chiffrement : créer un certificat (HTTPS, LDAPS), lire un certificat, tester un site en TLS, générer un mot de passe aléatoire.
+@@syntaxe
+openssl <commande> [options]
+@@base
+req -x509 … :: créer un certificat autosigné (labo)
+x509 -in cert.crt -noout -text :: lire un certificat
+s_client -connect site:443 :: tester une connexion TLS
+rand -base64 24 :: générer un mot de passe aléatoire
+@@exemple
+openssl req -x509 -newkey rsa:4096 -noenc -days 365 -keyout srv.key -out srv.crt -subj "/CN=srv-glpi.kamel.lan" :: un certificat autosigné valable 1 an
+openssl x509 -in srv.crt -noout -subject -dates :: à qui il appartient, et quand il expire
+@@ex
+echo | openssl s_client -connect debian.org:443 2>/dev/null | openssl x509 -noout -dates :: la date d'expiration du certificat d'un site
+openssl rand -base64 24 :: un mot de passe aléatoire de 32 caractères
+openssl passwd -6 :: chiffrer un mot de passe au format de /etc/shadow (SHA-512)
+openssl req -new -newkey rsa:2048 -noenc -keyout srv.key -out srv.csr -subj "/CN=srv.kamel.lan" :: une demande de certificat (CSR) pour une autorité
+sha256sum debian.iso :: (autre commande) l'empreinte d'un fichier téléchargé, à comparer avec celle du site
+! La clé privée (.key) ne se partage jamais : chmod 600, et jamais dans Git.
+@@voir
+nginx, apache, ssh-keygen
 
 ===== passwd
 @@cat
@@ -2072,6 +2924,35 @@ sudo loginctl terminate-user alice :: déconnexion propre avec systemd
 -a (pgrep) :: affiche la ligne de commande complète
 @@voir
 kill, ps, who
+
+===== proxmox
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Les commandes de Proxmox VE, à lancer sur l'hôte en root : qm pour les machines virtuelles, pct pour les conteneurs LXC, vzdump pour les sauvegardes. Chaque VM ou conteneur a un numéro (VMID).
+@@syntaxe
+qm <action> VMID    ·    pct <action> CTID
+@@base
+qm list :: les VM et leur état
+qm start · shutdown · stop 100 :: démarrer · éteindre proprement · couper net
+qm snapshot 100 avant-maj :: prendre un instantané
+qm rollback 100 avant-maj :: revenir à l'instantané
+pct list · pct enter 101 :: les conteneurs · ouvrir un terminal dedans
+@@exemple
+qm list :: VMID, nom, état, mémoire
+qm snapshot 100 avant-maj && qm listsnapshot 100 :: un instantané avant une manipulation risquée
+@@ex
+qm config 100 :: la configuration de la VM (disques, réseau, mémoire)
+qm unlock 100 :: déverrouiller une VM bloquée (« VM is locked »), après une sauvegarde ratée par exemple
+qm delsnapshot 100 avant-maj :: supprimer un instantané
+qm reboot 100 :: redémarrer proprement
+vzdump 100 --storage local --mode snapshot --compress zstd :: sauvegarder une VM
+pct start 101 && pct enter 101 :: démarrer un conteneur et y entrer
+pvesm status :: les stockages et la place libre
+pveversion :: la version de Proxmox
+! Un instantané n'est PAS une sauvegarde : il disparaît avec le disque de la VM.
+@@voir
+docker, lsblk, df
 
 ===== ps
 @@cat
@@ -2479,6 +3360,30 @@ sudo shutdown -r +10 "Maintenance" :: redémarrage dans 10 min, avec un message
 @@voir
 systemctl reboot, who
 
+===== smartctl
+@@cat
+13 Disques
+@@desc
+Interroge la santé d'un disque dur ou d'un SSD (SMART) : secteurs défectueux, heures de fonctionnement, usure. Prévient souvent une panne avant qu'elle n'arrive. Paquet smartmontools.
+@@syntaxe
+sudo smartctl [options] disque
+@@base
+-H :: verdict rapide : PASSED (bon) ou FAILED (à remplacer)
+-a :: toutes les informations
+-t short :: lancer un test court (2 minutes environ)
+-l selftest :: les résultats des tests
+@@exemple
+sudo smartctl -H /dev/sda :: SMART overall-health self-assessment test result: PASSED
+sudo smartctl -a /dev/sda | less :: tout le détail
+@@ex
+sudo smartctl -t long /dev/sda :: un test complet (peut durer des heures)
+sudo smartctl -a /dev/nvme0n1 :: un SSD NVMe
+sudo smartctl -a /dev/sda | grep -iE "reallocated|pending|power_on" :: les valeurs à surveiller
+# Reallocated_Sector_Ct ou Current_Pending_Sector au-dessus de 0 : sauvegarde vite !
+# Dans une VM, les disques virtuels n'ont souvent pas de SMART.
+@@voir
+fsck, lsblk, dmesg
+
 ===== smbclient
 @@cat
 20 Samba et Active Directory
@@ -2533,6 +3438,41 @@ sort ips.txt | uniq -c | sort -rn :: compter les doublons, les plus fréquents e
 @@voir
 uniq, cut, awk
 
+===== sources-list
+@@cat
+06 Paquets
+@@desc
+Les dépôts : les adresses où apt télécharge les paquets. Sous Debian 13, ils sont décrits dans /etc/apt/sources.list.d/debian.sources (nouveau format deb822). Les dépôts d'éditeurs (Docker, Proxmox…) s'ajoutent avec leur propre fichier .sources et leur clé de signature.
+@@syntaxe
+sudo nano /etc/apt/sources.list.d/debian.sources  →  sudo apt update
+@@base
+Types · URIs · Suites · Components :: deb · adresse · trixie, trixie-updates… · main contrib non-free non-free-firmware
+Signed-By :: la clé qui garantit que les paquets viennent bien de ce dépôt
+/etc/apt/keyrings/ :: là où ranger les clés des dépôts ajoutés
+apt modernize-sources :: convertir un ancien sources.list au nouveau format
+@@exemple
+| Types: deb
+| URIs: http://deb.debian.org/debian
+| Suites: trixie trixie-updates
+| Components: main contrib non-free non-free-firmware
+| Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+# Le dépôt principal. Les mises à jour de sécurité ont leur propre bloc (security.debian.org, trixie-security).
+@@ex
+# Ajouter le dépôt d'un éditeur, exemple Docker :
+sudo install -m 0755 -d /etc/apt/keyrings :: créer le dossier des clés
+sudo wget -qO /etc/apt/keyrings/docker.asc https://download.docker.com/linux/debian/gpg :: télécharger sa clé
+| Types: deb
+| URIs: https://download.docker.com/linux/debian
+| Suites: trixie
+| Components: stable
+| Signed-By: /etc/apt/keyrings/docker.asc
+# ↑ à écrire dans /etc/apt/sources.list.d/docker.sources, puis sudo apt update
+apt policy :: les dépôts utilisés et leurs priorités
+! apt-key est obsolète : la clé va dans /etc/apt/keyrings/, et le dépôt la cite avec Signed-By.
+! Ne mélange jamais deux versions de Debian (bookworm et trixie) dans tes dépôts : c'est le meilleur moyen de casser le système.
+@@voir
+apt, dpkg, flatpak
+
 ===== ss
 @@cat
 14 Réseau
@@ -2582,7 +3522,10 @@ ssh -J kamel@rebond kamel@srv-interne :: passer par une machine de rebond
 |     HostName 192.168.1.130
 |     User kamel
 |     Port 22
+|     IdentityFile ~/.ssh/id_ed25519
 ssh glpi :: utilise le raccourci
+ssh -v -p 22333 admin@srv 2>&1 | grep -iE "offering|can continue" :: quelle clé est proposée, quelles méthodes le serveur accepte
+! « Permission denied (publickey) » : le serveur n'accepte que les clés, et refuse la tienne. La raison exacte est dans sudo journalctl -u ssh, côté serveur.
 ! « REMOTE HOST IDENTIFICATION HAS CHANGED » : la clé du serveur a changé. Si c'est normal (serveur réinstallé) : ssh-keygen -R IP
 @@op
 -L · -R :: tunnel local · distant
@@ -2611,9 +3554,19 @@ ssh kamel@192.168.1.130 :: plus de mot de passe demandé
 @@ex
 ssh-copy-id -p 2222 -i ~/.ssh/id_ed25519.pub kamel@srv :: port et clé précis
 ssh-keygen -R 192.168.1.130 :: oublier l'empreinte d'un serveur réinstallé
+ssh-keygen -lf ~/.ssh/id_ed25519.pub :: l'empreinte de ta clé publique (SHA256:…)
+ssh-keygen -lf ~/.ssh/authorized_keys :: (sur le serveur) les empreintes des clés autorisées : la tienne doit y figurer
+ssh-add ~/.ssh/id_ed25519 :: retenir la phrase de passe pour la session (agent SSH)
 # Sous Windows (pas de ssh-copy-id) :
 | type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh kamel@srv "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
 # Fichiers : ~/.ssh/id_ed25519 (privée, droits 600) · id_ed25519.pub (publique) · authorized_keys (côté serveur)
+! id_ed25519 = la clé PRIVÉE : elle ne quitte jamais ton PC. On copie uniquement id_ed25519.pub.
+! Copie ta clé AVANT de mettre PasswordAuthentication no : après, ssh-copy-id ne peut plus se connecter.
+@@op
+-lf fichier :: l'empreinte d'une clé (pour comparer le client et le serveur)
+-p -f clé :: changer la phrase de passe d'une clé
+-y -f clé_privée :: retrouver la clé publique à partir de la clé privée
+-t rsa -b 4096 :: une clé RSA, pour les vieux systèmes qui ne connaissent pas ed25519
 @@voir
 ssh, sshd
 
@@ -2637,6 +3590,11 @@ sudo systemctl restart ssh :: appliquer
 sudo nano /etc/ssh/sshd_config.d/99-securite.conf :: méthode propre : un fichier à part
 systemctl status ssh :: vérifier que le service tourne
 sudo journalctl -u ssh -f :: voir les connexions en direct
+sudo journalctl -u ssh -n 20 :: pourquoi une connexion est refusée (bad ownership or modes, Invalid user…)
+sudo sshd -T | grep -iE "^(port|passwordauthentication|permitrootlogin) " :: la configuration réellement appliquée
+! Nouveau port : ouvre-le dans le pare-feu (sudo ufw allow 22333/tcp) AVANT de redémarrer ssh.
+! Pour une même option, c'est la PREMIÈRE valeur lue qui gagne : les fichiers de sshd_config.d/, lus en premier, l'emportent sur sshd_config.
+! Clé refusée ? Côté serveur : ~/.ssh en 700, ~/.ssh/authorized_keys en 600 (bien écrit : authorized), et tous deux appartenant à l'utilisateur.
 ! Garde ta session SSH ouverte pendant que tu testes une nouvelle connexion dans un autre terminal.
 @@voir
 ssh, ufw, ssh-keygen
@@ -2825,6 +3783,31 @@ tar -cjvf archive.tar.bz2 dossier/ :: compression bzip2 (plus forte, plus lente)
 @@voir
 gzip, zip, rsync
 
+===== tcpdump
+@@cat
+14 Réseau
+@@desc
+Capture le trafic réseau dans le terminal, comme Wireshark mais sans écran (parfait sur un serveur). Paquet tcpdump. Ctrl+C pour arrêter.
+@@syntaxe
+sudo tcpdump [options] [filtre]
+@@base
+-i ens33 :: sur cette carte réseau (any = toutes)
+-n :: adresses et ports en chiffres (plus rapide)
+-c 20 :: s'arrêter après 20 paquets
+-w fichier.pcap :: enregistrer, pour l'ouvrir dans Wireshark
+@@exemple
+sudo tcpdump -i any -n port 22333 :: le trafic SSH arrive-t-il jusqu'au serveur ?
+sudo tcpdump -n icmp :: voir passer les ping
+@@ex
+sudo tcpdump -n host 192.168.50.24 :: tout le trafic d'une machine
+sudo tcpdump -n port 53 :: les requêtes DNS
+sudo tcpdump -n 'tcp port 80 and host 192.168.50.24' :: des filtres combinés (and, or, not)
+sudo tcpdump -i ens33 -w capture.pcap :: enregistrer, puis ouvrir le fichier dans Wireshark
+tcpdump -n -r capture.pcap :: relire une capture
+sudo tcpdump -n -A port 80 :: afficher le contenu (le HTTP non chiffré se lit en clair)
+@@voir
+ss, nc, nmap
+
 ===== tee
 @@cat
 03 Filtrer et transformer le texte
@@ -2886,6 +3869,29 @@ timedatectl :: vérifier l'heure et le NTP
 sudo timedatectl set-timezone Europe/Paris :: fuseau français
 @@voir
 date
+
+===== tmux
+@@cat
+18 Shell et scripts
+@@desc
+Garde des sessions de terminal ouvertes sur le serveur : si ta connexion SSH coupe, la session continue et tu la retrouves. Permet aussi plusieurs fenêtres et l'écran partagé. Paquet tmux. screen (même fiche) est son ancêtre.
+@@syntaxe
+tmux new -s nom    ·    tmux attach -t nom
+@@base
+tmux new -s maj :: nouvelle session nommée « maj »
+Ctrl+b puis d :: se détacher (la session continue en arrière-plan)
+tmux ls :: les sessions ouvertes
+tmux attach -t maj :: revenir dans la session
+@@exemple
+tmux new -s maj :: puis lancer une longue mise à jour sans risque
+tmux attach -t maj :: après une coupure SSH : tout est encore là
+@@ex
+# Dans tmux, Ctrl+b puis : c nouvelle fenêtre · n / p fenêtre suivante / précédente · % écran coupé verticalement · " coupé horizontalement · flèches : changer de panneau · [ remonter dans l'affichage (q pour sortir)
+tmux kill-session -t maj :: fermer une session
+screen -S maj :: avec screen : nouvelle session (Ctrl+a puis d pour se détacher)
+screen -r maj :: revenir dans une session screen
+@@voir
+nohup, jobs, ssh
 
 ===== top
 @@cat
@@ -3022,16 +4028,18 @@ sudo ufw status numbered :: vérifier
 sudo ufw allow from 192.168.1.0/24 to any port 22 :: SSH seulement depuis le réseau local
 sudo ufw allow from 192.168.1.20 to any port 3306 :: MySQL pour une seule machine
 sudo ufw limit OpenSSH :: limite les tentatives répétées (anti force brute)
+sudo ufw allow 22333/tcp :: SSH sur un port personnalisé (OpenSSH n'ouvre QUE le port 22)
 sudo ufw app list :: les applications connues
 sudo ufw default deny incoming :: politique par défaut
 sudo ufw reload :: recharger les règles
 ! Autorise OpenSSH avant ufw enable, sinon tu coupes ta propre connexion SSH.
+! SSH déplacé sur un autre port : ouvre ce port AVANT de redémarrer ssh, et avant ufw enable.
 @@op
 status verbose :: avec les politiques par défaut
 reset :: tout remettre à zéro
 logging on :: journaliser les paquets bloqués
 @@voir
-ss, sshd
+ss, sshd, fail2ban, nft
 
 ===== umask
 @@cat
@@ -3165,6 +4173,41 @@ sudo usermod -e 2026-12-31 stagiaire :: date d'expiration
 @@voir
 adduser, deluser, id, groups
 
+===== vim
+@@cat
+02 Lire et éditer
+@@desc
+L'éditeur présent sur presque tous les serveurs (vi). Il a deux modes : NORMAL pour se déplacer et lancer des commandes, INSERTION pour écrire. Échap revient toujours au mode normal.
+@@syntaxe
+vim fichier    ·    vi fichier
+@@base
+i :: passer en mode insertion (écrire)
+Échap :: revenir au mode normal
+:w · :q · :wq :: enregistrer · quitter · les deux
+:q! :: quitter SANS enregistrer
+/mot :: chercher (n = résultat suivant)
+@@exemple
+sudo vim /etc/hosts :: ouvrir un fichier système
+# Bloqué dans vim ? Échap, puis :q! et Entrée : tu sors sans rien changer.
+@@ex
+vim +42 script.sh :: ouvrir directement à la ligne 42
+sudo apt install vim :: la version complète (Debian n'installe que vim-tiny)
+vimtutor :: le tutoriel interactif de 30 minutes (après apt install vim)
+sudo update-alternatives --config editor :: choisir l'éditeur par défaut du système
+@@op
+dd :: (mode normal) supprimer, donc couper, la ligne
+yy · p :: copier la ligne · coller en dessous
+u · Ctrl+R :: annuler · refaire
+x :: supprimer le caractère sous le curseur
+o :: nouvelle ligne en dessous, en mode insertion
+gg · G :: aller au début · à la fin du fichier
+:42 :: aller à la ligne 42
+:set number :: afficher les numéros de ligne
+:%s/ancien/nouveau/g :: remplacer partout dans le fichier
+v :: sélectionner (puis y copier, d couper)
+@@voir
+nano, less
+
 ===== visudo
 @@cat
 09 root et sudo
@@ -3187,6 +4230,26 @@ sudo visudo -f /etc/sudoers.d/techs :: règles à part, plus faciles à gérer
 # % = groupe · NOPASSWD = sans mot de passe · chemins complets obligatoires
 @@voir
 sudo, sudo -l
+
+===== watch
+@@cat
+10 Processus
+@@desc
+Relance une commande toutes les 2 secondes et affiche le résultat en plein écran : pratique pour surveiller quelque chose en direct. Ctrl+C pour arrêter.
+@@syntaxe
+watch [options] commande
+@@base
+-n 5 :: toutes les 5 secondes
+-d :: surligner ce qui a changé
+@@exemple
+watch -n 1 'ss -tn state established' :: les connexions TCP en direct
+watch -d free -h :: la mémoire, changements surlignés
+@@ex
+watch -n 5 'ls -lh /var/backups' :: voir une sauvegarde arriver
+watch -n 2 'df -h /' :: surveiller l'espace disque pendant une grosse copie
+! Mets la commande entre apostrophes si elle contient un | ou des options.
+@@voir
+top, tail, journalctl
 
 ===== wbinfo
 @@cat
@@ -3245,11 +4308,15 @@ wget [options] URL
 -O nom :: enregistre sous ce nom
 -c :: reprend un téléchargement interrompu
 -q :: silencieux
+-qO- :: télécharger et afficher à l'écran (O majuscule, pas zéro)
 @@exemple
 wget https://github.com/glpi-project/glpi/releases/download/VERSION/glpi-VERSION.tgz :: télécharger GLPI (remplace VERSION par la dernière version)
 @@ex
 wget -c https://exemple.com/debian.iso :: reprendre là où ça s'est arrêté
 wget --spider https://exemple.com :: vérifier qu'une URL existe sans télécharger
+wget -O install.sh https://exemple.com/install.sh :: écraser le fichier existant (sans -O : install.sh.1, install.sh.2…)
+wget -qO- https://exemple.com/install.sh | bash :: télécharger et exécuter un script (seulement s'il est de confiance)
+! -qO- : c'est la lettre O (Output), pas le chiffre 0. Et mets toujours https:// devant un script que tu exécutes.
 @@voir
 curl
 
@@ -3351,16 +4418,34 @@ apache2 apache
 apache2ctl apache
 apropos man
 apt-get apt
+apt-key sources-list
+atq at
+atrm at
+auth.log logs
+authorized_keys ssh-keygen
 bg jobs
+bind bind9
+certificat openssl
 cfdisk fdisk
 chrony chronyc
+compose.yaml compose
 cron crontab
+debian.sources sources-list
 delgroup addgroup
+depots sources-list
 disown jobs
+docker-compose compose
+e2fsck fsck
 egrep grep
+etc-passwd comptes
+export env
+fail2ban-client fail2ban
 fg jobs
 findmnt mount
+fuser lsof
 getfacl setfacl
+github git
+gitignore git
 gpasswd addgroup
 groupadd addgroup
 groupdel addgroup
@@ -3370,14 +4455,21 @@ host dig
 hostname hostnamectl
 htop top
 ifconfig ip
+inxi dmidecode
+iptables-save iptables
+jail.local fail2ban
 kdestroy kinit
 kerberos kinit
+keyrings sources-list
 killall pkill
 klist kinit
+known_hosts ssh-keygen
 kpasswd kinit
 krb5.conf kinit
 last who
 logger journalctl
+logrotate logs
+lshw dmidecode
 lspci lscpu
 lsusb lscpu
 lvcreate lvm
@@ -3386,54 +4478,104 @@ mariadb mysql
 mkswap mkfs
 more less
 mysqldump mysql
+named bind9
+named-checkconf bind9
+named-checkzone bind9
+netcat nc
+netfilter-persistent iptables
 netstat ss
+nftables nft
 nmtui nmcli
 nohup.out nohup
 nproc lscpu
 nslookup dig
 ntp chronyc
+path env
+pct proxmox
 permissions droits
 pgrep pkill
 pipe redirections
 poweroff shutdown
+printenv env
+printf echo
 pvcreate lvm
+pve proxmox
+qm proxmox
 raccourcis history
 reboot shutdown
 renice nice
+reset clear
 resolv.conf hosts
+rndc bind9
+rsyslog logs
 samba samba-ad
 samba-ad-dc samba-ad
+screen tmux
 script bash
 sgid droits
+sha256sum openssl
+shadow comptes
+skel comptes
+smart smartctl
+smartmontools smartctl
 smb.conf testparm
+sources.list sources-list
+ssh-add ssh-keygen
+ssh-agent ssh-keygen
 ssh-copy-id ssh-keygen
 sshd_config sshd
+ssl openssl
 sssd realm
 sticky droits
 sudoers visudo
 suid droits
+syslog logs
+tls openssl
 tracepath traceroute
+tune2fs fsck
 type which
+uid comptes
 umount mount
 unalias alias
 unzip zip
 update-grub grub
 updatedb locate
 userdel deluser
+var-log logs
+variables env
 vgcreate lvm
+vi vim
+vimtutor vim
+vzdump proxmox
 w who
 whatis man
 whereis which
 whoami who
 winbind wbinfo
+wireshark tcpdump
 zcat gzip
 __ALIAS_END__
 
 # 4. PATH + complétion avec Tab dans ~/.bashrc
 "$BIN/$NAME" --setup "$NAME"
 
+# 5. Résumé
 nb=$(find "$DATA" -type f | wc -l)
 echo
-echo "Installé : $nb fiches. Commande : $NAME"
-echo "Active-la maintenant avec :  source ~/.bashrc"
-echo "Puis essaie :  $NAME      $NAME ls      $NAME -ex tar      $NAME -h"
+if [ -n "$OLD" ]; then
+  NEW=$(cd "$DATA" && find . -maxdepth 1 -type f -exec md5sum {} +)
+  echo "Mise à jour terminée : $nb fiches."
+  awk 'NR == FNR { o[$2] = $1; next }
+       { n = $2; sub(/^\.\//, "", n) }
+       !($2 in o) { a = a (a ? ", " : "") n; na++; next }
+       o[$2] != $1 { c = c (c ? ", " : "") n; nc++ }
+       END { if (na) print "Nouvelles fiches (" na ") : " a
+             if (nc) print "Fiches enrichies (" nc ") : " c
+             if (!na && !nc) print "Aucune fiche n\047a changé : seule la commande a été améliorée." }' \
+    <(printf '%s\n' "$OLD") <(printf '%s\n' "$NEW" | sort -k2) | fold -s -w 78
+  echo "Nouveautés de la commande : $NAME -h   (si Tab ne propose pas les nouvelles options : source ~/.bashrc)"
+else
+  echo "Installé : $nb fiches. Commande : $NAME"
+  echo "Active-la maintenant avec :  source ~/.bashrc"
+  echo "Puis essaie :  $NAME      $NAME ls      $NAME -ex tar      $NAME -h"
+fi

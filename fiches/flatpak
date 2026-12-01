@@ -1,0 +1,23 @@
+@@cat
+06 Paquets
+@@desc
+Installe des applications de bureau dans des « bacs à sable », à part des paquets Debian, souvent en version plus récente (dépôt Flathub). Paquet flatpak. Discover, la logithèque de KDE, s'en sert aussi.
+@@syntaxe
+flatpak [commande] [application]
+@@base
+install flathub ID :: installer une application
+list --app :: les applications installées
+update :: tout mettre à jour
+uninstall ID :: désinstaller
+run ID :: lancer une application
+@@exemple
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo :: ajouter le dépôt Flathub (une seule fois)
+flatpak install flathub md.obsidian.Obsidian :: installer Obsidian
+@@ex
+flatpak search obsidian :: trouver l'identifiant d'une application
+flatpak update -y :: tout mettre à jour, sans questions
+flatpak uninstall --unused :: supprimer les composants devenus inutiles
+flatpak info md.obsidian.Obsidian :: version, taille, origine
+# Les applications Flatpak se mettent à jour avec flatpak update, PAS avec apt upgrade.
+@@voir
+apt

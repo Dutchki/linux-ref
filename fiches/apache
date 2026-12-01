@@ -1,5 +1,5 @@
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+19 Serveurs (web, BDD, DNS)
 @@desc
 Le serveur web Apache (paquet apache2). Sites dans /etc/apache2/sites-available/, activés par un lien dans sites-enabled/. Les fichiers doivent finir par .conf.
 @@syntaxe

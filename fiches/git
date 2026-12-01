@@ -1,0 +1,30 @@
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Gère les versions de fichiers (scripts, configurations, documentation) : chaque « commit » est une photo du projet, qu'on peut retrouver plus tard. GitHub héberge les dépôts en ligne.
+@@syntaxe
+git <commande> [options]
+@@base
+clone URL :: télécharger un dépôt
+status :: ce qui a changé
+add fichier · add . :: préparer un fichier · tout
+commit -m "message" :: enregistrer une version
+push · pull :: envoyer sur GitHub · récupérer
+log --oneline :: l'historique, en bref
+@@exemple
+git clone https://github.com/Dutchki/linux-ref.git :: télécharger un dépôt
+git pull && git add . && git commit -m "Ajout du journal" && git push :: le cycle de tous les jours
+@@ex
+git config --global user.name "Kamel" :: ton nom dans les commits (une seule fois)
+git config --global user.email "adresse@exemple.fr" :: ton e-mail dans les commits
+git diff :: le détail des modifications pas encore préparées
+git restore fichier :: annuler les modifications d'un fichier (retour à la dernière version)
+git switch -c essai :: créer une branche et passer dessus
+git switch main :: revenir sur la branche principale
+git log --oneline --graph --all :: l'historique, avec les branches
+git remote -v :: l'adresse du dépôt en ligne
+# .gitignore : la liste des fichiers que Git doit ignorer (mots de passe, .env, fichiers temporaires)
+# GitHub refuse le mot de passe du compte pour git push : utilise une clé SSH ou gh auth login.
+! Ne commit jamais de mot de passe ni de clé : même supprimé ensuite, il reste dans l'historique.
+@@voir
+ssh-keygen

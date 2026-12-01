@@ -1,0 +1,36 @@
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+Serveur web et proxy inverse (reverse proxy), plus léger qu'Apache. Sous Debian : les sites sont dans /etc/nginx/sites-available/, et activés par un lien dans sites-enabled/. Paquet nginx.
+@@syntaxe
+sudo nginx -t  →  sudo systemctl reload nginx
+@@base
+nginx -t :: vérifier la configuration (syntax is ok)
+systemctl reload nginx :: appliquer sans couper les visiteurs
+sites-available/ · sites-enabled/ :: les sites écrits · les sites actifs (liens)
+/var/log/nginx/ :: access.log et error.log
+@@exemple
+sudo ln -s /etc/nginx/sites-available/intranet /etc/nginx/sites-enabled/ :: activer un site
+sudo nginx -t && sudo systemctl reload nginx :: vérifier, puis appliquer
+@@ex
+# Un site simple, dans /etc/nginx/sites-available/intranet :
+| server {
+|     listen 80;
+|     server_name intranet.kamel.lan;
+|     root /var/www/intranet;
+|     index index.html;
+| }
+# Un proxy inverse vers une application qui tourne sur le port 3000 :
+| server {
+|     listen 80;
+|     server_name app.kamel.lan;
+|     location / {
+|         proxy_pass http://127.0.0.1:3000;
+|         proxy_set_header Host $host;
+|     }
+| }
+sudo rm /etc/nginx/sites-enabled/default :: désactiver le site par défaut
+sudo tail -f /var/log/nginx/error.log :: les erreurs en direct
+! Apache et Nginx ne peuvent pas écouter tous les deux sur le port 80.
+@@voir
+apache, openssl, curl, ufw

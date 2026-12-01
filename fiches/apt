@@ -25,6 +25,7 @@ sudo apt purge apache2 && sudo apt autoremove :: désinstaller proprement
 sudo apt autoremove --dry-run :: voir ce qui serait supprimé, sans rien faire
 sudo apt install --reinstall openssh-server :: réinstaller un paquet abîmé
 apt policy nginx :: version installée et versions disponibles
+! « Impossible d'obtenir le verrou /var/lib/dpkg/lock » : une autre installation tourne (souvent une mise à jour automatique). Attends qu'elle finisse.
 @@op
 -y :: répond oui automatiquement
 --dry-run :: simule sans rien changer
@@ -34,7 +35,7 @@ reinstall paquet :: réinstalle
 list --installed · --upgradable :: paquets installés · avec mise à jour
 policy paquet :: versions et dépôts
 clean · autoclean :: vide le cache des paquets téléchargés
-# Dépôts : /etc/apt/sources.list et /etc/apt/sources.list.d/
+# Dépôts : /etc/apt/sources.list.d/ (voir la fiche sources-list)
 # Historique : /var/log/apt/history.log
 @@voir
-dpkg
+dpkg, sources-list, flatpak

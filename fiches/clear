@@ -1,0 +1,14 @@
+@@cat
+18 Shell et scripts
+@@desc
+Efface l'écran du terminal (Ctrl+L fait pareil). reset (même fiche) répare un terminal dont l'affichage est cassé.
+@@syntaxe
+clear    ·    reset
+@@base
+clear · Ctrl+L :: effacer l'écran (l'historique des commandes reste)
+reset :: réinitialiser complètement le terminal
+@@exemple
+clear :: un écran propre
+reset :: après un cat sur un fichier binaire qui a mis des caractères bizarres partout
+@@voir
+history

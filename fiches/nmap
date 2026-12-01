@@ -1,0 +1,23 @@
+@@cat
+14 Réseau
+@@desc
+Scanner réseau : trouver les machines allumées, leurs ports ouverts et les services qui tournent. Paquet nmap. Seulement sur ton réseau, ou avec une autorisation écrite.
+@@syntaxe
+nmap [options] cible
+@@base
+-sn :: découverte : quelles machines répondent (sans scanner les ports)
+-p 22,80,443 :: scanner ces ports
+-p- :: tous les ports (1 à 65535)
+-sV :: les versions des services
+@@exemple
+nmap -sn 192.168.50.0/24 :: les machines allumées du réseau
+nmap 192.168.50.23 :: les 1000 ports les plus courants d'une machine
+@@ex
+nmap -p- 192.168.50.23 :: tous les ports (trouve un SSH déplacé sur 22333)
+nmap -sV -p 22,80,445 192.168.50.20 :: quels logiciels, quelles versions
+sudo nmap -O 192.168.50.23 :: deviner le système d'exploitation
+sudo nmap -sU -p 53,123 192.168.50.20 :: les ports UDP (DNS, NTP)
+nmap -A 192.168.50.23 :: tout d'un coup : versions, système, scripts (lent et très visible)
+! Ne scanne que tes réseaux, ou avec une autorisation écrite : sur un réseau d'entreprise, un scan imprévu déclenche les alarmes.
+@@voir
+nc, ss, ping

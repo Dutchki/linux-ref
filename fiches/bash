@@ -29,6 +29,7 @@ $? :: code de retour de la dernière commande (0 = succès)
 | set -euo pipefail          # arrête le script à la première erreur
 bash -x script.sh :: lance en mode débogage (affiche chaque ligne)
 export EDITOR=nano :: variable transmise aux programmes lancés
+! « /bin/bash^M : mauvais interpréteur » : le script a été écrit sous Windows (fins de ligne CRLF). Corrige avec sed -i 's/\r$//' script.sh
 @@op
 [ -f f ] · [ -d d ] :: fichier · dossier existe
 [ -z "$v" ] · [ -n "$v" ] :: texte vide · non vide

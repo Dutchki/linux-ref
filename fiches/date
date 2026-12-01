@@ -16,5 +16,7 @@ tar -czf sauv-$(date +%F).tar.gz dossier/ :: un nom de fichier daté
 date -d yesterday +%F :: la date d'hier
 date -d "+7 days" :: dans 7 jours
 date +%s :: secondes depuis 1970 (pour calculer des durées)
+! $(date+%F) sans espace : « date+%F : commande introuvable ». Il faut date, un espace, puis +%F.
+! $(date) tout seul contient des espaces : dans un nom de fichier, utilise toujours un format comme +%F.
 @@voir
 timedatectl, cal

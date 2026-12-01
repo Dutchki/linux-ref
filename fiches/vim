@@ -1,0 +1,33 @@
+@@cat
+02 Lire et éditer
+@@desc
+L'éditeur présent sur presque tous les serveurs (vi). Il a deux modes : NORMAL pour se déplacer et lancer des commandes, INSERTION pour écrire. Échap revient toujours au mode normal.
+@@syntaxe
+vim fichier    ·    vi fichier
+@@base
+i :: passer en mode insertion (écrire)
+Échap :: revenir au mode normal
+:w · :q · :wq :: enregistrer · quitter · les deux
+:q! :: quitter SANS enregistrer
+/mot :: chercher (n = résultat suivant)
+@@exemple
+sudo vim /etc/hosts :: ouvrir un fichier système
+# Bloqué dans vim ? Échap, puis :q! et Entrée : tu sors sans rien changer.
+@@ex
+vim +42 script.sh :: ouvrir directement à la ligne 42
+sudo apt install vim :: la version complète (Debian n'installe que vim-tiny)
+vimtutor :: le tutoriel interactif de 30 minutes (après apt install vim)
+sudo update-alternatives --config editor :: choisir l'éditeur par défaut du système
+@@op
+dd :: (mode normal) supprimer, donc couper, la ligne
+yy · p :: copier la ligne · coller en dessous
+u · Ctrl+R :: annuler · refaire
+x :: supprimer le caractère sous le curseur
+o :: nouvelle ligne en dessous, en mode insertion
+gg · G :: aller au début · à la fin du fichier
+:42 :: aller à la ligne 42
+:set number :: afficher les numéros de ligne
+:%s/ancien/nouveau/g :: remplacer partout dans le fichier
+v :: sélectionner (puis y copier, d couper)
+@@voir
+nano, less

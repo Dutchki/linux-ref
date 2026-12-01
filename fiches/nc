@@ -1,0 +1,21 @@
+@@cat
+14 Réseau
+@@desc
+Netcat, le « couteau suisse » du réseau : tester si un port est ouvert, écouter sur un port, envoyer du texte d'une machine à l'autre. Paquet netcat-openbsd.
+@@syntaxe
+nc [options] machine port
+@@base
+-z :: tester sans envoyer de données
+-v :: afficher le résultat
+-w 3 :: abandonner au bout de 3 secondes
+-l :: écouter (mode serveur)
+@@exemple
+nc -zv 192.168.50.23 22333 :: le port SSH est-il joignable ?
+nc -zv -w 2 srv-glpi 443 :: le site HTTPS répond-il ?
+@@ex
+nc -l 5000 :: sur la machine A : écouter sur le port 5000
+nc 192.168.50.20 5000 :: sur la machine B : se connecter, puis taper du texte (il s'affiche sur A)
+nc -zv -w 2 192.168.50.1 20-25 :: une plage de ports
+# succeeded = ouvert · Connection refused = rien n'écoute sur ce port · timed out = un pare-feu bloque sans doute
+@@voir
+ss, nmap, ufw, curl

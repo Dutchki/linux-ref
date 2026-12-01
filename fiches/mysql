@@ -1,5 +1,5 @@
 @@cat
-19 Serveurs (Apache, MySQL, GRUB)
+19 Serveurs (web, BDD, DNS)
 @@desc
 Le client MySQL / MariaDB. Une instruction SQL = une ligne qui finit par ; (\c pour annuler une instruction en cours, EXIT; pour quitter).
 @@syntaxe

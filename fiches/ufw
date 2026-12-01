@@ -19,13 +19,15 @@ sudo ufw status numbered :: vérifier
 sudo ufw allow from 192.168.1.0/24 to any port 22 :: SSH seulement depuis le réseau local
 sudo ufw allow from 192.168.1.20 to any port 3306 :: MySQL pour une seule machine
 sudo ufw limit OpenSSH :: limite les tentatives répétées (anti force brute)
+sudo ufw allow 22333/tcp :: SSH sur un port personnalisé (OpenSSH n'ouvre QUE le port 22)
 sudo ufw app list :: les applications connues
 sudo ufw default deny incoming :: politique par défaut
 sudo ufw reload :: recharger les règles
 ! Autorise OpenSSH avant ufw enable, sinon tu coupes ta propre connexion SSH.
+! SSH déplacé sur un autre port : ouvre ce port AVANT de redémarrer ssh, et avant ufw enable.
 @@op
 status verbose :: avec les politiques par défaut
 reset :: tout remettre à zéro
 logging on :: journaliser les paquets bloqués
 @@voir
-ss, sshd
+ss, sshd, fail2ban, nft

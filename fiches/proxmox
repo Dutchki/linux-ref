@@ -1,0 +1,27 @@
+@@cat
+21 Docker, Proxmox et Git
+@@desc
+Les commandes de Proxmox VE, à lancer sur l'hôte en root : qm pour les machines virtuelles, pct pour les conteneurs LXC, vzdump pour les sauvegardes. Chaque VM ou conteneur a un numéro (VMID).
+@@syntaxe
+qm <action> VMID    ·    pct <action> CTID
+@@base
+qm list :: les VM et leur état
+qm start · shutdown · stop 100 :: démarrer · éteindre proprement · couper net
+qm snapshot 100 avant-maj :: prendre un instantané
+qm rollback 100 avant-maj :: revenir à l'instantané
+pct list · pct enter 101 :: les conteneurs · ouvrir un terminal dedans
+@@exemple
+qm list :: VMID, nom, état, mémoire
+qm snapshot 100 avant-maj && qm listsnapshot 100 :: un instantané avant une manipulation risquée
+@@ex
+qm config 100 :: la configuration de la VM (disques, réseau, mémoire)
+qm unlock 100 :: déverrouiller une VM bloquée (« VM is locked »), après une sauvegarde ratée par exemple
+qm delsnapshot 100 avant-maj :: supprimer un instantané
+qm reboot 100 :: redémarrer proprement
+vzdump 100 --storage local --mode snapshot --compress zstd :: sauvegarder une VM
+pct start 101 && pct enter 101 :: démarrer un conteneur et y entrer
+pvesm status :: les stockages et la place libre
+pveversion :: la version de Proxmox
+! Un instantané n'est PAS une sauvegarde : il disparaît avec le disque de la VM.
+@@voir
+docker, lsblk, df

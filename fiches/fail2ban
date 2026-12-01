@@ -1,0 +1,25 @@
+@@cat
+16 Pare-feu
+@@desc
+Surveille les journaux et bannit temporairement les adresses IP qui ratent trop de connexions (force brute sur SSH…). Paquet fail2ban. Sous Debian 13, la protection de SSH est active dès l'installation et lit le journal systemd.
+@@syntaxe
+sudo fail2ban-client [commande]
+@@base
+status :: les prisons (jails) actives
+status sshd :: les IP bannies par la prison SSH
+set sshd unbanip IP :: débannir une adresse IP
+@@exemple
+sudo apt install fail2ban :: installer : SSH est protégé tout de suite
+sudo fail2ban-client status sshd :: Currently banned / Banned IP list
+@@ex
+# SSH sur un autre port : créer /etc/fail2ban/jail.local avec :
+| [sshd]
+| port = 22333
+| maxretry = 3
+| bantime = 1h
+sudo systemctl restart fail2ban :: appliquer
+sudo fail2ban-client set sshd unbanip 192.168.50.24 :: tu t'es banni toi-même en faisant des tests
+sudo journalctl -u fail2ban -f :: les bannissements en direct
+# Ne modifie jamais jail.conf (remplacé à chaque mise à jour) : tes réglages vont dans jail.local ou jail.d/
+@@voir
+ufw, sshd, journalctl

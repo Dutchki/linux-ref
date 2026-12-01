@@ -1,0 +1,23 @@
+@@cat
+18 Shell et scripts
+@@desc
+Les variables d'environnement : des réglages transmis aux programmes (PATH, HOME, LANG, EDITOR…). PATH = la liste des dossiers où le shell cherche les commandes.
+@@syntaxe
+env    ·    export VAR=valeur    ·    echo $VAR
+@@base
+env · printenv :: toutes les variables d'environnement
+echo $PATH :: les dossiers des commandes, séparés par :
+export VAR=valeur :: créer une variable transmise aux programmes
+unset VAR :: supprimer une variable
+@@exemple
+printenv HOME :: /home/kamel
+export EDITOR=nano :: l'éditeur utilisé par crontab -e, visudo…
+@@ex
+export PATH="$PATH:$HOME/scripts" :: ajouter un dossier au PATH (pour cette session)
+echo 'export PATH="$PATH:$HOME/scripts"' >> ~/.bashrc :: le rendre permanent
+LANG=C ls --help :: lancer une commande en anglais, juste cette fois
+env | grep -i proxy :: un proxy est-il configuré ?
+# ~/.bashrc : lu à chaque nouveau terminal · ~/.profile : lu à la connexion
+! Sous Debian, le PATH d'un utilisateur normal ne contient pas /usr/sbin : après su (sans tiret), des commandes d'admin restent « introuvables ». su - charge le vrai environnement de root.
+@@voir
+echo, bash, su, alias

@@ -1,0 +1,25 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Les fichiers où Linux range les comptes : /etc/passwd (les comptes), /etc/shadow (les mots de passe chiffrés, lisibles par root seulement), /etc/group (les groupes). Une ligne par compte, avec des champs séparés par des deux-points.
+@@syntaxe
+getent passwd alice    ·    sudo getent shadow alice    ·    getent group compta
+@@base
+/etc/passwd :: nom:x:UID:GID:commentaire:dossier:shell
+/etc/shadow :: nom:mot de passe chiffré:dernier changement:min:max:avertissement:…
+/etc/group :: nom:x:GID:membres séparés par des virgules
+/etc/skel :: modèle copié dans le dossier de chaque nouvel utilisateur
+@@exemple
+| alice:x:1001:1001:Alice Martin:/home/alice:/bin/bash
+# x = le mot de passe est dans /etc/shadow · 1001 = UID · 1001 = GID du groupe principal
+| compta:x:1005:alice,bob
+# le groupe compta, GID 1005, avec alice et bob comme membres secondaires
+@@ex
+| alice:$y$j9T$…:20425:0:99999:7:::
+# $y$ = yescrypt (Debian) · $6$ = SHA-512 · ! au début = compte verrouillé · * = pas de connexion par mot de passe
+awk -F: '$3 >= 1000 {print $1}' /etc/passwd :: les comptes « humains » (UID 1000 et plus)
+wc -l /etc/passwd :: le nombre de comptes, services compris
+# UID 0 = root · 1 à 999 = comptes système (services) · 1000 et plus = utilisateurs
+! Ne modifie pas ces fichiers à la main : utilise adduser, usermod, passwd, ou vipw / vigr qui verrouillent le fichier.
+@@voir
+getent, id, adduser, usermod, chage

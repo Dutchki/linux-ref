@@ -1,0 +1,23 @@
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+La boîte à outils des certificats et du chiffrement : créer un certificat (HTTPS, LDAPS), lire un certificat, tester un site en TLS, générer un mot de passe aléatoire.
+@@syntaxe
+openssl <commande> [options]
+@@base
+req -x509 … :: créer un certificat autosigné (labo)
+x509 -in cert.crt -noout -text :: lire un certificat
+s_client -connect site:443 :: tester une connexion TLS
+rand -base64 24 :: générer un mot de passe aléatoire
+@@exemple
+openssl req -x509 -newkey rsa:4096 -noenc -days 365 -keyout srv.key -out srv.crt -subj "/CN=srv-glpi.kamel.lan" :: un certificat autosigné valable 1 an
+openssl x509 -in srv.crt -noout -subject -dates :: à qui il appartient, et quand il expire
+@@ex
+echo | openssl s_client -connect debian.org:443 2>/dev/null | openssl x509 -noout -dates :: la date d'expiration du certificat d'un site
+openssl rand -base64 24 :: un mot de passe aléatoire de 32 caractères
+openssl passwd -6 :: chiffrer un mot de passe au format de /etc/shadow (SHA-512)
+openssl req -new -newkey rsa:2048 -noenc -keyout srv.key -out srv.csr -subj "/CN=srv.kamel.lan" :: une demande de certificat (CSR) pour une autorité
+sha256sum debian.iso :: (autre commande) l'empreinte d'un fichier téléchargé, à comparer avec celle du site
+! La clé privée (.key) ne se partage jamais : chmod 600, et jamais dans Git.
+@@voir
+nginx, apache, ssh-keygen

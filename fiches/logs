@@ -1,0 +1,24 @@
+@@cat
+11 Services et journaux
+@@desc
+Où trouver les journaux sous Debian 13 : presque tout est dans le journal systemd (journalctl) ; certains services écrivent encore leurs propres fichiers dans /var/log. Pas de /var/log/syslog ni auth.log par défaut.
+@@syntaxe
+sudo journalctl …    ·    sudo ls /var/log
+@@base
+journalctl :: le journal principal : système, services, connexions, sudo
+/var/log/apt/history.log :: ce qui a été installé ou supprimé, et quand
+/var/log/apache2/ · /var/log/nginx/ :: accès et erreurs des serveurs web
+/var/log/samba/ :: les journaux de Samba
+/etc/logrotate.d/ :: rotation des fichiers de log (archivage, compression, suppression)
+@@exemple
+sudo journalctl -u ssh -n 20 :: les derniers messages de SSH (remplace auth.log)
+grep Commandline /var/log/apt/history.log :: toutes les commandes apt lancées
+sudo tail -f /var/log/apache2/error.log :: les erreurs d'Apache en direct
+@@ex
+zcat /var/log/apt/history.log.*.gz | grep Commandline :: la même chose dans les archives compressées
+sudo apt install rsyslog :: retrouver /var/log/syslog et /var/log/auth.log comme avant
+sudo du -sh /var/log/* | sort -h :: quels journaux prennent de la place
+cat /etc/logrotate.d/apache2 :: comment les logs d'Apache sont archivés
+sudo logrotate -d /etc/logrotate.conf :: tester la rotation sans rien changer
+@@voir
+journalctl, dmesg, tail, gzip

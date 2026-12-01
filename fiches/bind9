@@ -1,0 +1,39 @@
+@@cat
+19 Serveurs (web, BDD, DNS)
+@@desc
+BIND, le serveur DNS de référence (paquet bind9). On déclare les zones dans /etc/bind/named.conf.local, et chaque zone a son fichier d'enregistrements. Le service s'appelle named.
+@@syntaxe
+sudo named-checkconf  →  sudo named-checkzone zone fichier  →  sudo systemctl reload named
+@@base
+named.conf.local :: la déclaration des zones
+named-checkconf :: vérifier la configuration (rien = OK)
+named-checkzone :: vérifier un fichier de zone
+rndc reload :: recharger les zones sans redémarrer
+@@exemple
+# Dans /etc/bind/named.conf.local :
+| zone "kamel.lan" {
+|     type master;
+|     file "/etc/bind/db.kamel.lan";
+| };
+sudo named-checkzone kamel.lan /etc/bind/db.kamel.lan :: zone kamel.lan/IN: loaded serial … OK
+sudo systemctl reload named :: appliquer
+@@ex
+# Le fichier de zone /etc/bind/db.kamel.lan :
+| $TTL 86400
+| @         IN  SOA   ns1.kamel.lan. admin.kamel.lan. (
+|                     2026120101 ; numéro de série (AAAAMMJJnn)
+|                     3600 1800 604800 86400 )
+| @         IN  NS    ns1.kamel.lan.
+| ns1       IN  A     192.168.50.10
+| srv-glpi  IN  A     192.168.50.30
+| support   IN  CNAME srv-glpi
+dig @192.168.50.10 srv-glpi.kamel.lan +short :: interroger directement ce serveur
+! Augmente le numéro de série à chaque modification, sinon les serveurs secondaires ne voient pas le changement.
+! Un nom complet finit par un point (ns1.kamel.lan.) ; sans le point, le nom de la zone est ajouté derrière.
+@@op
+type master · type slave :: serveur principal · secondaire (on écrit aussi primary · secondary)
+allow-transfer { IP; }; :: qui a le droit de copier la zone (le secondaire)
+forwarders { 1.1.1.1; }; :: (named.conf.options) à qui transmettre les autres noms
+# Zone inverse : zone "50.168.192.in-addr.arpa", avec des enregistrements PTR (30 IN PTR srv-glpi.kamel.lan.)
+@@voir
+dig, hosts, samba-ad

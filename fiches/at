@@ -1,0 +1,21 @@
+@@cat
+17 Planification
+@@desc
+Lance une commande UNE seule fois, à l'heure voulue (crontab, c'est pour répéter). Paquet at. Tape les commandes, puis Ctrl+D pour valider.
+@@syntaxe
+at HEURE    ·    atq    ·    atrm N
+@@base
+at 22:00 :: programmer pour 22 h (taper les commandes, puis Ctrl+D)
+at now + 30 minutes :: dans 30 minutes
+atq :: les tâches en attente, avec leur numéro
+atrm 3 :: annuler la tâche n° 3
+@@exemple
+echo "systemctl reboot" | sudo at 03:00 :: redémarrer le serveur cette nuit à 3 h (tâche de root)
+sudo atq :: vérifier qu'elle est bien programmée
+@@ex
+echo "/home/kamel/sauvegarde.sh" | at 23:30 tomorrow :: demain à 23 h 30
+at 09:00 2026-12-24 :: une date précise
+at -c 3 :: voir le contenu de la tâche n° 3
+! La sortie des commandes n'apparaît pas à l'écran : redirige-la vers un fichier (>> tache.log 2>&1).
+@@voir
+crontab, systemctl, shutdown

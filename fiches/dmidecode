@@ -1,0 +1,22 @@
+@@cat
+12 Système et matériel
+@@desc
+Lit les informations du BIOS/UEFI : fabricant, modèle, numéro de série, barrettes de RAM, version du BIOS. Parfait pour un inventaire (GLPI). lshw (même fiche) liste tout le matériel.
+@@syntaxe
+sudo dmidecode [-t type]    ·    sudo lshw -short
+@@base
+-t system :: fabricant, modèle, numéro de série
+-t memory :: les barrettes de RAM et les emplacements libres
+-t bios :: version et date du BIOS
+-s system-serial-number :: juste le numéro de série
+@@exemple
+sudo dmidecode -s system-serial-number :: le n° de série, à noter dans l'inventaire
+sudo dmidecode -t memory | grep -E "Size|Speed|Locator" :: la RAM installée et les emplacements
+@@ex
+sudo dmidecode -s system-product-name :: le modèle exact de la machine
+sudo lshw -short :: tout le matériel en une liste (paquet lshw)
+sudo lshw -C network :: les cartes réseau, avec pilote et adresse MAC
+inxi -Fz :: un résumé complet et lisible, sans les infos sensibles (paquet inxi)
+# Dans une VM, dmidecode affiche le matériel virtuel (VMware, QEMU…)
+@@voir
+lscpu, lsblk, free

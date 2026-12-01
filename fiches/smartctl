@@ -1,0 +1,22 @@
+@@cat
+13 Disques
+@@desc
+Interroge la santé d'un disque dur ou d'un SSD (SMART) : secteurs défectueux, heures de fonctionnement, usure. Prévient souvent une panne avant qu'elle n'arrive. Paquet smartmontools.
+@@syntaxe
+sudo smartctl [options] disque
+@@base
+-H :: verdict rapide : PASSED (bon) ou FAILED (à remplacer)
+-a :: toutes les informations
+-t short :: lancer un test court (2 minutes environ)
+-l selftest :: les résultats des tests
+@@exemple
+sudo smartctl -H /dev/sda :: SMART overall-health self-assessment test result: PASSED
+sudo smartctl -a /dev/sda | less :: tout le détail
+@@ex
+sudo smartctl -t long /dev/sda :: un test complet (peut durer des heures)
+sudo smartctl -a /dev/nvme0n1 :: un SSD NVMe
+sudo smartctl -a /dev/sda | grep -iE "reallocated|pending|power_on" :: les valeurs à surveiller
+# Reallocated_Sector_Ct ou Current_Pending_Sector au-dessus de 0 : sauvegarde vite !
+# Dans une VM, les disques virtuels n'ont souvent pas de SMART.
+@@voir
+fsck, lsblk, dmesg
