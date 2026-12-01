@@ -13,10 +13,12 @@ samba-ad-dc :: le SEUL service d'un DC (pas smbd, nmbd ni winbind)
 sysvol · netlogon :: les deux partages obligatoires d'un DC (GPO, scripts)
 @@exemple
 sudo systemctl disable --now smbd nmbd winbind :: arrêter les services d'un serveur de fichiers classique
-sudo systemctl unmask samba-ad-dc && sudo systemctl enable --now samba-ad-dc :: démarrer le service du DC
+sudo systemctl unmask samba-ad-dc && sudo systemctl enable samba-ad-dc :: activer le service du DC au démarrage
 sudo mv /etc/samba/smb.conf /etc/samba/smb.conf.orig :: mettre de côté le smb.conf par défaut (le provision refuse s'il existe)
 sudo cp /var/lib/samba/private/krb5.conf /etc/krb5.conf :: installer la config Kerberos du domaine
+! Ne démarre samba-ad-dc qu'une fois le domaine créé (provision) : avant, il n'a pas de base.
 @@ex
+smbd -b | grep -E "LOCKDIR|STATEDIR|CACHEDIR|PRIVATE_DIR" :: les dossiers des bases Samba : à vider (*.tdb, *.ldb) avant de refaire un provision raté
 # Vérifications, une fois le domaine créé et le service démarré :
 hostname -f :: affiche le nom complet (dc1.m2i.lan)
 smbclient -L localhost -N :: liste netlogon et sysvol

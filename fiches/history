@@ -17,5 +17,6 @@ sudo !! :: oubli de sudo ? relance avec
 # Ctrl+L efface l'écran · Ctrl+A / Ctrl+E début / fin de ligne · Ctrl+U efface la ligne
 # Ctrl+W efface le mot précédent · Alt+. reprend le dernier argument
 history -c :: vide l'historique de la session
+! Un ! dans une commande rappelle l'historique (!96 = la commande n° 96), même entre guillemets "…". Mets les mots de passe entre apostrophes '…'.
 @@voir
 alias, clear
