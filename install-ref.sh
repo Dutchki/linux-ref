@@ -2150,6 +2150,8 @@ id alice@m2i.lan :: Linux voit-il le compte du domaine ?
 sudo pam-auth-update --enable mkhomedir :: créer le dossier personnel à la 1re connexion d'un compte du domaine
 sudo realm deny --all && sudo realm permit -g informatique :: seul le groupe informatique peut se connecter
 sudo nano /etc/sssd/sssd.conf :: use_fully_qualified_names = False → se connecter avec « alice » au lieu de « alice@m2i.lan »
+echo "ad_gpo_access_control = permissive" | sudo tee -a /etc/sssd/sssd.conf :: « su: Erreur système » malgré le bon mot de passe : SSSD bloque sur les GPO (fréquent avec un DC Samba)
+sudo sss_cache -E :: vider le cache de SSSD après un changement
 sudo systemctl restart sssd :: appliquer
 ! Le DNS du poste doit pointer vers le DC, et l'heure doit être synchronisée.
 @@voir
