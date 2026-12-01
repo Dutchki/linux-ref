@@ -1,0 +1,11 @@
+@@motif
+Échec temporaire dans la résolution du nom
+Temporary failure in name resolution
+@@cause
+Aucun serveur DNS ne répond : pas de réseau, pas de passerelle, ou aucun serveur DNS configuré.
+@@solution
+ping -c 3 8.8.8.8 :: Internet répond-il sans DNS ? Si oui, c'est le DNS ; sinon, c'est le réseau
+cat /etc/resolv.conf :: un nameserver est-il configuré ?
+ip route :: une passerelle (default via) existe-t-elle ?
+@@fiches
+hosts, ping, ip, nmcli

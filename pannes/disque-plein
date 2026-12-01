@@ -1,0 +1,14 @@
+@@motif
+No space left on device
+Aucun espace disponible sur le périphérique
+@@cause
+La partition est pleine… ou elle n'a plus d'inodes (trop de petits fichiers), ou de la place est encore tenue par des fichiers supprimés mais toujours ouverts.
+@@solution
+df -h :: quelle partition est pleine
+df -i :: les inodes : IUse% à 100 % = trop de fichiers
+sudo du -sh /var/* | sort -h :: les dossiers les plus gros (souvent /var/log ou /var/cache)
+sudo journalctl --vacuum-time=7d :: alléger les journaux
+sudo apt clean :: vider le cache des paquets téléchargés
+sudo lsof | grep deleted :: fichiers supprimés mais encore ouverts : redémarre le service qui les garde
+@@fiches
+df, du, lsof, logs

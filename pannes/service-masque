@@ -1,0 +1,9 @@
+@@motif
+is masked
+@@cause
+Le service a été « masqué » (systemctl mask) : il est interdit de démarrage, même à la main.
+@@solution
+sudo systemctl unmask samba-ad-dc :: lever l'interdiction (remplace par ton service)
+sudo systemctl enable --now samba-ad-dc :: puis l'activer et le démarrer
+@@fiches
+systemctl

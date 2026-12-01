@@ -1,0 +1,16 @@
+@@motif
+emergency mode
+mode d'urgence
+Dependency failed for
+@@cause
+Le démarrage s'est arrêté, presque toujours à cause d'une ligne de /etc/fstab : disque absent, UUID faux, faute de frappe.
+@@solution
+Tape le mot de passe de root pour obtenir un terminal.
+journalctl -xb | grep -iE "failed|fstab" :: ce qui a échoué au démarrage
+mount -o remount,rw / :: si nano refuse d'enregistrer (système en lecture seule)
+nano /etc/fstab :: corrige la ligne, ou mets un # devant pour la désactiver
+mount -a :: tester : aucune sortie = OK
+systemctl reboot :: redémarrer
+! Pour un disque de données, ajoute nofail dans fstab : s'il manque, le démarrage continuera.
+@@fiches
+fstab, mount, blkid

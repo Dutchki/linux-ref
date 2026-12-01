@@ -12,6 +12,7 @@ set -e
 NAME="${1:-ref}"
 BIN="$HOME/.local/bin"
 DATA="$HOME/.local/share/ref-data"
+PANNES="$HOME/.local/share/ref-pannes"
 
 [[ "$NAME" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Nom invalide : lettres, chiffres, - et _ seulement."; exit 1; }
 
@@ -52,8 +53,10 @@ cat > "$BIN/$NAME" <<'__REF_SH_END__'
 # ------------------------------------------------------------------
 DATA="${REF_DATA:-$HOME/.local/share/ref-data}"
 NOTES="${REF_NOTES:-$HOME/.local/share/ref-notes}"
+PANNES="${REF_PANNES:-$HOME/.local/share/ref-pannes}"
+WEB="https://dutchki.github.io/linux-ref/"
 URL="${REF_URL:-https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh}"
-VERSION="30cc309"
+VERSION="02d25f3"
 SELF="$(readlink -f "$0")"
 ME="$(basename "$0")"
 
@@ -140,6 +143,18 @@ fmt_note() {
       print "  " wrap($0,WID-4,"  ") }'
 }
 
+# Solutions des pannes : texte libre, « commande :: explication », ! attention, # note, | code
+fmt_sol() {
+  awk -v C="$C" -v N="$N" -v W="$W" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+    /^[[:space:]]*$/ {next}
+    /^! / {print "    " W "! " wrap(substr($0,3),WID-8,"      ") N; next}
+    /^# / {print "    " D wrap(substr($0,3),WID-6,"    ") N; next}
+    /^\| / {print "      " C substr($0,3) N; next}
+    { i=index($0," :: ")
+      if(i){ print "    " C "$ " substr($0,1,i-1) N; print "        " D "-> " wrap(substr($0,i+4),WID-12,"           ") N; next }
+      print "    " wrap($0,WID-6,"    ") }'
+}
+
 # Une note contient-elle autre chose que des commentaires et des lignes vides ?
 has_note() { [ -f "$NOTES/$1" ] && grep -Eqv '^[[:space:]]*(#.*)?$' "$NOTES/$1"; }
 show_notes() { has_note "$1" || return 0; title "Mes notes"; fmt_note < "$NOTES/$1"; }
@@ -173,6 +188,110 @@ note_only() {
   printf '\n  %sModifier : %s -n %s%s\n\n' "$D" "$ME" "$1" "$N"
 }
 
+# ---------- Pannes connues (ref -d) ----------
+panne_files() { find "$PANNES" -maxdepth 1 -type f 2>/dev/null | sort; }
+
+# Les pannes dont la section @@fiches cite cette fiche
+pannes_of() {
+  local -a pf; mapfile -t pf < <(panne_files)
+  [ ${#pf[@]} -eq 0 ] && return 0
+  awk -v c="$1" '
+    FNR==1 { s="" }
+    /^@@/ { s=$0; next }
+    s=="@@fiches" { n=split($0, a, /[ ,]+/)
+      for (i=1; i<=n; i++) if (a[i]==c && !(FILENAME in vu)) { vu[FILENAME]=1; print FILENAME } }' "${pf[@]}"
+}
+
+show_panne() {
+  local f="$1" id m autres fi
+  id=$(basename "$f")
+  m=$(sec "$f" motif | head -n 1)
+  printf '\n%s● %s%s  %s[%s]%s\n' "$T" "$m" "$N" "$D" "$id" "$N"
+  autres=$(sec "$f" motif | tail -n +2 | awk 'NF { l = l (l ? " · " : "") "« " $0 " »" } END { print l }')
+  [ -n "$autres" ] && printf '%s\n' "aussi : $autres" | wraptext 2 | sed "s/^/$D/; s/\$/$N/"
+  sec "$f" cause | wraptext 2 "Cause : "
+  printf '  %sÀ faire :%s\n' "$B" "$N"
+  sec "$f" solution | fmt_sol
+  fi=$(sec "$f" fiches | tr ',' ' ' | awk -v me="$ME" '{ for (i=1; i<=NF; i++) l = l (l ? " · " : "") me " " $i } END { print l }')
+  [ -n "$fi" ] && printf '  %sFiches :%s %s\n' "$D" "$N" "$fi"
+}
+
+list_pannes() {
+  local -a pf cf; mapfile -t pf < <(panne_files); mapfile -t cf < <(cards)
+  printf '\n%sPannes connues%s  %s(%s -d "message d'"'"'erreur" : la cause et quoi faire · %s -d <commande> : ses pannes)%s\n' "$T" "$N" "$D" "$ME" "$ME" "$N"
+  { index_cards "${cf[@]}" | sed 's/^/I\t/'
+    awk 'FNR==1 { s=""; m=""; f="" }
+         /^@@/ { s=$0; next }
+         s=="@@motif" && m=="" { m=$0 }
+         s=="@@fiches" && f=="" { split($0, a, /[ ,]+/); f=a[1]; id=FILENAME; sub(/.*\//,"",id); print "P\t" f "\t" m "\t" id }' "${pf[@]}"
+  } | awk -F'\t' '$1=="I" { cat[$3]=$2; next } { print (($2 in cat) ? cat[$2] : "99 Autres") "\t" $3 "\t" $2 }' | sort |
+    awk -F'\t' -v O="$O" -v N="$N" -v H="$H" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+      $1!=prev { prev=$1; t=$1; sub(/^[0-9]+ /,"",t); print "\n" H t N }
+      { print "  " pad(vcut($2, WID-22), WID-20) D $3 N }'
+  echo
+}
+
+# Trouve les pannes qui correspondent à un message collé (ou à une fiche)
+diagnose() {
+  local q="$1" card f
+  local -a pf hits=()
+  mapfile -t pf < <(panne_files)
+  [ ${#pf[@]} -eq 0 ] && die "Aucune panne installée : $PANNES (fais $ME --update)"
+  [ -z "$q" ] && { list_pannes; return; }
+  # Un nom de fiche tout seul : les pannes de cette commande
+  if card=$(resolve "$q"); then mapfile -t hits < <(pannes_of "$(basename "$card")"); fi
+  if [ ${#hits[@]} -eq 0 ]; then
+    mapfile -t hits < <(awk -v q="$q" "$AWKLIB"'
+      function flush() { if (f!="" && best>0) { BS[f]=best; BM[f]=bm } }
+      BEGIN { fq=fold(q); gsub(/[[:space:]]+/, " ", fq); nq=split(fq, QW, /[^a-z0-9]+/) }
+      FNR==1 { flush(); f=FILENAME; s=""; best=0; bm="" }
+      /^@@/ { s=$0; next }
+      s=="@@motif" && NF { m=fold($0); gsub(/[[:space:]]+/, " ", m); sc=0
+        if (index(fq, m)) sc=1000+length(m)                          # le message contient ce motif
+        else if (length(fq)>=4 && index(m, fq)) sc=500+length(fq)    # un morceau du motif
+        else { nw=split(m, MW, /[^a-z0-9]+/); k=0; t=0               # des mots en commun
+          for (i=1; i<=nw; i++) if (length(MW[i])>=4) { t++; for (j=1; j<=nq; j++) if (QW[j]==MW[i]) { k++; break } }
+          if (t>0 && k>=2 && k*10>=t*6) sc=100*k/t }
+        if (sc>best) { best=sc; bm=m } }
+      END { flush(); n=0
+        for (x in BS) F[++n]=x
+        for (i=2; i<=n; i++) { x=F[i]; j=i-1; while (j>0 && BS[F[j]]<BS[x]) { F[j+1]=F[j]; j-- } F[j+1]=x }
+        out=0
+        for (i=1; i<=n && out<3; i++) { x=F[i]
+          if (BS[F[1]]>=500 && BS[x]<500) break
+          skip=0; for (k=1; k<=out; k++) if (index(KM[k], BM[x])) skip=1
+          if (!skip) { KM[++out]=BM[x]; print x } } }' "${pf[@]}")
+  fi
+  local approx=""
+  if [ ${#hits[@]} -eq 0 ]; then
+    # Pas de message reconnu : on cherche les mots de la question dans les noms et les causes des pannes
+    mapfile -t hits < <(awk -v q="$q" "$AWKLIB"'
+      function flush() { if (f!="" && sc>0) printf "%03d\t%s\n", sc, f }
+      BEGIN { nq=split(fold(q), QW, /[^a-z0-9]+/) }
+      FNR==1 { flush(); f=FILENAME; id=FILENAME; sub(/.*\//,"",id); gsub(/-/," ",id); txt=""; s=""; sc=0 }
+      /^@@/ { s=$0; next }
+      s=="@@motif" || s=="@@cause" { txt=txt " " $0 }
+      s=="@@solution" && !done[f]++ { t=fold(txt)
+        for (j=1; j<=nq; j++) if (length(QW[j])>=4) { if (wstart(id, QW[j])) sc+=2; else if (wstart(t, QW[j])) sc++ } }
+      END { flush() }' "${pf[@]}" | sort -r | head -n 3 | cut -f2)
+    [ ${#hits[@]} -gt 0 ] && approx=1
+  fi
+  printf '\n%sDépannage%s  %s« %s »%s\n' "$T" "$N" "$D" "$(printf '%s' "$q" | cut -c1-70)" "$N"
+  [ -n "$approx" ] && printf '  %sPas de message exact reconnu : voici les pannes les plus proches.%s\n' "$D" "$N"
+  if [ ${#hits[@]} -eq 0 ]; then
+    echo
+    echo "  Je ne connais pas encore ce message. Quelques pistes :"
+    echo "  · Colle la ligne exacte de l'erreur, plutôt la première que la dernière."
+    echo "  · En anglais, le message se reconnaît mieux : relance la commande avec ${B}LANG=C${N} devant."
+    echo "  · Cherche un mot important dans les fiches : ${B}$ME -s mot${N}"
+    echo "  · La liste des pannes connues : ${B}$ME -d${N}"
+    echo "  · Tu as trouvé la solution ? Garde-la : ${B}$ME -n commande${N}"
+    echo; return
+  fi
+  for f in "${hits[@]}"; do show_panne "$f"; done
+  echo
+}
+
 # Ouvre la fiche demandée (CARD = son chemin) ; sinon la note perso seule ; sinon des suggestions
 open_card() {
   [ -z "$1" ] && die "Quelle commande ? Exemple : $ME ls"
@@ -203,6 +322,8 @@ show_base() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" exemple)" ]; then title "Exemples"; sec "$f" exemple | fmt_ex; fi
   show_notes "$n"
+  local np; np=$(pannes_of "$n" | wc -l)
+  [ "$np" -gt 0 ] && printf '\n  %sErreurs fréquentes :%s %d connue%s → %s -d %s\n' "$W" "$N" "$np" "$([ "$np" -gt 1 ] && echo s)" "$ME" "$n"
   local m=""; has_man "$n" && m="  ·  man $n"
   foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
 }
@@ -231,6 +352,12 @@ show_all() {
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
   title "Exemples"; { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
   show_notes "$n"
+  local -a pl; mapfile -t pl < <(pannes_of "$n")
+  if [ ${#pl[@]} -gt 0 ]; then
+    title "Erreurs fréquentes"
+    for p in "${pl[@]}"; do printf '  %s!%s %s\n' "$W" "$N" "$(sec "$p" motif | head -n 1)"; done
+    printf '  %sCause et solution : %s -d %s%s\n' "$D" "$ME" "$n" "$N"
+  fi
   if has_man "$n"; then foot "$f" "man $n"; else foot "$f" ""; fi
 }
 
@@ -354,7 +481,18 @@ quiz() {
     mapfile -t files < <(index_cards "${files[@]}" | filter_theme "$filt" | cut -f2 | sed "s|^|$DATA/|")
     if [ ${#files[@]} -eq 0 ]; then echo "${W}Aucun thème ne correspond à « $filt ».${N}"; themes; return; fi
   fi
-  pool=$(awk "$AWKLIB"'
+  local -a pq=(); local allowed
+  allowed=$(printf '%s\n' "${files[@]##*/}" | paste -sd, -)
+  mapfile -t pq < <(panne_files)
+  pool=$({ [ ${#pq[@]} -gt 0 ] && awk -v ok=",$allowed," -v filt="$filt" '
+    function out() { if (m!="" && c!="" && (filt=="" || hit)) print "C\t-d " id "\t" m "\t" c }
+    FNR==1 { out(); id=FILENAME; sub(/.*\//,"",id); s=""; m=""; c=""; hit=0 }
+    /^@@/ { s=$0; next }
+    s=="@@motif" && m=="" { m=$0 }
+    s=="@@cause" && c=="" { c=$0 }
+    s=="@@fiches" { n=split($0, a, /[ ,]+/); for (i=1; i<=n; i++) if (index(ok, "," a[i] ",")) hit=1 }
+    END { out() }' "${pq[@]}"
+    awk "$AWKLIB"'
     function mask(s,n,  ls,ln,i,b,e,out){ ls=tolower(s); ln=tolower(n); out=""
       while((i=index(ls,ln))>0){ b=(i==1) ? "" : substr(ls,i-1,1); e=substr(ls,i+length(ln),1)
         if (b !~ /[a-z0-9]/ && e !~ /[a-z0-9]/) out=out substr(s,1,i-1) "…"; else out=out substr(s,1,i-1+length(ln))
@@ -366,7 +504,7 @@ quiz() {
     s=="@@desc" && !(name in seen) { seen[name]=1; d=$0; j=index(d,". "); if (j>=20) d=substr(d,1,j)
       if (vlen(d)>=20) print "B\t" name "\t" mask(d,name) "\t" name }
     s=="@@base" && index($0," :: ") { i=index($0," :: "); o=substr($0,1,i-1); a=substr($0,i+4)
-      print "A\t" name "\t" ((o ~ /^[-+]/ && index(syn,name)) ? name " " o : name " — " o) "\t" a }' "${files[@]}")
+      print "A\t" name "\t" ((o ~ /^[-+]/ && index(syn,name)) ? name " " o : name " — " o) "\t" a }' "${files[@]}"; })
   [ -z "$pool" ] && die "Pas de questions pour ce thème."
   { exec 4<"$in"; } 2>/dev/null || die "Le quiz a besoin d'un terminal."
   local total=0 ok=0 kind name q a r
@@ -377,6 +515,8 @@ quiz() {
     if [ "$kind" = B ]; then
       printf '\n%s%d.%s Quelle commande (ou quelle fiche) ?\n' "$B" "$total" "$N"
       printf '%s\n' "$q" | wraptext 3
+    elif [ "$kind" = C ]; then
+      printf '\n%s%d.%s Que veut dire cette erreur ?\n   %s%s%s\n' "$B" "$total" "$N" "$W" "$q" "$N"
     else
       printf '\n%s%d.%s Que fait :  %s%s%s ?\n' "$B" "$total" "$N" "$O" "$q" "$N"
     fi
@@ -435,7 +575,9 @@ version() {
   case "$v" in __REF_*) v="dev" ;; esac
   echo "$ME · aide-mémoire Linux · version $v · $(cards | wc -l) fiches"
   echo "Fiches : $DATA"
+  echo "Pannes connues : $(panne_files | wc -l) ($PANNES)"
   echo "Notes perso : $NOTES"
+  echo "Version web : $WEB"
 }
 
 setup() {
@@ -446,7 +588,7 @@ setup() {
 # >>> ref-block >>>
 # Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main
 case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
-_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
+_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
 complete -F _ref_tool_complete $name
 # <<< ref-block <<<
 EOF
@@ -488,7 +630,7 @@ update() {
 }
 
 uninstall() {
-  rm -f "$SELF"; rm -rf "$DATA"
+  rm -f "$SELF"; rm -rf "$DATA" "$PANNES"
   sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
   echo "Aide-mémoire désinstallé."
   [ -d "$NOTES" ] && echo "Tes notes personnelles sont gardées dans $NOTES (supprime ce dossier si tu n'en veux plus)."
@@ -509,6 +651,8 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME -t${N}                les thèmes, avec leur numéro
   ${O}$ME -l <thème>${N}        les fiches d'un thème (ex. : $ME -l 14  ou  $ME -l reseau)
   ${O}$ME -q [thème]${N}        quiz de révision, sur tout ou sur un thème (ex. : $ME -q droits)
+  ${O}$ME -d "message"${N}      dépannage : colle un message d'erreur, obtiens la cause et quoi faire
+  ${O}$ME -d${N}                les pannes connues ($ME -d <commande> : celles d'une commande)
   ${O}$ME -n <commande>${N}     écrire tes propres notes, affichées sous la fiche ($ME -n seul : la liste)
   ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)
   ${O}$ME --version${N}         version installée
@@ -516,6 +660,7 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME --uninstall${N}       tout désinstaller (tes notes sont gardées)
 
   Astuce : la touche Tab complète les noms de commandes.
+  Sur ton téléphone : $WEB
   Fiches : $DATA
   Notes  : $NOTES
 
@@ -534,6 +679,7 @@ main() {
     -op|--op)       show_op "$2" ;;
     -a|--all)       show_all "$2" ;;
     -s|--search)    search "${*:2}" ;;
+    -d|--debug)     diagnose "${*:2}" ;;
     -*)             die "Option inconnue : $1 (tape $ME -h)" ;;
     *)              show_base "$1" ;;
   esac
@@ -4405,6 +4551,696 @@ tar, gzip
 
 __FICHES_END__
 
+# 2 bis. Les pannes connues (ref -d)
+OLDP=$(find "$PANNES" -maxdepth 1 -type f 2>/dev/null | wc -l)
+rm -rf "$PANNES"; mkdir -p "$PANNES"
+awk -v d="$PANNES" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__PANNES_END__'
+===== adresse-utilisee
+@@motif
+Address already in use
+Adresse déjà utilisée
+could not bind to address
+port is already allocated
+@@cause
+Un autre programme utilise déjà ce port : par exemple Apache et Nginx qui veulent tous les deux le port 80, ou deux conteneurs sur le même port.
+@@solution
+sudo ss -tlnp | grep :80 :: le programme qui tient le port (remplace 80 par le tien)
+sudo systemctl stop apache2 :: arrêter celui qui gêne, ou changer son port
+docker ps :: un conteneur publie-t-il déjà ce port ? Change alors -p 8081:80
+@@fiches
+ss, lsof, systemctl, docker
+
+===== apache-servername
+@@motif
+AH00558
+Could not reliably determine
+@@cause
+Simple avertissement : Apache n'a pas de nom de serveur global (ServerName). Il fonctionne quand même.
+@@solution
+echo "ServerName srv-glpi.kamel.lan" | sudo tee /etc/apache2/conf-available/servername.conf :: déclarer le nom
+sudo a2enconf servername && sudo systemctl reload apache2 :: l'activer
+@@fiches
+apache
+
+===== arguments-trop-longs
+@@motif
+Argument list too long
+Liste d'arguments trop longue
+@@cause
+Le joker * s'est transformé en des dizaines de milliers de noms de fichiers : trop pour une seule commande.
+@@solution
+find . -name "*.log" -delete :: supprimer sans passer par *
+find . -name "*.log" -print0 | xargs -0 rm :: ou par paquets, avec xargs
+@@fiches
+find, xargs
+
+===== certificat
+@@motif
+SSL certificate problem
+certificate verify failed
+self-signed certificate
+self signed certificate
+@@cause
+Le certificat du site n'est pas reconnu : certificat autosigné (labo), expiré, ou nom différent de l'adresse utilisée.
+@@solution
+echo | openssl s_client -connect site:443 -servername site 2>/dev/null | openssl x509 -noout -subject -issuer -dates :: à qui il appartient, qui l'a signé, quand il expire
+curl -k https://192.168.50.30 :: en labo seulement : ignorer la vérification
+# En entreprise, on installe sur les postes le certificat de l'autorité interne, plutôt que d'ignorer l'erreur.
+@@fiches
+openssl, curl
+
+===== cible-occupee
+@@motif
+target is busy
+cible occupée
+Device or resource busy
+Périphérique ou ressource occupé
+@@cause
+Un programme ou un terminal utilise encore ce dossier ou ce disque : Linux refuse de le démonter.
+@@solution
+cd ~ :: ton propre terminal est peut-être encore dans le dossier
+sudo lsof +D /mnt/data :: qui utilise le dossier
+sudo fuser -vm /mnt/data :: la même chose, en plus court
+sudo umount /mnt/data :: réessayer une fois les programmes fermés
+@@fiches
+lsof, mount
+
+===== cle-depot
+@@motif
+NO_PUBKEY
+Missing key
+n'est pas signé
+is not signed
+@@cause
+apt ne peut pas vérifier la signature d'un dépôt : sa clé n'est pas installée, ou le fichier du dépôt ne pointe pas vers la bonne clé (Signed-By).
+@@solution
+ls /etc/apt/keyrings/ :: la clé du dépôt est-elle là ?
+grep -r Signed-By /etc/apt/sources.list.d/ :: le dépôt cite-t-il le bon fichier de clé ?
+# Retélécharge la clé depuis le site officiel de l'éditeur, puis sudo apt update (fiche sources-list).
+@@fiches
+sources-list, apt
+
+===== commande-introuvable
+@@motif
+commande introuvable
+command not found
+@@cause
+Le shell ne trouve aucun programme à ce nom : faute de frappe, espace oublié, paquet pas installé, ou programme hors du PATH (les commandes d'administration sont dans /usr/sbin).
+@@solution
+! Vérifie l'orthographe et les espaces : date+%F est cherché comme UNE seule commande ; il faut date +%F.
+apt search nom :: le logiciel existe-t-il en paquet ? Puis : sudo apt install paquet
+sudo commande :: les commandes d'administration (usermod, fdisk, mkfs…) sont dans /usr/sbin, hors du PATH d'un utilisateur normal
+su - :: avec su sans tiret, tu gardes ton PATH : su - donne celui de root
+@@fiches
+which, apt, env, su
+
+===== connexion-refusee
+@@motif
+Connection refused
+Connexion refusée
+@@cause
+La machine répond, mais aucun programme n'écoute sur ce port : le service est arrêté, il écoute sur un autre port, ou seulement en local (127.0.0.1).
+@@solution
+systemctl status ssh :: (sur le serveur) le service tourne-t-il ? Remplace ssh par le service concerné (apache2, mariadb…)
+sudo ss -tlnp :: les ports ouverts et leurs adresses (0.0.0.0 = toutes les cartes, 127.0.0.1 = en local seulement)
+ssh -p 22333 admin@serveur :: si le service écoute sur un autre port, il faut le préciser
+@@fiches
+ss, systemctl, sshd, nc
+
+===== deja-lance
+@@motif
+is already running
+pid exists
+@@cause
+Un ancien processus du même programme tourne encore, et le nouveau refuse de démarrer. Cas typique : le smbd et le nmbd d'un serveur de fichiers classique, qui bloquent samba-ad-dc.
+@@solution
+pgrep -a smbd :: les processus encore vivants (remplace smbd par le programme cité)
+sudo systemctl disable --now smbd nmbd winbind :: arrêter et désactiver les services en conflit
+sudo kill PID :: arrêter un processus qui resterait (son numéro est dans le message)
+@@fiches
+pkill, kill, systemctl, samba-ad
+
+===== delai-depasse
+@@motif
+Connection timed out
+Connexion terminée par expiration du délai d'attente
+No route to host
+Aucun chemin d'accès pour atteindre l'hôte cible
+Destination Host Unreachable
+@@cause
+Aucune réponse : la machine est éteinte, l'adresse est fausse, ou un pare-feu bloque sans répondre. « No route to host » : la machine est injoignable sur le réseau, ou un pare-feu rejette la connexion.
+@@solution
+ping -c 3 192.168.50.23 :: la machine répond-elle ? (certains serveurs ignorent le ping)
+nc -zv -w 3 192.168.50.23 22333 :: le port est-il joignable ?
+sudo ufw status numbered :: (sur le serveur) le port est-il autorisé ? Avec nftables : sudo nft list ruleset
+sudo tcpdump -n -i any port 22333 :: (sur le serveur) la demande arrive-t-elle ? Si rien n'arrive, le blocage est avant le serveur
+! Après plusieurs essais ratés, fail2ban a peut-être banni ton adresse : sudo fail2ban-client status sshd
+@@fiches
+ping, nc, ufw, tcpdump, ip, fail2ban
+
+===== dependances
+@@motif
+Dépendances non satisfaites
+Unmet dependencies
+paquets défectueux
+held broken packages
+@@cause
+Des paquets demandent des versions qui ne sont pas disponibles : installation interrompue, ou mélange de dépôts (bookworm et trixie, dépôts tiers).
+@@solution
+sudo apt --fix-broken install :: laisser apt réparer
+sudo apt update && sudo apt full-upgrade :: tout remettre à niveau
+apt policy paquet :: d'où vient chaque version
+! Ne mélange jamais deux versions de Debian dans tes dépôts.
+@@fiches
+apt, sources-list, dpkg
+
+===== disque-plein
+@@motif
+No space left on device
+Aucun espace disponible sur le périphérique
+@@cause
+La partition est pleine… ou elle n'a plus d'inodes (trop de petits fichiers), ou de la place est encore tenue par des fichiers supprimés mais toujours ouverts.
+@@solution
+df -h :: quelle partition est pleine
+df -i :: les inodes : IUse% à 100 % = trop de fichiers
+sudo du -sh /var/* | sort -h :: les dossiers les plus gros (souvent /var/log ou /var/cache)
+sudo journalctl --vacuum-time=7d :: alléger les journaux
+sudo apt clean :: vider le cache des paquets téléchargés
+sudo lsof | grep deleted :: fichiers supprimés mais encore ouverts : redémarre le service qui les garde
+@@fiches
+df, du, lsof, logs
+
+===== docker-socket
+@@motif
+permission denied while trying to connect to the Docker daemon socket
+@@cause
+Ton compte n'a pas le droit de parler à Docker : il faut sudo, ou être dans le groupe docker.
+@@solution
+sudo docker ps :: avec sudo, ça marche tout de suite
+sudo usermod -aG docker kamel :: ou ajouter ton compte au groupe docker, puis te reconnecter
+! Le groupe docker donne l'équivalent des droits root : réserve-le aux administrateurs.
+@@fiches
+docker, usermod
+
+===== dpkg-interrompu
+@@motif
+dpkg a été interrompu
+dpkg was interrupted
+returned an error code
+@@cause
+Une installation s'est arrêtée en cours de route (coupure, Ctrl+C, erreur d'un paquet) : des paquets sont à moitié configurés.
+@@solution
+sudo dpkg --configure -a :: terminer la configuration interrompue
+sudo apt --fix-broken install :: réparer les dépendances
+# « returned an error code (1) » : la vraie erreur est écrite PLUS HAUT dans l'affichage. Lis les premières lignes d'erreur.
+@@fiches
+dpkg, apt
+
+===== entree-sortie
+@@motif
+Input/output error
+Erreur d'entrée/sortie
+@@cause
+Le disque (ou la clé USB) n'arrive plus à lire ou à écrire : support défectueux, câble, ou système de fichiers abîmé.
+@@solution
+sudo dmesg -T | grep -iE "error|I/O" :: les erreurs matérielles vues par le noyau
+sudo smartctl -H /dev/sda :: la santé du disque
+! Sauvegarde tout de suite ce qui peut l'être, avant de tenter une réparation.
+@@fiches
+dmesg, smartctl, fsck
+
+===== evenement-introuvable
+@@motif
+événement introuvable
+event not found
+@@cause
+Le ! de ta commande est pris par bash pour un rappel de l'historique (!96 = la commande n° 96), même entre guillemets doubles.
+@@solution
+echo 'Bravo !' :: entre apostrophes, le ! n'est pas interprété
+! Mots de passe avec un ! : toujours entre apostrophes '…'. Si un mot bizarre apparaît dans ta commande sans message d'erreur, c'est le même piège.
+@@fiches
+history, echo
+
+===== fichier-introuvable
+@@motif
+Aucun fichier ou dossier de ce nom
+No such file or directory
+@@cause
+Le chemin n'existe pas : faute de frappe, majuscules (Linux les distingue), chemin relatif alors que tu n'es pas dans le bon dossier, ou fichier rangé ailleurs sur ta distribution (doc écrite pour une autre).
+@@solution
+pwd :: où es-tu ? Un chemin sans / au début part du dossier courant
+ls -la dossier :: le contenu réel, fichiers cachés compris
+sudo find / -name "krb5.conf" 2>/dev/null :: retrouver un fichier quand la doc donne un autre chemin
+@@fiches
+find, ls, pwd, realpath
+
+===== git-auth
+@@motif
+Support for password authentication was removed
+Authentication failed for
+@@cause
+GitHub n'accepte plus le mot de passe du compte pour git push : il faut une clé SSH ou un jeton.
+@@solution
+gh auth login :: le plus simple, avec l'outil gh de GitHub
+ssh-keygen -t ed25519 :: ou une clé SSH, à ajouter dans GitHub (Settings → SSH keys), avec une adresse git@github.com:… pour le dépôt
+git remote -v :: l'adresse utilisée (https:// ou git@)
+@@fiches
+git, ssh-keygen
+
+===== git-depot
+@@motif
+not a git repository
+@@cause
+Tu n'es pas dans le dossier d'un dépôt Git (ni dans un de ses sous-dossiers).
+@@solution
+pwd :: où es-tu ?
+cd ~/Projet-fil-rouge :: va dans le dossier du dépôt (celui qui contient .git)
+@@fiches
+git, cd
+
+===== git-rejete
+@@motif
+Updates were rejected
+[rejected]
+fetch first
+@@cause
+GitHub a des commits que tu n'as pas encore (modifiés sur le site ou depuis une autre machine) : il refuse d'écraser ce travail.
+@@solution
+git pull --rebase :: récupérer d'abord, en replaçant tes commits par-dessus
+git push :: puis envoyer
+! N'utilise pas git push --force sur une branche partagée : tu effacerais le travail des autres.
+@@fiches
+git
+
+===== horloge-apt
+@@motif
+not valid yet
+pas encore valable
+@@cause
+L'horloge de la machine est fausse (souvent une VM restaurée ou mise en pause) : apt croit que les fichiers des dépôts viennent du futur.
+@@solution
+timedatectl :: l'heure, et « System clock synchronized: yes » ?
+sudo timedatectl set-ntp true :: activer la synchronisation automatique
+sudo systemctl restart systemd-timesyncd :: forcer une resynchronisation (avec chrony : sudo chronyc makestep)
+@@fiches
+timedatectl, chronyc, apt
+
+===== jonction-windows
+@@motif
+Le nom d'utilisateur ou le mot de passe est incorrect
+The user name or password is incorrect
+@@cause
+Pendant la jonction d'un poste Windows : le compte saisi n'existe pas sous ce nom dans le domaine (« Administrateur » au lieu de « Administrator »), le nom NetBIOS du domaine est faux, ou le clavier tape d'autres caractères.
+@@solution
+# Écris NOMNETBIOS\Administrator (par exemple KAMEL\Administrator) ou administrator@samdom.kamel.lan.
+grep -i workgroup /etc/samba/smb.conf :: (sur le DC) le nom NetBIOS du domaine
+! Tape le mot de passe dans le Bloc-notes pour vérifier le clavier (AZERTY / QWERTY), et compare l'heure des deux machines.
+@@fiches
+samba-ad, samba-tool
+
+===== kerberos-heure
+@@motif
+Clock skew too great
+@@cause
+L'heure de ta machine et celle du contrôleur de domaine diffèrent de plus de 5 minutes : Kerberos refuse.
+@@solution
+date :: à comparer avec l'heure du contrôleur de domaine
+timedatectl :: la synchronisation est-elle active ?
+chronyc sources -v :: (avec chrony) le serveur de temps utilisé
+@@fiches
+chronyc, timedatectl, kinit
+
+===== kerberos-kdc
+@@motif
+Cannot find KDC for realm
+@@cause
+Kerberos ne trouve pas de contrôleur de domaine pour ce royaume : le DNS de la machine ne pointe pas vers le DC, le royaume est mal écrit (MAJUSCULES), ou /etc/krb5.conf est un modèle qui contient encore ${REALM}.
+@@solution
+grep default_realm /etc/krb5.conf :: le royaume, en MAJUSCULES, sans ${…}
+cat /etc/resolv.conf :: nameserver = l'adresse du contrôleur de domaine
+host -t SRV _kerberos._udp.samdom.kamel.lan. :: le DNS trouve-t-il le serveur Kerberos ?
+@@fiches
+kinit, samba-ad, hosts
+
+===== lecture-seule
+@@motif
+Read-only file system
+Système de fichiers accessible en lecture seulement
+@@cause
+Le système de fichiers est en lecture seule : souvent Linux l'a remonté ainsi après des erreurs disque, pour protéger les données. Parfois c'est voulu (option ro dans fstab, clé USB verrouillée).
+@@solution
+sudo dmesg -T | tail -n 30 :: les erreurs disque qui ont provoqué le passage en lecture seule
+findmnt / :: ro (lecture seule) ou rw ?
+sudo mount -o remount,rw / :: repasser en écriture, si le disque va bien
+! Erreurs disque répétées : sauvegarde d'abord, puis fsck (partition démontée) et smartctl.
+@@fiches
+mount, fsck, dmesg, smartctl
+
+===== liens-en-boucle
+@@motif
+Too many levels of symbolic links
+Trop de niveaux de liens symboliques
+@@cause
+Un lien symbolique pointe vers lui-même ou forme une boucle, souvent parce qu'il a été créé avec un chemin relatif faux.
+@@solution
+ls -l lien :: vers quoi il pointe
+ln -sfn /chemin/absolu/vers/la/cible lien :: le recréer avec un chemin absolu
+@@fiches
+ln, realpath
+
+===== mauvais-interpreteur
+@@motif
+mauvais interpréteur
+bad interpreter
+@@cause
+Le script a été écrit ou copié sous Windows : ses lignes finissent par CRLF, et le ^M invisible empêche de trouver /bin/bash.
+@@solution
+file script.sh :: « with CRLF line terminators » confirme le problème
+sed -i 's/\r$//' script.sh :: retirer les fins de ligne Windows
+@@fiches
+bash, sed, file
+
+===== memoire
+@@motif
+Out of memory
+oom-kill
+Processus arrêté
+Killed
+@@cause
+La mémoire vive (et le swap) était pleine : le noyau a tué un processus pour sauver le système (OOM killer). Bash affiche alors « Processus arrêté » (Killed).
+@@solution
+sudo journalctl -k | grep -i "out of memory" :: quel processus a été tué, et quand
+free -h :: la RAM et le swap disponibles
+top :: puis la touche M : les processus qui consomment le plus
+# Solutions : plus de RAM pour la VM, un espace d'échange (swap), ou une application mieux réglée.
+@@fiches
+free, top, journalctl
+
+===== mode-urgence
+@@motif
+emergency mode
+mode d'urgence
+Dependency failed for
+@@cause
+Le démarrage s'est arrêté, presque toujours à cause d'une ligne de /etc/fstab : disque absent, UUID faux, faute de frappe.
+@@solution
+Tape le mot de passe de root pour obtenir un terminal.
+journalctl -xb | grep -iE "failed|fstab" :: ce qui a échoué au démarrage
+mount -o remount,rw / :: si nano refuse d'enregistrer (système en lecture seule)
+nano /etc/fstab :: corrige la ligne, ou mets un # devant pour la désactiver
+mount -a :: tester : aucune sortie = OK
+systemctl reboot :: redémarrer
+! Pour un disque de données, ajoute nofail dans fstab : s'il manque, le démarrage continuera.
+@@fiches
+fstab, mount, blkid
+
+===== mysql-acces
+@@motif
+Access denied for user
+ERROR 1045
+@@cause
+Mauvais mot de passe, ou compte inexistant pour cette origine : 'glpi'@'localhost' et 'glpi'@'%' sont deux comptes différents. Sous Debian, root se connecte avec sudo mysql, sans mot de passe.
+@@solution
+sudo mysql :: se connecter en root (authentification par le système)
+| SELECT user, host FROM mysql.user;
+| ALTER USER 'glpi'@'localhost' IDENTIFIED BY 'NouveauMdp';
+@@fiches
+mysql
+
+===== mysql-syntaxe
+@@motif
+You have an error in your SQL syntax
+ERROR 1064
+@@cause
+Faute dans la commande SQL (point-virgule oublié, apostrophe mal fermée…), ou syntaxe d'une ancienne version : depuis MySQL 8, GRANT n'accepte plus IDENTIFIED BY.
+@@solution
+| CREATE USER 'glpi'@'localhost' IDENTIFIED BY 'MotDePasse';
+| GRANT ALL PRIVILEGES ON glpi.* TO 'glpi'@'localhost';
+# Le message dit « near '…' » : l'erreur se trouve juste avant ce morceau.
+@@fiches
+mysql
+
+===== nom-inconnu
+@@motif
+Nom ou service inconnu
+Name or service not known
+NXDOMAIN
+Could not resolve hostname
+Could not resolve host
+@@cause
+Le serveur DNS interrogé ne connaît pas ce nom : faute de frappe, ou ta machine interroge le mauvais serveur DNS (la box au lieu du contrôleur de domaine, par exemple).
+@@solution
+cat /etc/resolv.conf :: le serveur DNS utilisé (nameserver) et le domaine ajouté aux noms courts (search)
+dig @192.168.50.20 srv.samdom.kamel.lan +short :: poser la question directement au bon serveur
+getent hosts srv :: comme le système, fichier /etc/hosts compris
+! Si resolv.conf commence par « Generated by NetworkManager », change le DNS avec nmcli : sinon ta modification sera écrasée.
+@@fiches
+hosts, dig, nmcli
+
+===== operation-non-permise
+@@motif
+Opération non permise
+Operation not permitted
+@@cause
+L'action est interdite même avec les droits sur le fichier : elle demande root (changer de propriétaire…), le fichier est verrouillé (attribut i), ou le dossier a le sticky bit (/tmp) et tu essaies de supprimer le fichier de quelqu'un d'autre.
+@@solution
+sudo commande :: beaucoup d'actions (chown, mount…) demandent root
+lsattr fichier :: un i = fichier verrouillé ; sudo chattr -i fichier pour le déverrouiller
+ls -ld dossier :: un t à la fin (drwxrwxrwt) = sticky bit : chacun ne supprime que ses fichiers
+@@fiches
+sudo, chmod, droits
+
+===== paquet-introuvable
+@@motif
+Impossible de trouver le paquet
+Unable to locate package
+@@cause
+apt ne connaît pas ce nom : la liste des paquets n'est pas à jour, le nom est faux, ou le paquet est dans une partie des dépôts non activée (contrib, non-free).
+@@solution
+sudo apt update :: mettre à jour la liste des paquets (à faire en premier)
+apt search mot :: trouver le nom exact
+cat /etc/apt/sources.list.d/debian.sources :: les composants activés (main contrib non-free non-free-firmware)
+@@fiches
+apt, sources-list
+
+===== permission-refusee
+@@motif
+Permission non accordée
+Permission denied
+@@cause
+Ton compte n'a pas le droit de faire ça sur ce fichier ou ce dossier : il manque un droit (r, w ou x), le fichier appartient à quelqu'un d'autre, ou l'action demande root.
+@@solution
+ls -l fichier :: les droits et le propriétaire
+namei -l /chemin/complet/du/fichier :: les droits de CHAQUE dossier du chemin (il faut x sur tous pour passer)
+id :: ton compte et tes groupes (un groupe ajouté ne compte qu'après reconnexion)
+chmod +x script.sh :: « ./script.sh : Permission non accordée » : le script n'est pas exécutable
+! sudo echo "x" > /etc/fichier échoue aussi : la redirection > n'a pas sudo. Utilise : echo "x" | sudo tee /etc/fichier
+@@fiches
+chmod, droits, chown, sudo
+
+===== reseau-inaccessible
+@@motif
+Network is unreachable
+Le réseau n'est pas accessible
+@@cause
+Ta machine n'a aucune route vers ce réseau : pas d'adresse IP, carte débranchée ou désactivée, ou pas de passerelle par défaut.
+@@solution
+ip -br a :: la carte a-t-elle une adresse IP ? Est-elle UP ?
+ip route :: y a-t-il une ligne « default via » ?
+nmcli device status :: la carte est-elle connectée ?
+@@fiches
+ip, nmcli, interfaces
+
+===== resolution-dns
+@@motif
+Échec temporaire dans la résolution du nom
+Temporary failure in name resolution
+@@cause
+Aucun serveur DNS ne répond : pas de réseau, pas de passerelle, ou aucun serveur DNS configuré.
+@@solution
+ping -c 3 8.8.8.8 :: Internet répond-il sans DNS ? Si oui, c'est le DNS ; sinon, c'est le réseau
+cat /etc/resolv.conf :: un nameserver est-il configuré ?
+ip route :: une passerelle (default via) existe-t-elle ?
+@@fiches
+hosts, ping, ip, nmcli
+
+===== samba-credentials
+@@motif
+Failed to obtain server credentials
+@@cause
+Le contrôleur de domaine ne trouve pas son propre compte dans sa base : le provision a été interrompu, et le domaine n'existe qu'à moitié.
+@@solution
+smbd -b | grep -E "PRIVATE_DIR|STATEDIR|CACHEDIR|LOCKDIR" :: les dossiers des bases à vider
+# Arrête samba-ad-dc, mets de côté /etc/samba/smb.conf, vide les fichiers .tdb et .ldb de ces dossiers, puis relance le provision et laisse-le finir.
+@@fiches
+samba-ad, samba-tool
+
+===== samba-mot-de-passe
+@@motif
+password does not meet
+complexity requirements
+@@cause
+Le mot de passe demandé (administrateur ou utilisateur) est trop simple pour la politique du domaine.
+@@solution
+# Au moins 7 caractères, avec 3 types parmi : majuscules, minuscules, chiffres, symboles.
+! Mets-le entre apostrophes '…' dans la commande : un ! entre guillemets est interprété par bash.
+sudo samba-tool domain passwordsettings show :: la politique actuelle
+@@fiches
+samba-tool, history
+
+===== service-echec
+@@motif
+failed because the control process exited
+Failed to start
+@@cause
+Le service n'a pas pu démarrer, presque toujours à cause d'une erreur dans son fichier de configuration. La vraie raison est dans son journal.
+@@solution
+sudo systemctl status apache2 :: l'état et les dernières lignes du journal (remplace apache2 par ton service)
+sudo journalctl -xeu apache2 :: le journal complet du service
+# Chaque service a son test de configuration : apache2ctl configtest · nginx -t · sshd -t · named-checkconf · testparm
+@@fiches
+systemctl, journalctl, apache, nginx
+
+===== service-introuvable
+@@motif
+service not found
+service could not be found
+@@cause
+Aucun service ne porte ce nom : le nom est différent sous Debian (apache2 et non httpd, par exemple), ou le logiciel n'est pas installé.
+@@solution
+systemctl list-unit-files --type=service | grep -i apache :: trouver le nom exact
+apt policy apache2 :: le paquet est-il installé ?
+@@fiches
+systemctl, apt
+
+===== service-masque
+@@motif
+is masked
+@@cause
+Le service a été « masqué » (systemctl mask) : il est interdit de démarrage, même à la main.
+@@solution
+sudo systemctl unmask samba-ad-dc :: lever l'interdiction (remplace par ton service)
+sudo systemctl enable --now samba-ad-dc :: puis l'activer et le démarrer
+@@fiches
+systemctl
+
+===== ssh-cle-ouverte
+@@motif
+UNPROTECTED PRIVATE KEY FILE
+are too open
+@@cause
+Ta clé privée est lisible par d'autres utilisateurs : SSH refuse de s'en servir.
+@@solution
+chmod 600 ~/.ssh/id_ed25519 :: la clé privée, lisible par toi seul
+chmod 700 ~/.ssh :: et le dossier .ssh fermé aux autres
+@@fiches
+chmod, ssh-keygen
+
+===== ssh-cle-serveur
+@@motif
+REMOTE HOST IDENTIFICATION HAS CHANGED
+Host key verification failed
+@@cause
+La clé d'identité du serveur ne correspond plus à celle que ton PC a enregistrée (~/.ssh/known_hosts). C'est normal si le serveur a été réinstallé ou si son adresse IP sert maintenant à une autre machine ; sinon, méfiance : ce peut être une attaque.
+@@solution
+ssh-keygen -R 192.168.50.23 :: oublier l'ancienne clé de ce serveur (refais-le avec son nom si tu te connectes par le nom)
+ssh -p 22333 admin@192.168.50.23 :: se reconnecter, puis accepter la nouvelle empreinte (yes)
+! Si tu ne sais pas pourquoi la clé a changé, vérifie avec l'administrateur avant d'accepter.
+@@fiches
+ssh-keygen, ssh
+
+===== ssh-publickey
+@@motif
+Permission denied (publickey)
+@@cause
+Le serveur SSH n'accepte que les clés pour ce compte (pas de mot de passe), et il refuse celle que tu proposes. La raison exacte est écrite dans le journal du serveur.
+@@solution
+sudo journalctl -u ssh -n 20 :: (sur le serveur) la raison exacte : bad ownership or modes, Invalid user…
+ls -ld ~/.ssh ~/.ssh/authorized_keys :: (sur le serveur, avec le compte visé) le dossier doit être en drwx------ (700), le fichier en -rw------- (600)
+! Le fichier s'appelle authorized_keys (avec un h), il est dans le .ssh du BON utilisateur, et contient la clé PUBLIQUE (.pub) sur une seule ligne.
+ssh-keygen -lf ~/.ssh/id_ed25519.pub :: (sur le client) l'empreinte de ta clé, à comparer avec ssh-keygen -lf ~/.ssh/authorized_keys sur le serveur
+ssh -v -p 22333 admin@serveur 2>&1 | grep -i offering :: la clé que le client propose vraiment
+@@fiches
+sshd, ssh-keygen, chmod, ssh
+
+===== ssh-trop-de-cles
+@@motif
+Too many authentication failures
+@@cause
+Ton client propose une à une toutes les clés qu'il connaît, et le serveur coupe avant d'arriver à la bonne (limite MaxAuthTries).
+@@solution
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes admin@serveur :: ne proposer QUE cette clé
+# Pour toujours : dans ~/.ssh/config, ajoute IdentityFile et IdentitiesOnly yes sous le Host concerné.
+@@fiches
+ssh
+
+===== sssd-erreur-systeme
+@@motif
+Erreur système
+System error
+pam_sss
+@@cause
+Le mot de passe est bon, mais SSSD refuse l'ouverture de session : avec un contrôleur Samba, la lecture des GPO qui disent « qui peut se connecter » échoue souvent.
+@@solution
+sudo journalctl -n 30 | grep -iE "pam_sss|gpo" :: confirmer : « authentication success », puis « Access denied … System error »
+echo "ad_gpo_access_control = permissive" | sudo tee -a /etc/sssd/sssd.conf :: ne plus bloquer sur les GPO (la ligne doit tomber dans la section [domain/…])
+sudo systemctl restart sssd && sudo sss_cache -E :: appliquer, puis vider le cache
+@@fiches
+realm
+
+===== sudoers
+@@motif
+n'apparaît pas dans le fichier sudoers
+is not in the sudoers file
+@@cause
+Ton compte n'a pas le droit d'utiliser sudo : il n'est pas dans le groupe sudo.
+@@solution
+su - :: devenir root, avec le mot de passe de root
+usermod -aG sudo kamel :: (en root) ajouter ton compte au groupe sudo
+! Déconnecte-toi puis reconnecte-toi : un nouveau groupe ne compte qu'à la connexion suivante.
+@@fiches
+sudo, su, usermod
+
+===== type-fs
+@@motif
+wrong fs type
+mauvais type de système de fichiers
+@@cause
+mount ne reconnaît pas le contenu : partition pas formatée, mauvais -t, disque entier (sdb) au lieu de la partition (sdb1), ou paquet manquant (cifs-utils pour un partage Windows, nfs-common pour NFS).
+@@solution
+lsblk -f :: le type réel de chaque partition (vide = pas formatée)
+sudo mount /dev/sdb1 /mnt/data :: la partition (sdb1), pas le disque entier (sdb)
+sudo apt install cifs-utils :: indispensable pour monter un partage Windows (-t cifs)
+@@fiches
+mount, lsblk, mkfs, blkid
+
+===== verrou-apt
+@@motif
+Impossible d'obtenir le verrou
+Could not get lock
+unable to acquire the dpkg frontend lock
+@@cause
+Une autre installation tourne déjà : une mise à jour automatique, Discover, ou un apt lancé dans un autre terminal.
+@@solution
+ps aux | grep -E "apt|dpkg" :: qui tient le verrou (le message donne aussi le numéro du processus)
+# Attends qu'elle se termine (souvent quelques minutes), puis relance ta commande.
+! Ne supprime pas les fichiers de verrou à la main : tu risques de casser la base des paquets.
+@@fiches
+apt, ps
+
+===== vim-e212
+@@motif
+E212
+@@cause
+vim ne peut pas enregistrer : le fichier appartient à root (ou à un autre compte) et tu l'as ouvert sans sudo.
+@@solution
+:w !sudo tee % > /dev/null :: (dans vim) enregistrer quand même, avec sudo
+sudo vim /etc/fichier :: la prochaine fois, ouvre-le avec sudo
+@@fiches
+vim, sudo
+
+__PANNES_END__
+
 # 3. Les noms alternatifs (ex. : ref pgrep -> fiche pkill)
 while read -r a t; do
   [ -n "$a" ] && [ -f "$DATA/$t" ] && [ ! -e "$DATA/$a" ] && ln -s "$t" "$DATA/$a"
@@ -4573,6 +5409,8 @@ if [ -n "$OLD" ]; then
              if (nc) print "Fiches enrichies (" nc ") : " c
              if (!na && !nc) print "Aucune fiche n\047a changé : seule la commande a été améliorée." }' \
     <(printf '%s\n' "$OLD") <(printf '%s\n' "$NEW" | sort -k2) | fold -s -w 78
+  NEWP=$(find "$PANNES" -maxdepth 1 -type f | wc -l)
+  [ "$NEWP" -gt "$OLDP" ] && echo "Pannes connues : $NEWP (+$((NEWP - OLDP))) → $NAME -d \"message d'erreur\""
   echo "Nouveautés de la commande : $NAME -h   (si Tab ne propose pas les nouvelles options : source ~/.bashrc)"
 else
   echo "Installé : $nb fiches. Commande : $NAME"

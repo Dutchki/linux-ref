@@ -1,0 +1,11 @@
+@@motif
+Input/output error
+Erreur d'entrée/sortie
+@@cause
+Le disque (ou la clé USB) n'arrive plus à lire ou à écrire : support défectueux, câble, ou système de fichiers abîmé.
+@@solution
+sudo dmesg -T | grep -iE "error|I/O" :: les erreurs matérielles vues par le noyau
+sudo smartctl -H /dev/sda :: la santé du disque
+! Sauvegarde tout de suite ce qui peut l'être, avant de tenter une réparation.
+@@fiches
+dmesg, smartctl, fsck

@@ -8,10 +8,24 @@ droits, sudo, processus, services et journaux, système, disques, réseau, SSH, 
 planification, scripts bash, serveurs (Apache, Nginx, MySQL, BIND), Samba et Active Directory,
 Docker, Proxmox et Git.
 
-Et pour réviser : un **quiz**, une **recherche** sans se soucier des accents, et tes **notes
-personnelles** affichées sous chaque fiche.
+Et aussi : un **dépannage** (tu colles un message d'erreur, tu obtiens la cause et quoi faire),
+un **quiz** de révision, une **recherche** sans se soucier des accents, tes **notes personnelles**…
+et une **version web pour le téléphone**.
 
 ![Aperçu dans le terminal](docs/apercu.png)
+
+## Sur ton téléphone
+
+**[dutchki.github.io/linux-ref](https://dutchki.github.io/linux-ref/)** : les mêmes fiches, le dépannage
+et le quiz, dans le navigateur. Une commande se copie d'un toucher.
+
+Pour l'avoir comme une application, et même sans réseau (dans le tram, en salle sans Wi-Fi) :
+- **iPhone** : ouvre le lien dans Safari → bouton Partager → « Sur l'écran d'accueil ».
+- **Android** : ouvre le lien dans Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou « Installer l'application »).
+
+Le site se met à jour tout seul à chaque modification des fiches sur GitHub.
+
+![La version web sur téléphone](docs/apercu-web.png)
 
 ## Installation
 
@@ -49,6 +63,8 @@ rien ne change.
 | `ref -op find` | toutes les options utiles |
 | `ref -a fstab` | tout d'un coup |
 | `ref -s mot de passe` | les fiches qui parlent de ces mots, avec les lignes trouvées (accents facultatifs) |
+| `ref -d "message d'erreur"` | le dépannage : la cause probable et quoi faire |
+| `ref -d` | toutes les pannes connues (`ref -d sshd` : celles d'une commande) |
 | `ref -t` | les thèmes, avec leur numéro |
 | `ref -l reseau` ou `ref -l 14` | les fiches d'un thème |
 | `ref -q` ou `ref -q droits` | un quiz de révision, sur tout ou sur un thème |
@@ -61,6 +77,39 @@ rien ne change.
 - Les noms proches mènent à la bonne fiche : `ref pgrep` ouvre `pkill`, `ref umount` ouvre `mount`
   (liste dans [alias.txt](alias.txt)).
 - Si c'est long, ça s'affiche page par page : **q** pour quitter.
+
+## Le dépannage
+
+Colle un message d'erreur, en entier ou en partie, en français ou en anglais :
+
+```bash
+ref -d "admin@192.168.50.23: Permission denied (publickey)."
+```
+
+`ref` reconnaît la panne et affiche la cause probable, les commandes pour vérifier, et les fiches
+à ouvrir. Une cinquantaine de pannes sont connues : SSH, droits, disques, paquets, DNS, services,
+Samba et Active Directory, MySQL, Docker, Git… Les fiches concernées le signalent (« Erreurs
+fréquentes »), et le quiz pose aussi des questions sur ces messages.
+
+Une panne est un fichier de [pannes/](pannes/) :
+
+```text
+@@motif
+target is busy
+cible occupée
+@@cause
+Un programme ou un terminal utilise encore ce dossier : Linux refuse de le démonter.
+@@solution
+sudo lsof +D /mnt/data :: qui utilise le dossier
+! Une ligne d'attention, en jaune.
+Une ligne de texte libre.
+@@fiches
+lsof, mount
+```
+
+- `@@motif` : un morceau du message d'erreur par ligne (variantes, autres langues).
+- `@@solution` : `commande :: explication`, `! attention`, `# note`, `| code` ou du texte libre.
+- `@@fiches` : les fiches liées, séparées par des virgules.
 
 ## Le quiz
 
@@ -136,4 +185,6 @@ Nouveau nom alternatif : une ligne `alias fiche` dans [alias.txt](alias.txt).
 | `alias.txt` | les noms alternatifs |
 | `build.sh` | rassemble tout dans `install-ref.sh` |
 | `install-ref.sh` | l'installateur, généré : ne pas le modifier à la main |
-| `tests/test.sh` | vérifie les fiches et l'installation |
+| `pannes/` | une panne connue par fichier (`ref -d`) |
+| `web/` | la version web : `python3 web/build.py` fabrique le site dans `site/` |
+| `tests/test.sh` | vérifie les fiches, les pannes et l'installation |

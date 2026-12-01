@@ -1,0 +1,10 @@
+@@motif
+service not found
+service could not be found
+@@cause
+Aucun service ne porte ce nom : le nom est différent sous Debian (apache2 et non httpd, par exemple), ou le logiciel n'est pas installé.
+@@solution
+systemctl list-unit-files --type=service | grep -i apache :: trouver le nom exact
+apt policy apache2 :: le paquet est-il installé ?
+@@fiches
+systemctl, apt

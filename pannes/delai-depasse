@@ -1,0 +1,16 @@
+@@motif
+Connection timed out
+Connexion terminée par expiration du délai d'attente
+No route to host
+Aucun chemin d'accès pour atteindre l'hôte cible
+Destination Host Unreachable
+@@cause
+Aucune réponse : la machine est éteinte, l'adresse est fausse, ou un pare-feu bloque sans répondre. « No route to host » : la machine est injoignable sur le réseau, ou un pare-feu rejette la connexion.
+@@solution
+ping -c 3 192.168.50.23 :: la machine répond-elle ? (certains serveurs ignorent le ping)
+nc -zv -w 3 192.168.50.23 22333 :: le port est-il joignable ?
+sudo ufw status numbered :: (sur le serveur) le port est-il autorisé ? Avec nftables : sudo nft list ruleset
+sudo tcpdump -n -i any port 22333 :: (sur le serveur) la demande arrive-t-elle ? Si rien n'arrive, le blocage est avant le serveur
+! Après plusieurs essais ratés, fail2ban a peut-être banni ton adresse : sudo fail2ban-client status sshd
+@@fiches
+ping, nc, ufw, tcpdump, ip, fail2ban

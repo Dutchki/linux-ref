@@ -1,0 +1,11 @@
+@@motif
+Impossible de trouver le paquet
+Unable to locate package
+@@cause
+apt ne connaît pas ce nom : la liste des paquets n'est pas à jour, le nom est faux, ou le paquet est dans une partie des dépôts non activée (contrib, non-free).
+@@solution
+sudo apt update :: mettre à jour la liste des paquets (à faire en premier)
+apt search mot :: trouver le nom exact
+cat /etc/apt/sources.list.d/debian.sources :: les composants activés (main contrib non-free non-free-firmware)
+@@fiches
+apt, sources-list

@@ -1,0 +1,11 @@
+@@motif
+is already running
+pid exists
+@@cause
+Un ancien processus du même programme tourne encore, et le nouveau refuse de démarrer. Cas typique : le smbd et le nmbd d'un serveur de fichiers classique, qui bloquent samba-ad-dc.
+@@solution
+pgrep -a smbd :: les processus encore vivants (remplace smbd par le programme cité)
+sudo systemctl disable --now smbd nmbd winbind :: arrêter et désactiver les services en conflit
+sudo kill PID :: arrêter un processus qui resterait (son numéro est dans le message)
+@@fiches
+pkill, kill, systemctl, samba-ad

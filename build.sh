@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 OUT="${1:-install-ref.sh}"
 # Version = empreinte du contenu : la même partout (en local comme sur GitHub)
-VER=$(cat ref.sh alias.txt build.sh fiches/* | sha256sum | cut -c1-7)
+VER=$(cat ref.sh alias.txt build.sh fiches/* pannes/* | sha256sum | cut -c1-7)
 
 {
 cat <<'HEAD'
@@ -27,6 +27,7 @@ set -e
 NAME="${1:-ref}"
 BIN="$HOME/.local/bin"
 DATA="$HOME/.local/share/ref-data"
+PANNES="$HOME/.local/share/ref-pannes"
 
 [[ "$NAME" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Nom invalide : lettres, chiffres, - et _ seulement."; exit 1; }
 
@@ -77,11 +78,24 @@ done
 cat <<'TAIL1'
 __FICHES_END__
 
+# 2 bis. Les pannes connues (ref -d)
+OLDP=$(find "$PANNES" -maxdepth 1 -type f 2>/dev/null | wc -l)
+rm -rf "$PANNES"; mkdir -p "$PANNES"
+awk -v d="$PANNES" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__PANNES_END__'
+TAIL1
+for f in pannes/*; do
+  echo "===== $(basename "$f")"
+  cat "$f"
+  echo
+done
+cat <<'TAIL1B'
+__PANNES_END__
+
 # 3. Les noms alternatifs (ex. : ref pgrep -> fiche pkill)
 while read -r a t; do
   [ -n "$a" ] && [ -f "$DATA/$t" ] && [ ! -e "$DATA/$a" ] && ln -s "$t" "$DATA/$a"
 done <<'__ALIAS_END__'
-TAIL1
+TAIL1B
 grep -v '^[[:space:]]*\(#\|$\)' alias.txt
 cat <<'TAIL2'
 __ALIAS_END__
@@ -103,6 +117,8 @@ if [ -n "$OLD" ]; then
              if (nc) print "Fiches enrichies (" nc ") : " c
              if (!na && !nc) print "Aucune fiche n\047a changé : seule la commande a été améliorée." }' \
     <(printf '%s\n' "$OLD") <(printf '%s\n' "$NEW" | sort -k2) | fold -s -w 78
+  NEWP=$(find "$PANNES" -maxdepth 1 -type f | wc -l)
+  [ "$NEWP" -gt "$OLDP" ] && echo "Pannes connues : $NEWP (+$((NEWP - OLDP))) → $NAME -d \"message d'erreur\""
   echo "Nouveautés de la commande : $NAME -h   (si Tab ne propose pas les nouvelles options : source ~/.bashrc)"
 else
   echo "Installé : $nb fiches. Commande : $NAME"

@@ -1,0 +1,10 @@
+@@motif
+événement introuvable
+event not found
+@@cause
+Le ! de ta commande est pris par bash pour un rappel de l'historique (!96 = la commande n° 96), même entre guillemets doubles.
+@@solution
+echo 'Bravo !' :: entre apostrophes, le ! n'est pas interprété
+! Mots de passe avec un ! : toujours entre apostrophes '…'. Si un mot bizarre apparaît dans ta commande sans message d'erreur, c'est le même piège.
+@@fiches
+history, echo

@@ -1,0 +1,12 @@
+@@motif
+Updates were rejected
+[rejected]
+fetch first
+@@cause
+GitHub a des commits que tu n'as pas encore (modifiés sur le site ou depuis une autre machine) : il refuse d'écraser ce travail.
+@@solution
+git pull --rebase :: récupérer d'abord, en replaçant tes commits par-dessus
+git push :: puis envoyer
+! N'utilise pas git push --force sur une branche partagée : tu effacerais le travail des autres.
+@@fiches
+git

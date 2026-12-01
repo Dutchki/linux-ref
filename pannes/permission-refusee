@@ -1,0 +1,13 @@
+@@motif
+Permission non accordée
+Permission denied
+@@cause
+Ton compte n'a pas le droit de faire ça sur ce fichier ou ce dossier : il manque un droit (r, w ou x), le fichier appartient à quelqu'un d'autre, ou l'action demande root.
+@@solution
+ls -l fichier :: les droits et le propriétaire
+namei -l /chemin/complet/du/fichier :: les droits de CHAQUE dossier du chemin (il faut x sur tous pour passer)
+id :: ton compte et tes groupes (un groupe ajouté ne compte qu'après reconnexion)
+chmod +x script.sh :: « ./script.sh : Permission non accordée » : le script n'est pas exécutable
+! sudo echo "x" > /etc/fichier échoue aussi : la redirection > n'a pas sudo. Utilise : echo "x" | sudo tee /etc/fichier
+@@fiches
+chmod, droits, chown, sudo

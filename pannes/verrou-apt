@@ -1,0 +1,12 @@
+@@motif
+Impossible d'obtenir le verrou
+Could not get lock
+unable to acquire the dpkg frontend lock
+@@cause
+Une autre installation tourne déjà : une mise à jour automatique, Discover, ou un apt lancé dans un autre terminal.
+@@solution
+ps aux | grep -E "apt|dpkg" :: qui tient le verrou (le message donne aussi le numéro du processus)
+# Attends qu'elle se termine (souvent quelques minutes), puis relance ta commande.
+! Ne supprime pas les fichiers de verrou à la main : tu risques de casser la base des paquets.
+@@fiches
+apt, ps

@@ -1,0 +1,9 @@
+@@motif
+Too many authentication failures
+@@cause
+Ton client propose une à une toutes les clés qu'il connaît, et le serveur coupe avant d'arriver à la bonne (limite MaxAuthTries).
+@@solution
+ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes admin@serveur :: ne proposer QUE cette clé
+# Pour toujours : dans ~/.ssh/config, ajoute IdentityFile et IdentitiesOnly yes sous le Host concerné.
+@@fiches
+ssh

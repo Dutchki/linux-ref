@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ref · aide-mémoire Linux</title>
+<meta name="description" content="Fiches de commandes Linux en français (Debian 13) : options, exemples, dépannage des erreurs et quiz de révision.">
+<meta name="theme-color" content="#E9EEF5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1A2B" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Une fiche = une fiche bristol : carton blanc, lignes bleues, filet rouge.
+   Les commandes sont « écrites au stylo bleu », les pièges au surligneur jaune. */
+:root {
+  --desk: #E9EEF5;      /* le bureau */
+  --paper: #FFFFFF;     /* la fiche */
+  --rule: #DCE6F2;      /* les lignes bleues */
+  --rule-strong: #C3D3E8;
+  --red: #D7263D;       /* le filet rouge, les titres */
+  --ink: #18263A;       /* le texte */
+  --bic: #1F4FB4;       /* le stylo bleu : commandes, liens */
+  --stabilo: #FFEE8A;   /* le surligneur */
+  --pencil: #5D6979;    /* le crayon : notes, compléments */
+  --code: #F2F6FC;
+  --line: 1.75rem;
+  --text: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --nav: 3.75rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #0F1A2B;    /* la nuit, à l'encre bleue */
+    --paper: #16243A;
+    --rule: #1F3150;
+    --rule-strong: #2B4268;
+    --red: #FF5C70;
+    --ink: #E3EAF4;
+    --bic: #93B6FF;
+    --stabilo: rgba(255, 214, 10, .24);
+    --pencil: #A3B0C2;
+    --code: #1C2D49;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--desk); color: var(--ink);
+  font: 400 1.0625rem/var(--line) var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: var(--bic); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--bic); outline-offset: 2px; border-radius: 4px; }
+code, pre, textarea.mono { font-family: var(--mono); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Barre du haut : le nom de l'outil et la recherche ---------- */
+.top {
+  position: sticky; top: 0; z-index: 5; background: var(--desk);
+  padding: calc(env(safe-area-inset-top) + .6rem) 1rem .6rem;
+  display: flex; align-items: center; gap: .75rem;
+}
+.brand { font: 700 1.5rem/1 var(--mono); color: var(--red); text-decoration: none; letter-spacing: -.02em; }
+.search { flex: 1; position: relative; }
+.search input {
+  width: 100%; font: 400 1rem/1.4 var(--text); color: var(--ink);
+  padding: .6rem .8rem; border: 1px solid var(--rule-strong); border-radius: .6rem;
+  background: var(--paper); -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: var(--pencil); }
+
+main { max-width: 44rem; margin: 0 auto; padding: .25rem .75rem calc(var(--nav) + env(safe-area-inset-bottom) + 2rem); }
+
+/* ---------- La fiche bristol ---------- */
+.fiche {
+  position: relative; background-color: var(--paper); border-radius: .4rem;
+  padding: 0 1rem 1.25rem; margin: .5rem 0 1.25rem;
+  /* une pile de fiches dessous */
+  box-shadow: 0 0 0 1px var(--rule-strong), 4px 4px 0 -1px var(--paper), 4px 4px 0 0 var(--rule-strong);
+}
+.fiche > header { background: var(--paper); margin: 0 -1rem; padding: 1rem 1rem .35rem; border-bottom: 2px solid var(--red); border-radius: .4rem .4rem 0 0; }
+.fiche h1 { margin: 0; font: 700 2rem/2.5rem var(--mono); color: var(--red); overflow-wrap: anywhere; }
+.fiche h1.msg { font-size: 1.25rem; line-height: 1.75rem; }
+.fiche .lead { margin: .25rem 0 0; }
+.fiche h2 { font: 700 1.0625rem/var(--line) var(--text); margin: var(--line) 0 0; }
+.fiche p { margin: 0; }
+.fiche .syn { margin-top: .75rem; color: var(--pencil); }
+.fiche .syn code { color: var(--ink); font-size: .95rem; overflow-wrap: anywhere; }
+.also { color: var(--pencil); font-size: .95rem; }
+/* Les lignes du bristol : tracées sous chaque ligne de texte, donc toujours alignées sur l'écriture */
+.fiche .lead, .fiche h2, .def, .fiche .cmd p, .fiche .note, .fiche .text, .fiche .warn, .fiche .links,
+.fiche .foot, .fiche .cause, .fiche .syn, .fiche .also, .fiche .quiz-q, .fiche .quiz-a, .fiche summary {
+  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+  background-size: 100% var(--line);
+}
+.fiche .also { line-height: var(--line); }
+
+/* option :: explication */
+.defs { margin-top: .25rem; }
+.def { display: grid; grid-template-columns: minmax(4.5rem, max-content) 1fr; gap: 0 .8rem; }
+.def code { color: var(--bic); font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
+.def.long { grid-template-columns: 1fr; }
+.def.long span { padding-left: 1rem; }
+
+/* commande :: explication (touche pour copier) */
+.cmd { margin-top: .5rem; }
+.fiche .cmd p { padding-left: .6rem; color: var(--ink); }
+.code {
+  display: flex; width: 100%; align-items: flex-start; gap: .5rem; text-align: left; cursor: pointer;
+  background: var(--code); border: 1px solid var(--rule); border-radius: .35rem; padding: .3rem .55rem;
+}
+.code code { flex: 1; color: var(--bic); font-size: .95rem; line-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .cp { flex: none; font: 400 .8rem/1.5rem var(--text); color: var(--pencil); }
+.code .cp::before { content: "copier"; }
+.code.done .cp::before { content: "copié"; color: var(--bic); }
+.raw { margin-top: .5rem; }
+.raw pre {
+  margin: 0; padding: .5rem .6rem; background: var(--code); border: 1px solid var(--rule); border-radius: .35rem .35rem 0 0;
+  font-size: .9rem; line-height: 1.4rem; color: var(--ink); white-space: pre; overflow-x: auto;
+}
+.raw .code { border-top: 0; border-radius: 0 0 .35rem .35rem; justify-content: flex-end; }
+.fiche .warn { margin-top: .5rem; }
+.warn mark { background: var(--stabilo); color: var(--ink); padding: .05rem .2rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.fiche .note { color: var(--pencil); margin-top: .4rem; }
+.fiche .text { margin-top: .5rem; }
+
+details { margin-top: var(--line); }
+summary { font-weight: 700; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; display: inline-block; width: 1.1rem; color: var(--red); font-family: var(--mono); }
+details[open] summary::before { content: "−"; }
+
+.fiche .links { margin-top: var(--line); }
+.links a { margin-right: .65rem; font-family: var(--mono); font-size: .95rem; }
+.err-list a { display: block; font-family: var(--mono); font-size: .92rem; line-height: 1.5rem; padding: .25rem 0; color: var(--red); }
+.fiche .foot { margin-top: var(--line); color: var(--pencil); font-size: .9rem; }
+.foot code { color: var(--ink); }
+
+/* ---------- Listes (sommaire, thèmes, résultats) ---------- */
+.list { list-style: none; margin: .25rem 0 0; padding: 0; }
+.list li { border-bottom: 1px solid var(--rule); }
+.list li:last-child { border-bottom: 0; }
+.list a { display: block; padding: .55rem 0; text-decoration: none; color: var(--ink); }
+.list .n { font: 600 1rem/1.5rem var(--mono); color: var(--bic); }
+.list .d { display: block; color: var(--pencil); font-size: .95rem; line-height: 1.4rem; }
+.list .hit { display: block; font-size: .9rem; line-height: 1.35rem; color: var(--pencil); margin-top: .15rem; }
+.list .hit mark { background: var(--stabilo); color: var(--ink); }
+.themes a { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: baseline; }
+.themes .num { font: 600 .9rem/1 var(--mono); color: var(--red); }
+.themes .cnt { color: var(--pencil); font-size: .9rem; }
+.meta { color: var(--pencil); font-size: .95rem; margin: .75rem .25rem 0; }
+.empty { color: var(--pencil); }
+
+/* ---------- Dépannage ---------- */
+textarea.mono {
+  width: 100%; min-height: 6.5rem; resize: vertical; margin-top: .75rem;
+  font-size: .95rem; line-height: 1.4rem; color: var(--ink); background: var(--code);
+  border: 1px solid var(--rule-strong); border-radius: .5rem; padding: .6rem .7rem;
+}
+.approx { color: var(--pencil); margin: .5rem .25rem 0; }
+.fiche .cause { margin-top: .5rem; }
+
+/* ---------- Quiz ---------- */
+.fiche .quiz-q { font: 600 1.15rem/1.75rem var(--mono); color: var(--bic); margin-top: .5rem; overflow-wrap: anywhere; }
+.fiche .quiz-q.prose { font-family: var(--text); font-weight: 400; color: var(--ink); }
+.fiche .quiz-q.err { color: var(--red); }
+.fiche .quiz-a { margin-top: .75rem; padding-left: .75rem; border-left: 3px solid var(--red); }
+.row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.btn {
+  flex: 1 1 auto; min-height: 2.9rem; padding: .55rem 1rem; border-radius: .55rem; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font-weight: 600;
+}
+.btn.main { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.good { border-color: var(--bic); color: var(--bic); }
+select {
+  width: 100%; margin-top: .5rem; font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule-strong); border-radius: .5rem; padding: .55rem .6rem;
+}
+.score { font: 700 1.5rem/2rem var(--mono); color: var(--red); }
+
+/* ---------- Onglets du bas ---------- */
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex;
+  background: var(--paper); border-top: 1px solid var(--rule-strong);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+nav.tabs a {
+  flex: 1; height: var(--nav); display: flex; align-items: center; justify-content: center;
+  text-decoration: none; color: var(--pencil); font-weight: 600; border-top: 3px solid transparent;
+}
+nav.tabs a[aria-current="page"] { color: var(--ink); border-top-color: var(--red); }
+
+#toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + .75rem); transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); padding: .4rem .9rem; border-radius: 2rem; font-size: .95rem;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+#toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+@media (min-width: 48rem) { main { padding-top: 1rem; } .fiche { padding: 0 1.5rem 1.5rem; } .fiche > header { margin: 0 -1.5rem; padding: 1.25rem 1.5rem .4rem; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" aria-label="ref, accueil">ref</a>
+  <form class="search" role="search" onsubmit="return false">
+    <label class="visually-hidden" for="q">Chercher une commande</label>
+    <input id="q" type="search" placeholder="Chercher : chmod, port, mot de passe…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  </form>
+</header>
+<main id="app" tabindex="-1"></main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#/" data-tab="fiches">Fiches</a>
+  <a href="#/depannage" data-tab="depannage">Dépannage</a>
+  <a href="#/quiz" data-tab="quiz">Quiz</a>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const DB = JSON.parse(document.getElementById('data').textContent);
+const app = document.getElementById('app');
+const qInput = document.getElementById('q');
+const NAMES = Object.keys(DB.cards).sort();
+
+/* ---------- Outils ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'oe').toLowerCase();
+// le texte cherché commence-t-il un mot ? (port trouve « ports », pas « rapport »)
+function wstart(l, q) {
+  if (!/^[a-z0-9]/.test(q)) return l.includes(q);
+  for (let p = l.indexOf(q); p !== -1; p = l.indexOf(q, p + 1)) if (p === 0 || !/[a-z0-9]/.test(l[p - 1])) return true;
+  return false;
+}
+const resolve = n => { if (!n) return null; if (DB.cards[n]) return n; const l = n.toLowerCase(); return DB.cards[l] ? l : (DB.alias[n] || DB.alias[l] || null); };
+const split2 = l => { const i = l.indexOf(' :: '); return i < 0 ? [l, ''] : [l.slice(0, i), l.slice(i + 4)]; };
+const kind = l => l.startsWith('! ') ? 'warn' : l.startsWith('# ') ? 'note' : l.startsWith('| ') ? 'raw' : 'item';
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+/* ---------- Rendu des lignes des fiches ---------- */
+function rawBtn(t) { return `<button class="code" type="button" data-copy="${esc(t)}" aria-label="Copier le bloc"><code></code><span class="cp" aria-hidden="true"></span></button>`; }
+function cmdBtn(c) { return `<button class="code" type="button" data-copy="${esc(c)}" aria-label="Copier : ${esc(c)}"><code>${esc(c)}</code><span class="cp" aria-hidden="true"></span></button>`; }
+function defs(lines) {
+  let h = '';
+  for (const l of lines) {
+    if (!l.trim()) continue;
+    const k = kind(l);
+    if (k === 'warn') h += `<p class="warn"><mark>${esc(l.slice(2))}</mark></p>`;
+    else if (k === 'note') h += `<p class="note">${esc(l.slice(2))}</p>`;
+    else { const [a, b] = split2(l); h += `<div class="def${a.length > 12 ? ' long' : ''}"><code>${esc(a)}</code><span>${esc(b)}</span></div>`; }
+  }
+  return `<div class="defs">${h}</div>`;
+}
+// exemples et solutions : « commande :: explication », « | code », « ! attention », « # note » ; plain = texte libre
+function steps(lines, plain) {
+  let h = '', raw = [];
+  const flush = () => { if (raw.length) { const t = raw.join('\n'); h += `<div class="raw"><pre>${esc(t)}</pre>${rawBtn(t)}</div>`; raw = []; } };
+  for (const l of lines) {
+    const k = kind(l);
+    if (k === 'raw') { raw.push(l.slice(2)); continue; }
+    flush();
+    if (!l.trim()) continue;
+    if (k === 'warn') h += `<p class="warn"><mark>${esc(l.slice(2))}</mark></p>`;
+    else if (k === 'note') h += `<p class="note">${esc(l.slice(2))}</p>`;
+    else { const [a, b] = split2(l); h += (!b && plain) ? `<p class="text">${esc(a)}</p>` : `<div class="cmd">${cmdBtn(a)}${b ? `<p>${esc(b)}</p>` : ''}</div>`; }
+  }
+  flush();
+  return h;
+}
+function cardLink(n, text) { return `<a href="#/fiche/${encodeURIComponent(n)}">${esc(text || n)}</a>`; }
+function voirLinks(v) {
+  return v.split(/,\s*/).filter(Boolean).map(t => { const r = resolve(t.split(' ')[0]); return r ? cardLink(r, t) : `<span>${esc(t)}</span>`; }).join(' ');
+}
+const pannesOf = n => Object.keys(DB.pannes).filter(id => DB.pannes[id].fiches.some(f => resolve(f) === n));
+
+/* ---------- Vues ---------- */
+function home() {
+  const counts = {};
+  for (const n of NAMES) counts[DB.cards[n].cat] = (counts[DB.cards[n].cat] || 0) + 1;
+  const nums = Object.keys(DB.themes).sort();
+  const d = new Date(DB.date + 'T12:00:00');
+  const when = isNaN(d) ? DB.date : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  app.innerHTML = `
+    <article class="fiche">
+      <header><h1>Sommaire</h1><p class="lead">Les commandes Linux du quotidien sous Debian 13, rangées par thème.</p></header>
+      <ul class="list themes">${nums.map(k => `<li><a href="#/theme/${k}"><span class="num">${k}</span><span>${esc(DB.themes[k])}</span><span class="cnt">${counts[k]}</span></a></li>`).join('')}</ul>
+    </article>
+    <p class="meta">${plural(NAMES.length, 'fiche')} et ${plural(Object.keys(DB.pannes).length, 'panne')} connues, mises à jour le ${esc(when)}.</p>
+    <article class="fiche">
+      <header><h1 class="msg">Dans ton terminal</h1></header>
+      <p class="text">Les mêmes fiches, avec la commande <code>ref</code>. Pour l'installer sur une machine Debian :</p>
+      <div class="cmd">${cmdBtn(DB.install)}</div>
+      <p class="note">Puis <code>source ~/.bashrc</code>, et essaie <code>ref chmod</code>. Le code est sur <a href="${esc(DB.repo)}">GitHub</a>.</p>
+    </article>`;
+}
+
+function themeView(num) {
+  if (!DB.themes[num]) return notFound('Ce thème n\'existe pas.');
+  const list = NAMES.filter(n => DB.cards[n].cat === num);
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">${esc(DB.themes[num])}</h1><p class="lead">${plural(list.length, 'fiche')}</p></header>
+    <ul class="list">${list.map(n => `<li><a href="#/fiche/${encodeURIComponent(n)}"><span class="n">${esc(n)}</span><span class="d">${esc(DB.cards[n].desc)}</span></a></li>`).join('')}</ul></article>`;
+}
+
+function cardView(name) {
+  const n = resolve(name);
+  if (!n) return notFound(`Pas de fiche pour « ${name} ».`, name);
+  const c = DB.cards[n];
+  const aliases = Object.keys(DB.alias).filter(a => DB.alias[a] === n);
+  const errs = pannesOf(n);
+  let h = `<article class="fiche"><header><h1>${esc(n)}</h1><p class="lead">${esc(c.desc)}</p>
+    ${aliases.length ? `<p class="also">Aussi pour : ${aliases.map(esc).join(', ')}</p>` : ''}</header>`;
+  if (c.syn) h += `<p class="syn">Syntaxe : <code>${esc(c.syn)}</code></p>`;
+  if (c.base.length) h += `<h2>Options essentielles</h2>${defs(c.base)}`;
+  if (c.exemple.length) h += `<h2>Exemples</h2>${steps(c.exemple)}`;
+  if (c.ex.length) h += `<details><summary>Plus d'exemples</summary>${steps(c.ex)}</details>`;
+  if (c.op.length) h += `<details><summary>Autres options</summary>${defs(c.op)}</details>`;
+  if (errs.length) h += `<h2>Erreurs fréquentes</h2><div class="err-list">${errs.map(id => `<a href="#/panne/${id}">${esc(DB.pannes[id].motifs[0])}</a>`).join('')}</div>`;
+  if (c.voir) h += `<p class="links">Voir aussi : ${voirLinks(c.voir)}</p>`;
+  h += `<p class="foot">Dans le terminal : <code>ref ${esc(n)}</code>, puis <code>-ex</code> ou <code>-op</code> pour plus de détails. Thème : <a href="#/theme/${c.cat}">${esc(DB.themes[c.cat])}</a>.</p></article>`;
+  app.innerHTML = h;
+  document.title = n + ' · ref';
+}
+
+function notFound(msg, q) {
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">${esc(msg)}</h1></header>
+    <p class="text">${q ? `Essaie la <a href="#/recherche/${encodeURIComponent(q)}">recherche</a>, ou ` : ''}reviens au <a href="#/">sommaire</a>.</p></article>`;
+}
+
+/* Recherche : sans accents ni majuscules, mot qui commence par le texte cherché */
+function mark(text, q) {
+  const f = fold(text);
+  if (f.length !== text.length) return esc(text);
+  let out = '', last = 0;
+  for (let p = f.indexOf(q); p !== -1; p = f.indexOf(q, p + q.length)) {
+    if (/^[a-z0-9]/.test(q) && p > 0 && /[a-z0-9]/.test(f[p - 1])) continue;
+    out += esc(text.slice(last, p)) + '<mark>' + esc(text.slice(p, p + q.length)) + '</mark>';
+    last = p + q.length;
+  }
+  return out + esc(text.slice(last));
+}
+const clean = l => { l = l.replace(/^[!#|] /, ''); const [a, b] = split2(l); return b ? a + '  →  ' + b : a; };
+function search(q) {
+  const fq = fold(q.trim()).replace(/\s+/g, ' ');
+  const res = [];
+  for (const n of NAMES) {
+    const c = DB.cards[n]; let score = 0; const hits = [];
+    if (wstart(fold(c.desc), fq)) {
+      score += 11;
+      const ss = c.desc.split('. ');
+      for (let k = 1; k < ss.length; k++) if (wstart(fold(ss[k]), fq)) { hits.push(ss[k]); break; }
+    }
+    for (const sec of ['syn', 'base', 'exemple', 'ex', 'op', 'voir']) {
+      for (const l of [].concat(c[sec] || [])) if (l && wstart(fold(l), fq)) { score++; if (hits.length < 2) hits.push(clean(l)); }
+    }
+    if (wstart(fold(n), fq)) score += 100;
+    for (const a of Object.keys(DB.alias)) if (DB.alias[a] === n && fold(a).startsWith(fq)) { score += 50; break; }
+    if (score) res.push({ n, score, hits });
+  }
+  return res.sort((a, b) => b.score - a.score || a.n.localeCompare(b.n));
+}
+function searchView(q) {
+  const fq = fold(q.trim()).replace(/\s+/g, ' ');
+  if (!fq) return home();
+  const res = search(q);
+  const errs = diagnose(q);
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">« ${esc(q.trim())} »</h1><p class="lead">${res.length ? plural(res.length, 'fiche') + ' trouvée' + (res.length > 1 ? 's' : '') : 'Aucune fiche trouvée'}</p></header>
+    ${res.length ? `<ul class="list">${res.slice(0, 60).map(r => `<li><a href="#/fiche/${encodeURIComponent(r.n)}"><span class="n">${esc(r.n)}</span><span class="d">${esc(DB.cards[r.n].desc.split('. ')[0])}</span>${r.hits.map(t => `<span class="hit">${mark(t, fq)}</span>`).join('')}</a></li>`).join('')}</ul>`
+      : `<p class="text">Essaie un autre mot, ou un début de mot : <code>redemarr</code> trouve « redémarrer ».</p>`}
+    ${errs.hits.length && !errs.approx ? `<p class="text">C'est un message d'erreur ? <a href="#/depannage/${encodeURIComponent(q)}">Voir le dépannage</a></p>` : ''}
+  </article>`;
+}
+
+/* Dépannage : on retrouve la panne à partir du message collé */
+function diagnose(q) {
+  const fq = fold(q).replace(/\s+/g, ' ').trim();
+  if (!fq) return { hits: [] };
+  const card = resolve(q.trim());
+  if (card) { const l = pannesOf(card); if (l.length) return { hits: l, card }; }
+  const qw = fq.split(/[^a-z0-9]+/).filter(Boolean);
+  const scored = [];
+  for (const [id, p] of Object.entries(DB.pannes)) {
+    let best = 0, bm = '';
+    for (const mo of p.motifs) {
+      const m = fold(mo).replace(/\s+/g, ' ');
+      let sc = 0;
+      if (fq.includes(m)) sc = 1000 + m.length;
+      else if (fq.length >= 4 && m.includes(fq)) sc = 500 + fq.length;
+      else {
+        const mw = m.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        const k = mw.filter(w => qw.includes(w)).length;
+        if (mw.length && k >= 2 && k * 10 >= mw.length * 6) sc = 100 * k / mw.length;
+      }
+      if (sc > best) { best = sc; bm = m; }
+    }
+    if (best > 0) scored.push({ id, best, bm });
+  }
+  scored.sort((a, b) => b.best - a.best);
+  const out = [];
+  for (const s of scored) {
+    if (out.length >= 3) break;
+    if (scored[0].best >= 500 && s.best < 500) break;
+    if (out.some(o => o.bm.includes(s.bm))) continue;
+    out.push(s);
+  }
+  if (out.length) return { hits: out.map(o => o.id) };
+  // pas de message reconnu : les mots de la question dans les noms et les causes des pannes
+  const approx = [];
+  for (const [id, p] of Object.entries(DB.pannes)) {
+    const idt = id.replace(/-/g, ' '), t = fold(p.motifs.join(' ') + ' ' + p.cause);
+    let sc = 0;
+    for (const w of qw) if (w.length >= 4) sc += wstart(idt, w) ? 2 : wstart(t, w) ? 1 : 0;
+    if (sc) approx.push({ id, sc });
+  }
+  approx.sort((a, b) => b.sc - a.sc);
+  return { hits: approx.slice(0, 3).map(a => a.id), approx: approx.length > 0 };
+}
+function panneBlock(id, full) {
+  const p = DB.pannes[id];
+  return `<article class="fiche"><header><h1 class="msg"><code>${esc(p.motifs[0])}</code></h1>
+      ${p.motifs.length > 1 ? `<p class="also">Aussi : ${p.motifs.slice(1).map(m => '« ' + esc(m) + ' »').join(', ')}</p>` : ''}</header>
+    <p class="cause"><strong>Cause :</strong> ${esc(p.cause)}</p>
+    <h2>À faire</h2>${steps(p.sol, true)}
+    <p class="links">Fiches : ${p.fiches.map(f => cardLink(resolve(f) || f, f)).join(' ')}</p>
+    ${full ? `<p class="foot">Dans le terminal : <code>ref -d "message"</code>. <a href="#/depannage">Toutes les pannes connues</a></p>` : ''}
+  </article>`;
+}
+function depannageView(q) {
+  q = q || '';
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Dépannage</h1>
+      <p class="lead">Colle le message d'erreur : tu obtiens la cause probable et quoi faire.</p></header>
+      <label class="visually-hidden" for="err">Message d'erreur</label>
+      <textarea id="err" class="mono" placeholder="Permission denied (publickey)" autocapitalize="off" spellcheck="false">${esc(q)}</textarea>
+    </article><div id="diag"></div>`;
+  const ta = document.getElementById('err');
+  const run = () => {
+    const v = ta.value.trim();
+    history.replaceState(null, '', '#/depannage' + (v ? '/' + encodeURIComponent(v) : ''));
+    const out = document.getElementById('diag');
+    if (!v) { out.innerHTML = pannesList(); return; }
+    const r = diagnose(v);
+    out.innerHTML = r.hits.length
+      ? (r.approx ? `<p class="approx">Pas de message exact reconnu : voici les pannes les plus proches.</p>` : '') + r.hits.map(id => panneBlock(id)).join('')
+      : `<article class="fiche"><header><h1 class="msg">Message pas encore connu</h1></header>
+          <p class="text">Colle la ligne exacte de l'erreur, plutôt la première que la dernière. En anglais, le message se reconnaît mieux : relance la commande avec <code>LANG=C</code> devant.</p>
+          <p class="text">Ou cherche un mot important dans les <a href="#/recherche/${encodeURIComponent(v.split(/\s+/).sort((a, b) => b.length - a.length)[0] || '')}">fiches</a>.</p></article>`;
+  };
+  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
+  run();
+}
+function pannesList() {
+  const groups = {};
+  for (const [id, p] of Object.entries(DB.pannes)) {
+    const c = resolve(p.fiches[0]); const cat = c ? DB.cards[c].cat : '99';
+    (groups[cat] = groups[cat] || []).push(id);
+  }
+  return `<article class="fiche"><header><h1 class="msg">Pannes connues</h1><p class="lead">${plural(Object.keys(DB.pannes).length, 'message')} d'erreur, rangés par thème.</p></header>
+    ${Object.keys(groups).sort().map(cat => `<h2>${esc(DB.themes[cat] || 'Autres')}</h2><div class="err-list">${groups[cat].sort((a, b) => DB.pannes[a].motifs[0].localeCompare(DB.pannes[b].motifs[0])).map(id => `<a href="#/panne/${id}">${esc(DB.pannes[id].motifs[0])}</a>`).join('')}</div>`).join('')}
+  </article>`;
+}
+function panneView(id) {
+  if (!DB.pannes[id]) return notFound('Cette panne n\'existe pas.');
+  app.innerHTML = panneBlock(id, true);
+  document.title = DB.pannes[id].motifs[0] + ' · ref';
+}
+
+/* Quiz : « que fait cette option ? », « quelle commande ? », « que veut dire cette erreur ? » */
+const quiz = { pool: [], i: 0, ok: 0, total: 0, miss: [], shown: false, theme: '' };
+function maskName(s, n) {
+  const ls = s.toLowerCase(), ln = n.toLowerCase(); let out = '', last = 0;
+  for (let p = ls.indexOf(ln); p !== -1; p = ls.indexOf(ln, p + ln.length)) {
+    const b = p ? ls[p - 1] : '', e = ls[p + ln.length] || '';
+    if (!/[a-z0-9]/.test(b) && !/[a-z0-9]/.test(e)) { out += s.slice(last, p) + '…'; last = p + ln.length; }
+  }
+  return out + s.slice(last);
+}
+function buildPool(theme) {
+  const names = NAMES.filter(n => !theme || DB.cards[n].cat === theme), pool = [];
+  for (const n of names) {
+    const c = DB.cards[n];
+    let d = c.desc; const j = d.indexOf('. '); if (j >= 20) d = d.slice(0, j + 1);
+    if (d.length >= 20) pool.push({ k: 'B', n, q: maskName(d, n), a: n });
+    for (const l of c.base) {
+      if (!l.includes(' :: ') || kind(l) !== 'item') continue;
+      const [o, a] = split2(l);
+      pool.push({ k: 'A', n, q: (/^[-+]/.test(o) && c.syn.includes(n)) ? n + ' ' + o : n + ' — ' + o, a });
+    }
+  }
+  for (const [id, p] of Object.entries(DB.pannes)) if (!theme || p.fiches.some(f => names.includes(resolve(f)))) pool.push({ k: 'C', n: id, q: p.motifs[0], a: p.cause });
+  for (let i = pool.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [pool[i], pool[r]] = [pool[r], pool[i]]; }
+  return pool;
+}
+function quizView() {
+  const nums = Object.keys(DB.themes).sort();
+  const saved = getStore('ref.quiz.theme') || '';
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Quiz</h1><p class="lead">Des questions tirées des fiches. Réponds dans ta tête, puis regarde la réponse.</p></header>
+      <label for="qt" class="text" style="display:block;margin-top:.75rem">Thème</label>
+      <select id="qt"><option value="">Tous les thèmes</option>${nums.map(k => `<option value="${k}"${k === saved ? ' selected' : ''}>${k} ${esc(DB.themes[k])}</option>`).join('')}</select>
+      <div class="row"><button class="btn main" id="go" type="button">Commencer</button></div>
+    </article>`;
+  document.getElementById('go').onclick = () => {
+    const t = document.getElementById('qt').value;
+    setStore('ref.quiz.theme', t);
+    Object.assign(quiz, { pool: buildPool(t), i: 0, ok: 0, total: 0, miss: [], shown: false, theme: t });
+    question();
+  };
+}
+function question() {
+  if (quiz.i >= quiz.pool.length) return quizEnd();
+  const it = quiz.pool[quiz.i];
+  const prompt = it.k === 'A' ? 'Que fait…' : it.k === 'B' ? 'Quelle commande, ou quelle fiche ?' : 'Que veut dire cette erreur ?';
+  const ref = it.k === 'C' ? `#/panne/${it.n}` : `#/fiche/${encodeURIComponent(it.n)}`;
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Question ${quiz.total + 1}</h1><p class="lead">${prompt}</p></header>
+      <p class="quiz-q${it.k === 'B' ? ' prose' : it.k === 'C' ? ' err' : ''}">${esc(it.q)}</p>
+      ${quiz.shown ? `<p class="quiz-a">${it.k === 'B' ? `<code>${esc(it.a)}</code>` : esc(it.a)}</p><p class="note"><a href="${ref}">${it.k === 'C' ? 'Voir le dépannage' : 'Ouvrir la fiche'}</a></p>
+        <div class="row"><button class="btn good" id="yes" type="button">Je savais</button><button class="btn" id="no" type="button">À revoir</button></div>`
+      : `<div class="row"><button class="btn main" id="show" type="button">Voir la réponse</button></div>`}
+      <div class="row"><button class="btn" id="stop" type="button">Terminer${quiz.total ? ` (score : ${quiz.ok} / ${quiz.total})` : ''}</button></div>
+    </article>`;
+  const b = id => document.getElementById(id);
+  if (b('show')) b('show').onclick = () => { quiz.shown = true; question(); };
+  const next = good => { quiz.total++; if (good) quiz.ok++; else quiz.miss.push(it); quiz.i++; quiz.shown = false; question(); };
+  if (b('yes')) b('yes').onclick = () => next(true);
+  if (b('no')) b('no').onclick = () => next(false);
+  b('stop').onclick = quizEnd;
+}
+function quizEnd() {
+  const seen = new Set(), miss = quiz.miss.filter(m => !seen.has(m.n) && seen.add(m.n));
+  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Fin du quiz</h1></header>
+      <p class="score">${quiz.ok} / ${quiz.total}</p>
+      ${miss.length ? `<h2>À revoir</h2><ul class="list">${miss.map(m => m.k === 'C'
+        ? `<li><a href="#/panne/${m.n}"><span class="n">${esc(m.q)}</span><span class="d">Une erreur à reconnaître</span></a></li>`
+        : `<li><a href="#/fiche/${encodeURIComponent(m.n)}"><span class="n">${esc(m.n)}</span><span class="d">${esc(DB.cards[m.n].desc.split('. ')[0])}</span></a></li>`).join('')}</ul>`
+        : quiz.total ? `<p class="text">Rien à revoir : bravo.</p>` : ''}
+      <div class="row"><button class="btn main" id="again" type="button">Recommencer</button></div>
+    </article>`;
+  document.getElementById('again').onclick = quizView;
+}
+
+/* ---------- Navigation ---------- */
+function setTab(t) {
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const i = h.indexOf('/');
+  const view = i < 0 ? h : h.slice(0, i);
+  let arg = i < 0 ? '' : h.slice(i + 1);
+  try { arg = decodeURIComponent(arg); } catch (e) {}
+  document.title = 'ref · aide-mémoire Linux';
+  if (view !== 'recherche' && document.activeElement !== qInput) qInput.value = '';
+  switch (view) {
+    case 'fiche': setTab('fiches'); cardView(arg); break;
+    case 'theme': setTab('fiches'); themeView(arg); break;
+    case 'recherche': setTab('fiches'); if (qInput.value !== arg) qInput.value = arg; searchView(arg); break;
+    case 'depannage': setTab('depannage'); depannageView(arg); break;
+    case 'panne': setTab('depannage'); panneView(arg); break;
+    case 'quiz': setTab('quiz'); quizView(); break;
+    default: setTab('fiches'); home();
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+qInput.addEventListener('input', () => {
+  const v = qInput.value;
+  history.replaceState(null, '', v.trim() ? '#/recherche/' + encodeURIComponent(v) : '#/');
+  route();
+});
+qInput.addEventListener('keydown', e => { if (e.key === 'Enter') qInput.blur(); });
+
+/* Copier une commande d'un toucher */
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  copy(b.dataset.copy); toast('Commande copiée');
+  b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1400);
+});
+
+route();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

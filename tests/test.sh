@@ -23,6 +23,17 @@ while read -r a t; do
   [ -f "fiches/$a" ] && ko "alias.txt : « $a » est déjà une vraie fiche"
 done < alias.txt
 
+# 1 bis. Format des pannes (ref -d)
+for f in pannes/*; do
+  n=$(basename "$f")
+  for s in motif cause solution fiches; do grep -q "^@@$s\$" "$f" || ko "panne $n : pas de @@$s"; done
+  awk -v n="$n" '/^@@/ { s=$0; if (s !~ /^@@(motif|cause|solution|fiches)$/) print "panne " n " : section inconnue " s }' "$f" |
+    while read -r l; do echo "ÉCHEC : $l"; done | grep . && fail=1
+  for c in $(awk '/^@@/ { s=$0; next } s=="@@fiches"' "$f" | tr ',' ' '); do
+    [ -f "fiches/$c" ] || grep -q "^$c " alias.txt || ko "panne $n : fiche « $c » introuvable"
+  done
+done
+
 # 2. Installation dans un faux HOME
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 bash build.sh "$T/install-ref.sh" >/dev/null || ko "build.sh"
@@ -62,6 +73,21 @@ HOME="$T" EDITOR="$T/editeur" "$R" -n pgrep >/dev/null || ko "création de note"
 HOME="$T" "$R" pkill | grep -q 'Ma note de test' || ko "note affichée sous la fiche"
 HOME="$T" EDITOR="$T/editeur" "$R" -n perso >/dev/null && HOME="$T" "$R" perso | grep -q 'ta fiche perso' || ko "fiche perso"
 HOME="$T" EDITOR=true "$R" -n vide >/dev/null; [ -e "$T/.local/share/ref-notes/vide" ] && ko "note vide gardée"
+
+# 6 bis. Dépannage
+d=$(HOME="$T" "$R" -d "admin@192.168.50.23: Permission denied (publickey).")
+echo "$d" | grep -q 'ssh-publickey' || ko "dépannage : message SSH non reconnu"
+echo "$d" | grep -q 'permission-refusee' && ko "dépannage : panne générique affichée en trop"
+HOME="$T" "$R" -d "umount: /mnt/data: cible occupée" | grep -q 'cible-occupee' || ko "dépannage : message en français"
+HOME="$T" "$R" -d "publickey" | grep -q 'ssh-publickey' || ko "dépannage : morceau de message"
+HOME="$T" "$R" -d "disque plein" | grep -q 'disque-plein' || ko "dépannage : recherche approchée"
+HOME="$T" "$R" -d "zzzz qqqq" | grep -q 'Je ne connais pas' || ko "dépannage : message inconnu"
+HOME="$T" "$R" -d sshd | grep -q 'connexion-refusee' || ko "dépannage : pannes d'une commande"
+[ "$(HOME="$T" "$R" -d | grep -c '^  ')" -eq "$(ls pannes | wc -l)" ] || ko "liste des pannes incomplète"
+HOME="$T" "$R" sshd | grep -q 'Erreurs fréquentes' || ko "lien vers les pannes dans la fiche"
+for p in $(ls pannes); do
+  HOME="$T" "$R" -d "$(sed -n '2p' "pannes/$p")" | grep -q "\[$p\]" || ko "dépannage : le motif de « $p » ne la retrouve pas"
+done
 
 # 7. Mise à jour : résumé des nouveautés
 rm "$T/.local/share/ref-data/ls"; echo "modif" >> "$T/.local/share/ref-data/cd"

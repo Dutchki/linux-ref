@@ -1,0 +1,12 @@
+@@motif
+dpkg a été interrompu
+dpkg was interrupted
+returned an error code
+@@cause
+Une installation s'est arrêtée en cours de route (coupure, Ctrl+C, erreur d'un paquet) : des paquets sont à moitié configurés.
+@@solution
+sudo dpkg --configure -a :: terminer la configuration interrompue
+sudo apt --fix-broken install :: réparer les dépendances
+# « returned an error code (1) » : la vraie erreur est écrite PLUS HAUT dans l'affichage. Lis les premières lignes d'erreur.
+@@fiches
+dpkg, apt

@@ -1,0 +1,10 @@
+@@motif
+permission denied while trying to connect to the Docker daemon socket
+@@cause
+Ton compte n'a pas le droit de parler à Docker : il faut sudo, ou être dans le groupe docker.
+@@solution
+sudo docker ps :: avec sudo, ça marche tout de suite
+sudo usermod -aG docker kamel :: ou ajouter ton compte au groupe docker, puis te reconnecter
+! Le groupe docker donne l'équivalent des droits root : réserve-le aux administrateurs.
+@@fiches
+docker, usermod

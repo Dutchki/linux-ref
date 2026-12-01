@@ -1,0 +1,11 @@
+@@motif
+password does not meet
+complexity requirements
+@@cause
+Le mot de passe demandé (administrateur ou utilisateur) est trop simple pour la politique du domaine.
+@@solution
+# Au moins 7 caractères, avec 3 types parmi : majuscules, minuscules, chiffres, symboles.
+! Mets-le entre apostrophes '…' dans la commande : un ! entre guillemets est interprété par bash.
+sudo samba-tool domain passwordsettings show :: la politique actuelle
+@@fiches
+samba-tool, history

@@ -1,0 +1,13 @@
+@@motif
+Address already in use
+Adresse déjà utilisée
+could not bind to address
+port is already allocated
+@@cause
+Un autre programme utilise déjà ce port : par exemple Apache et Nginx qui veulent tous les deux le port 80, ou deux conteneurs sur le même port.
+@@solution
+sudo ss -tlnp | grep :80 :: le programme qui tient le port (remplace 80 par le tien)
+sudo systemctl stop apache2 :: arrêter celui qui gêne, ou changer son port
+docker ps :: un conteneur publie-t-il déjà ce port ? Change alors -p 8081:80
+@@fiches
+ss, lsof, systemctl, docker

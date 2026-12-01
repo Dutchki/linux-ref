@@ -1,0 +1,10 @@
+@@motif
+Cannot find KDC for realm
+@@cause
+Kerberos ne trouve pas de contrôleur de domaine pour ce royaume : le DNS de la machine ne pointe pas vers le DC, le royaume est mal écrit (MAJUSCULES), ou /etc/krb5.conf est un modèle qui contient encore ${REALM}.
+@@solution
+grep default_realm /etc/krb5.conf :: le royaume, en MAJUSCULES, sans ${…}
+cat /etc/resolv.conf :: nameserver = l'adresse du contrôleur de domaine
+host -t SRV _kerberos._udp.samdom.kamel.lan. :: le DNS trouve-t-il le serveur Kerberos ?
+@@fiches
+kinit, samba-ad, hosts

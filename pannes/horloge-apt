@@ -1,0 +1,11 @@
+@@motif
+not valid yet
+pas encore valable
+@@cause
+L'horloge de la machine est fausse (souvent une VM restaurée ou mise en pause) : apt croit que les fichiers des dépôts viennent du futur.
+@@solution
+timedatectl :: l'heure, et « System clock synchronized: yes » ?
+sudo timedatectl set-ntp true :: activer la synchronisation automatique
+sudo systemctl restart systemd-timesyncd :: forcer une resynchronisation (avec chrony : sudo chronyc makestep)
+@@fiches
+timedatectl, chronyc, apt

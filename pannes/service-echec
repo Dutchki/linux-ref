@@ -1,0 +1,11 @@
+@@motif
+failed because the control process exited
+Failed to start
+@@cause
+Le service n'a pas pu démarrer, presque toujours à cause d'une erreur dans son fichier de configuration. La vraie raison est dans son journal.
+@@solution
+sudo systemctl status apache2 :: l'état et les dernières lignes du journal (remplace apache2 par ton service)
+sudo journalctl -xeu apache2 :: le journal complet du service
+# Chaque service a son test de configuration : apache2ctl configtest · nginx -t · sshd -t · named-checkconf · testparm
+@@fiches
+systemctl, journalctl, apache, nginx

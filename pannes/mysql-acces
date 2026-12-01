@@ -1,0 +1,11 @@
+@@motif
+Access denied for user
+ERROR 1045
+@@cause
+Mauvais mot de passe, ou compte inexistant pour cette origine : 'glpi'@'localhost' et 'glpi'@'%' sont deux comptes différents. Sous Debian, root se connecte avec sudo mysql, sans mot de passe.
+@@solution
+sudo mysql :: se connecter en root (authentification par le système)
+| SELECT user, host FROM mysql.user;
+| ALTER USER 'glpi'@'localhost' IDENTIFIED BY 'NouveauMdp';
+@@fiches
+mysql

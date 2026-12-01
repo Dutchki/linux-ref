@@ -1,0 +1,11 @@
+@@motif
+Support for password authentication was removed
+Authentication failed for
+@@cause
+GitHub n'accepte plus le mot de passe du compte pour git push : il faut une clé SSH ou un jeton.
+@@solution
+gh auth login :: le plus simple, avec l'outil gh de GitHub
+ssh-keygen -t ed25519 :: ou une clé SSH, à ajouter dans GitHub (Settings → SSH keys), avec une adresse git@github.com:… pour le dépôt
+git remote -v :: l'adresse utilisée (https:// ou git@)
+@@fiches
+git, ssh-keygen

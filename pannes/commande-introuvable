@@ -1,0 +1,12 @@
+@@motif
+commande introuvable
+command not found
+@@cause
+Le shell ne trouve aucun programme à ce nom : faute de frappe, espace oublié, paquet pas installé, ou programme hors du PATH (les commandes d'administration sont dans /usr/sbin).
+@@solution
+! Vérifie l'orthographe et les espaces : date+%F est cherché comme UNE seule commande ; il faut date +%F.
+apt search nom :: le logiciel existe-t-il en paquet ? Puis : sudo apt install paquet
+sudo commande :: les commandes d'administration (usermod, fdisk, mkfs…) sont dans /usr/sbin, hors du PATH d'un utilisateur normal
+su - :: avec su sans tiret, tu gardes ton PATH : su - donne celui de root
+@@fiches
+which, apt, env, su

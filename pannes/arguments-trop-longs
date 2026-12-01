@@ -1,0 +1,10 @@
+@@motif
+Argument list too long
+Liste d'arguments trop longue
+@@cause
+Le joker * s'est transformé en des dizaines de milliers de noms de fichiers : trop pour une seule commande.
+@@solution
+find . -name "*.log" -delete :: supprimer sans passer par *
+find . -name "*.log" -print0 | xargs -0 rm :: ou par paquets, avec xargs
+@@fiches
+find, xargs

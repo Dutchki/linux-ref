@@ -1,0 +1,10 @@
+@@motif
+mauvais interpréteur
+bad interpreter
+@@cause
+Le script a été écrit ou copié sous Windows : ses lignes finissent par CRLF, et le ^M invisible empêche de trouver /bin/bash.
+@@solution
+file script.sh :: « with CRLF line terminators » confirme le problème
+sed -i 's/\r$//' script.sh :: retirer les fins de ligne Windows
+@@fiches
+bash, sed, file

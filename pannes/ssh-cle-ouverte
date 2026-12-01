@@ -1,0 +1,10 @@
+@@motif
+UNPROTECTED PRIVATE KEY FILE
+are too open
+@@cause
+Ta clé privée est lisible par d'autres utilisateurs : SSH refuse de s'en servir.
+@@solution
+chmod 600 ~/.ssh/id_ed25519 :: la clé privée, lisible par toi seul
+chmod 700 ~/.ssh :: et le dossier .ssh fermé aux autres
+@@fiches
+chmod, ssh-keygen

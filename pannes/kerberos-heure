@@ -1,0 +1,10 @@
+@@motif
+Clock skew too great
+@@cause
+L'heure de ta machine et celle du contrôleur de domaine diffèrent de plus de 5 minutes : Kerberos refuse.
+@@solution
+date :: à comparer avec l'heure du contrôleur de domaine
+timedatectl :: la synchronisation est-elle active ?
+chronyc sources -v :: (avec chrony) le serveur de temps utilisé
+@@fiches
+chronyc, timedatectl, kinit

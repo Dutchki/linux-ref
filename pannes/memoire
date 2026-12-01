@@ -1,0 +1,14 @@
+@@motif
+Out of memory
+oom-kill
+Processus arrêté
+Killed
+@@cause
+La mémoire vive (et le swap) était pleine : le noyau a tué un processus pour sauver le système (OOM killer). Bash affiche alors « Processus arrêté » (Killed).
+@@solution
+sudo journalctl -k | grep -i "out of memory" :: quel processus a été tué, et quand
+free -h :: la RAM et le swap disponibles
+top :: puis la touche M : les processus qui consomment le plus
+# Solutions : plus de RAM pour la VM, un espace d'échange (swap), ou une application mieux réglée.
+@@fiches
+free, top, journalctl

@@ -1,0 +1,11 @@
+@@motif
+Opération non permise
+Operation not permitted
+@@cause
+L'action est interdite même avec les droits sur le fichier : elle demande root (changer de propriétaire…), le fichier est verrouillé (attribut i), ou le dossier a le sticky bit (/tmp) et tu essaies de supprimer le fichier de quelqu'un d'autre.
+@@solution
+sudo commande :: beaucoup d'actions (chown, mount…) demandent root
+lsattr fichier :: un i = fichier verrouillé ; sudo chattr -i fichier pour le déverrouiller
+ls -ld dossier :: un t à la fin (drwxrwxrwt) = sticky bit : chacun ne supprime que ses fichiers
+@@fiches
+sudo, chmod, droits

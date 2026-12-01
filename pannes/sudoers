@@ -1,0 +1,11 @@
+@@motif
+n'apparaît pas dans le fichier sudoers
+is not in the sudoers file
+@@cause
+Ton compte n'a pas le droit d'utiliser sudo : il n'est pas dans le groupe sudo.
+@@solution
+su - :: devenir root, avec le mot de passe de root
+usermod -aG sudo kamel :: (en root) ajouter ton compte au groupe sudo
+! Déconnecte-toi puis reconnecte-toi : un nouveau groupe ne compte qu'à la connexion suivante.
+@@fiches
+sudo, su, usermod

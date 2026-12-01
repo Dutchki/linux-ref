@@ -1,0 +1,14 @@
+@@motif
+target is busy
+cible occupée
+Device or resource busy
+Périphérique ou ressource occupé
+@@cause
+Un programme ou un terminal utilise encore ce dossier ou ce disque : Linux refuse de le démonter.
+@@solution
+cd ~ :: ton propre terminal est peut-être encore dans le dossier
+sudo lsof +D /mnt/data :: qui utilise le dossier
+sudo fuser -vm /mnt/data :: la même chose, en plus court
+sudo umount /mnt/data :: réessayer une fois les programmes fermés
+@@fiches
+lsof, mount

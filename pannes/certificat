@@ -1,0 +1,13 @@
+@@motif
+SSL certificate problem
+certificate verify failed
+self-signed certificate
+self signed certificate
+@@cause
+Le certificat du site n'est pas reconnu : certificat autosigné (labo), expiré, ou nom différent de l'adresse utilisée.
+@@solution
+echo | openssl s_client -connect site:443 -servername site 2>/dev/null | openssl x509 -noout -subject -issuer -dates :: à qui il appartient, qui l'a signé, quand il expire
+curl -k https://192.168.50.30 :: en labo seulement : ignorer la vérification
+# En entreprise, on installe sur les postes le certificat de l'autorité interne, plutôt que d'ignorer l'erreur.
+@@fiches
+openssl, curl

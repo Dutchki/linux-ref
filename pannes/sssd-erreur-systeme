@@ -1,0 +1,12 @@
+@@motif
+Erreur système
+System error
+pam_sss
+@@cause
+Le mot de passe est bon, mais SSSD refuse l'ouverture de session : avec un contrôleur Samba, la lecture des GPO qui disent « qui peut se connecter » échoue souvent.
+@@solution
+sudo journalctl -n 30 | grep -iE "pam_sss|gpo" :: confirmer : « authentication success », puis « Access denied … System error »
+echo "ad_gpo_access_control = permissive" | sudo tee -a /etc/sssd/sssd.conf :: ne plus bloquer sur les GPO (la ligne doit tomber dans la section [domain/…])
+sudo systemctl restart sssd && sudo sss_cache -E :: appliquer, puis vider le cache
+@@fiches
+realm

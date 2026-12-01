@@ -1,0 +1,13 @@
+@@motif
+NO_PUBKEY
+Missing key
+n'est pas signé
+is not signed
+@@cause
+apt ne peut pas vérifier la signature d'un dépôt : sa clé n'est pas installée, ou le fichier du dépôt ne pointe pas vers la bonne clé (Signed-By).
+@@solution
+ls /etc/apt/keyrings/ :: la clé du dépôt est-elle là ?
+grep -r Signed-By /etc/apt/sources.list.d/ :: le dépôt cite-t-il le bon fichier de clé ?
+# Retélécharge la clé depuis le site officiel de l'éditeur, puis sudo apt update (fiche sources-list).
+@@fiches
+sources-list, apt

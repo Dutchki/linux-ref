@@ -1,0 +1,11 @@
+@@motif
+Connection refused
+Connexion refusée
+@@cause
+La machine répond, mais aucun programme n'écoute sur ce port : le service est arrêté, il écoute sur un autre port, ou seulement en local (127.0.0.1).
+@@solution
+systemctl status ssh :: (sur le serveur) le service tourne-t-il ? Remplace ssh par le service concerné (apache2, mariadb…)
+sudo ss -tlnp :: les ports ouverts et leurs adresses (0.0.0.0 = toutes les cartes, 127.0.0.1 = en local seulement)
+ssh -p 22333 admin@serveur :: si le service écoute sur un autre port, il faut le préciser
+@@fiches
+ss, systemctl, sshd, nc

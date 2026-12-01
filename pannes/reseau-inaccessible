@@ -1,0 +1,11 @@
+@@motif
+Network is unreachable
+Le réseau n'est pas accessible
+@@cause
+Ta machine n'a aucune route vers ce réseau : pas d'adresse IP, carte débranchée ou désactivée, ou pas de passerelle par défaut.
+@@solution
+ip -br a :: la carte a-t-elle une adresse IP ? Est-elle UP ?
+ip route :: y a-t-il une ligne « default via » ?
+nmcli device status :: la carte est-elle connectée ?
+@@fiches
+ip, nmcli, interfaces

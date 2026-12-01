@@ -1,0 +1,9 @@
+@@motif
+not a git repository
+@@cause
+Tu n'es pas dans le dossier d'un dépôt Git (ni dans un de ses sous-dossiers).
+@@solution
+pwd :: où es-tu ?
+cd ~/Projet-fil-rouge :: va dans le dossier du dépôt (celui qui contient .git)
+@@fiches
+git, cd

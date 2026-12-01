@@ -8,6 +8,8 @@
 # ------------------------------------------------------------------
 DATA="${REF_DATA:-$HOME/.local/share/ref-data}"
 NOTES="${REF_NOTES:-$HOME/.local/share/ref-notes}"
+PANNES="${REF_PANNES:-$HOME/.local/share/ref-pannes}"
+WEB="https://dutchki.github.io/linux-ref/"
 URL="${REF_URL:-https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh}"
 VERSION="__REF_VERSION__"
 SELF="$(readlink -f "$0")"
@@ -96,6 +98,18 @@ fmt_note() {
       print "  " wrap($0,WID-4,"  ") }'
 }
 
+# Solutions des pannes : texte libre, « commande :: explication », ! attention, # note, | code
+fmt_sol() {
+  awk -v C="$C" -v N="$N" -v W="$W" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+    /^[[:space:]]*$/ {next}
+    /^! / {print "    " W "! " wrap(substr($0,3),WID-8,"      ") N; next}
+    /^# / {print "    " D wrap(substr($0,3),WID-6,"    ") N; next}
+    /^\| / {print "      " C substr($0,3) N; next}
+    { i=index($0," :: ")
+      if(i){ print "    " C "$ " substr($0,1,i-1) N; print "        " D "-> " wrap(substr($0,i+4),WID-12,"           ") N; next }
+      print "    " wrap($0,WID-6,"    ") }'
+}
+
 # Une note contient-elle autre chose que des commentaires et des lignes vides ?
 has_note() { [ -f "$NOTES/$1" ] && grep -Eqv '^[[:space:]]*(#.*)?$' "$NOTES/$1"; }
 show_notes() { has_note "$1" || return 0; title "Mes notes"; fmt_note < "$NOTES/$1"; }
@@ -129,6 +143,110 @@ note_only() {
   printf '\n  %sModifier : %s -n %s%s\n\n' "$D" "$ME" "$1" "$N"
 }
 
+# ---------- Pannes connues (ref -d) ----------
+panne_files() { find "$PANNES" -maxdepth 1 -type f 2>/dev/null | sort; }
+
+# Les pannes dont la section @@fiches cite cette fiche
+pannes_of() {
+  local -a pf; mapfile -t pf < <(panne_files)
+  [ ${#pf[@]} -eq 0 ] && return 0
+  awk -v c="$1" '
+    FNR==1 { s="" }
+    /^@@/ { s=$0; next }
+    s=="@@fiches" { n=split($0, a, /[ ,]+/)
+      for (i=1; i<=n; i++) if (a[i]==c && !(FILENAME in vu)) { vu[FILENAME]=1; print FILENAME } }' "${pf[@]}"
+}
+
+show_panne() {
+  local f="$1" id m autres fi
+  id=$(basename "$f")
+  m=$(sec "$f" motif | head -n 1)
+  printf '\n%s● %s%s  %s[%s]%s\n' "$T" "$m" "$N" "$D" "$id" "$N"
+  autres=$(sec "$f" motif | tail -n +2 | awk 'NF { l = l (l ? " · " : "") "« " $0 " »" } END { print l }')
+  [ -n "$autres" ] && printf '%s\n' "aussi : $autres" | wraptext 2 | sed "s/^/$D/; s/\$/$N/"
+  sec "$f" cause | wraptext 2 "Cause : "
+  printf '  %sÀ faire :%s\n' "$B" "$N"
+  sec "$f" solution | fmt_sol
+  fi=$(sec "$f" fiches | tr ',' ' ' | awk -v me="$ME" '{ for (i=1; i<=NF; i++) l = l (l ? " · " : "") me " " $i } END { print l }')
+  [ -n "$fi" ] && printf '  %sFiches :%s %s\n' "$D" "$N" "$fi"
+}
+
+list_pannes() {
+  local -a pf cf; mapfile -t pf < <(panne_files); mapfile -t cf < <(cards)
+  printf '\n%sPannes connues%s  %s(%s -d "message d'"'"'erreur" : la cause et quoi faire · %s -d <commande> : ses pannes)%s\n' "$T" "$N" "$D" "$ME" "$ME" "$N"
+  { index_cards "${cf[@]}" | sed 's/^/I\t/'
+    awk 'FNR==1 { s=""; m=""; f="" }
+         /^@@/ { s=$0; next }
+         s=="@@motif" && m=="" { m=$0 }
+         s=="@@fiches" && f=="" { split($0, a, /[ ,]+/); f=a[1]; id=FILENAME; sub(/.*\//,"",id); print "P\t" f "\t" m "\t" id }' "${pf[@]}"
+  } | awk -F'\t' '$1=="I" { cat[$3]=$2; next } { print (($2 in cat) ? cat[$2] : "99 Autres") "\t" $3 "\t" $2 }' | sort |
+    awk -F'\t' -v O="$O" -v N="$N" -v H="$H" -v D="$D" -v WID="$COLS" "$AWKLIB"'
+      $1!=prev { prev=$1; t=$1; sub(/^[0-9]+ /,"",t); print "\n" H t N }
+      { print "  " pad(vcut($2, WID-22), WID-20) D $3 N }'
+  echo
+}
+
+# Trouve les pannes qui correspondent à un message collé (ou à une fiche)
+diagnose() {
+  local q="$1" card f
+  local -a pf hits=()
+  mapfile -t pf < <(panne_files)
+  [ ${#pf[@]} -eq 0 ] && die "Aucune panne installée : $PANNES (fais $ME --update)"
+  [ -z "$q" ] && { list_pannes; return; }
+  # Un nom de fiche tout seul : les pannes de cette commande
+  if card=$(resolve "$q"); then mapfile -t hits < <(pannes_of "$(basename "$card")"); fi
+  if [ ${#hits[@]} -eq 0 ]; then
+    mapfile -t hits < <(awk -v q="$q" "$AWKLIB"'
+      function flush() { if (f!="" && best>0) { BS[f]=best; BM[f]=bm } }
+      BEGIN { fq=fold(q); gsub(/[[:space:]]+/, " ", fq); nq=split(fq, QW, /[^a-z0-9]+/) }
+      FNR==1 { flush(); f=FILENAME; s=""; best=0; bm="" }
+      /^@@/ { s=$0; next }
+      s=="@@motif" && NF { m=fold($0); gsub(/[[:space:]]+/, " ", m); sc=0
+        if (index(fq, m)) sc=1000+length(m)                          # le message contient ce motif
+        else if (length(fq)>=4 && index(m, fq)) sc=500+length(fq)    # un morceau du motif
+        else { nw=split(m, MW, /[^a-z0-9]+/); k=0; t=0               # des mots en commun
+          for (i=1; i<=nw; i++) if (length(MW[i])>=4) { t++; for (j=1; j<=nq; j++) if (QW[j]==MW[i]) { k++; break } }
+          if (t>0 && k>=2 && k*10>=t*6) sc=100*k/t }
+        if (sc>best) { best=sc; bm=m } }
+      END { flush(); n=0
+        for (x in BS) F[++n]=x
+        for (i=2; i<=n; i++) { x=F[i]; j=i-1; while (j>0 && BS[F[j]]<BS[x]) { F[j+1]=F[j]; j-- } F[j+1]=x }
+        out=0
+        for (i=1; i<=n && out<3; i++) { x=F[i]
+          if (BS[F[1]]>=500 && BS[x]<500) break
+          skip=0; for (k=1; k<=out; k++) if (index(KM[k], BM[x])) skip=1
+          if (!skip) { KM[++out]=BM[x]; print x } } }' "${pf[@]}")
+  fi
+  local approx=""
+  if [ ${#hits[@]} -eq 0 ]; then
+    # Pas de message reconnu : on cherche les mots de la question dans les noms et les causes des pannes
+    mapfile -t hits < <(awk -v q="$q" "$AWKLIB"'
+      function flush() { if (f!="" && sc>0) printf "%03d\t%s\n", sc, f }
+      BEGIN { nq=split(fold(q), QW, /[^a-z0-9]+/) }
+      FNR==1 { flush(); f=FILENAME; id=FILENAME; sub(/.*\//,"",id); gsub(/-/," ",id); txt=""; s=""; sc=0 }
+      /^@@/ { s=$0; next }
+      s=="@@motif" || s=="@@cause" { txt=txt " " $0 }
+      s=="@@solution" && !done[f]++ { t=fold(txt)
+        for (j=1; j<=nq; j++) if (length(QW[j])>=4) { if (wstart(id, QW[j])) sc+=2; else if (wstart(t, QW[j])) sc++ } }
+      END { flush() }' "${pf[@]}" | sort -r | head -n 3 | cut -f2)
+    [ ${#hits[@]} -gt 0 ] && approx=1
+  fi
+  printf '\n%sDépannage%s  %s« %s »%s\n' "$T" "$N" "$D" "$(printf '%s' "$q" | cut -c1-70)" "$N"
+  [ -n "$approx" ] && printf '  %sPas de message exact reconnu : voici les pannes les plus proches.%s\n' "$D" "$N"
+  if [ ${#hits[@]} -eq 0 ]; then
+    echo
+    echo "  Je ne connais pas encore ce message. Quelques pistes :"
+    echo "  · Colle la ligne exacte de l'erreur, plutôt la première que la dernière."
+    echo "  · En anglais, le message se reconnaît mieux : relance la commande avec ${B}LANG=C${N} devant."
+    echo "  · Cherche un mot important dans les fiches : ${B}$ME -s mot${N}"
+    echo "  · La liste des pannes connues : ${B}$ME -d${N}"
+    echo "  · Tu as trouvé la solution ? Garde-la : ${B}$ME -n commande${N}"
+    echo; return
+  fi
+  for f in "${hits[@]}"; do show_panne "$f"; done
+  echo
+}
+
 # Ouvre la fiche demandée (CARD = son chemin) ; sinon la note perso seule ; sinon des suggestions
 open_card() {
   [ -z "$1" ] && die "Quelle commande ? Exemple : $ME ls"
@@ -159,6 +277,8 @@ show_base() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" exemple)" ]; then title "Exemples"; sec "$f" exemple | fmt_ex; fi
   show_notes "$n"
+  local np; np=$(pannes_of "$n" | wc -l)
+  [ "$np" -gt 0 ] && printf '\n  %sErreurs fréquentes :%s %d connue%s → %s -d %s\n' "$W" "$N" "$np" "$([ "$np" -gt 1 ] && echo s)" "$ME" "$n"
   local m=""; has_man "$n" && m="  ·  man $n"
   foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
 }
@@ -187,6 +307,12 @@ show_all() {
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
   title "Exemples"; { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
   show_notes "$n"
+  local -a pl; mapfile -t pl < <(pannes_of "$n")
+  if [ ${#pl[@]} -gt 0 ]; then
+    title "Erreurs fréquentes"
+    for p in "${pl[@]}"; do printf '  %s!%s %s\n' "$W" "$N" "$(sec "$p" motif | head -n 1)"; done
+    printf '  %sCause et solution : %s -d %s%s\n' "$D" "$ME" "$n" "$N"
+  fi
   if has_man "$n"; then foot "$f" "man $n"; else foot "$f" ""; fi
 }
 
@@ -310,7 +436,18 @@ quiz() {
     mapfile -t files < <(index_cards "${files[@]}" | filter_theme "$filt" | cut -f2 | sed "s|^|$DATA/|")
     if [ ${#files[@]} -eq 0 ]; then echo "${W}Aucun thème ne correspond à « $filt ».${N}"; themes; return; fi
   fi
-  pool=$(awk "$AWKLIB"'
+  local -a pq=(); local allowed
+  allowed=$(printf '%s\n' "${files[@]##*/}" | paste -sd, -)
+  mapfile -t pq < <(panne_files)
+  pool=$({ [ ${#pq[@]} -gt 0 ] && awk -v ok=",$allowed," -v filt="$filt" '
+    function out() { if (m!="" && c!="" && (filt=="" || hit)) print "C\t-d " id "\t" m "\t" c }
+    FNR==1 { out(); id=FILENAME; sub(/.*\//,"",id); s=""; m=""; c=""; hit=0 }
+    /^@@/ { s=$0; next }
+    s=="@@motif" && m=="" { m=$0 }
+    s=="@@cause" && c=="" { c=$0 }
+    s=="@@fiches" { n=split($0, a, /[ ,]+/); for (i=1; i<=n; i++) if (index(ok, "," a[i] ",")) hit=1 }
+    END { out() }' "${pq[@]}"
+    awk "$AWKLIB"'
     function mask(s,n,  ls,ln,i,b,e,out){ ls=tolower(s); ln=tolower(n); out=""
       while((i=index(ls,ln))>0){ b=(i==1) ? "" : substr(ls,i-1,1); e=substr(ls,i+length(ln),1)
         if (b !~ /[a-z0-9]/ && e !~ /[a-z0-9]/) out=out substr(s,1,i-1) "…"; else out=out substr(s,1,i-1+length(ln))
@@ -322,7 +459,7 @@ quiz() {
     s=="@@desc" && !(name in seen) { seen[name]=1; d=$0; j=index(d,". "); if (j>=20) d=substr(d,1,j)
       if (vlen(d)>=20) print "B\t" name "\t" mask(d,name) "\t" name }
     s=="@@base" && index($0," :: ") { i=index($0," :: "); o=substr($0,1,i-1); a=substr($0,i+4)
-      print "A\t" name "\t" ((o ~ /^[-+]/ && index(syn,name)) ? name " " o : name " — " o) "\t" a }' "${files[@]}")
+      print "A\t" name "\t" ((o ~ /^[-+]/ && index(syn,name)) ? name " " o : name " — " o) "\t" a }' "${files[@]}"; })
   [ -z "$pool" ] && die "Pas de questions pour ce thème."
   { exec 4<"$in"; } 2>/dev/null || die "Le quiz a besoin d'un terminal."
   local total=0 ok=0 kind name q a r
@@ -333,6 +470,8 @@ quiz() {
     if [ "$kind" = B ]; then
       printf '\n%s%d.%s Quelle commande (ou quelle fiche) ?\n' "$B" "$total" "$N"
       printf '%s\n' "$q" | wraptext 3
+    elif [ "$kind" = C ]; then
+      printf '\n%s%d.%s Que veut dire cette erreur ?\n   %s%s%s\n' "$B" "$total" "$N" "$W" "$q" "$N"
     else
       printf '\n%s%d.%s Que fait :  %s%s%s ?\n' "$B" "$total" "$N" "$O" "$q" "$N"
     fi
@@ -391,7 +530,9 @@ version() {
   case "$v" in __REF_*) v="dev" ;; esac
   echo "$ME · aide-mémoire Linux · version $v · $(cards | wc -l) fiches"
   echo "Fiches : $DATA"
+  echo "Pannes connues : $(panne_files | wc -l) ($PANNES)"
   echo "Notes perso : $NOTES"
+  echo "Version web : $WEB"
 }
 
 setup() {
@@ -402,7 +543,7 @@ setup() {
 # >>> ref-block >>>
 # Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main
 case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
-_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
+_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
 complete -F _ref_tool_complete $name
 # <<< ref-block <<<
 EOF
@@ -444,7 +585,7 @@ update() {
 }
 
 uninstall() {
-  rm -f "$SELF"; rm -rf "$DATA"
+  rm -f "$SELF"; rm -rf "$DATA" "$PANNES"
   sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
   echo "Aide-mémoire désinstallé."
   [ -d "$NOTES" ] && echo "Tes notes personnelles sont gardées dans $NOTES (supprime ce dossier si tu n'en veux plus)."
@@ -465,6 +606,8 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME -t${N}                les thèmes, avec leur numéro
   ${O}$ME -l <thème>${N}        les fiches d'un thème (ex. : $ME -l 14  ou  $ME -l reseau)
   ${O}$ME -q [thème]${N}        quiz de révision, sur tout ou sur un thème (ex. : $ME -q droits)
+  ${O}$ME -d "message"${N}      dépannage : colle un message d'erreur, obtiens la cause et quoi faire
+  ${O}$ME -d${N}                les pannes connues ($ME -d <commande> : celles d'une commande)
   ${O}$ME -n <commande>${N}     écrire tes propres notes, affichées sous la fiche ($ME -n seul : la liste)
   ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)
   ${O}$ME --version${N}         version installée
@@ -472,6 +615,7 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME --uninstall${N}       tout désinstaller (tes notes sont gardées)
 
   Astuce : la touche Tab complète les noms de commandes.
+  Sur ton téléphone : $WEB
   Fiches : $DATA
   Notes  : $NOTES
 
@@ -490,6 +634,7 @@ main() {
     -op|--op)       show_op "$2" ;;
     -a|--all)       show_all "$2" ;;
     -s|--search)    search "${*:2}" ;;
+    -d|--debug)     diagnose "${*:2}" ;;
     -*)             die "Option inconnue : $1 (tape $ME -h)" ;;
     *)              show_base "$1" ;;
   esac

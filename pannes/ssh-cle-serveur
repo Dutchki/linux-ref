@@ -1,0 +1,11 @@
+@@motif
+REMOTE HOST IDENTIFICATION HAS CHANGED
+Host key verification failed
+@@cause
+La clé d'identité du serveur ne correspond plus à celle que ton PC a enregistrée (~/.ssh/known_hosts). C'est normal si le serveur a été réinstallé ou si son adresse IP sert maintenant à une autre machine ; sinon, méfiance : ce peut être une attaque.
+@@solution
+ssh-keygen -R 192.168.50.23 :: oublier l'ancienne clé de ce serveur (refais-le avec son nom si tu te connectes par le nom)
+ssh -p 22333 admin@192.168.50.23 :: se reconnecter, puis accepter la nouvelle empreinte (yes)
+! Si tu ne sais pas pourquoi la clé a changé, vérifie avec l'administrateur avant d'accepter.
+@@fiches
+ssh-keygen, ssh

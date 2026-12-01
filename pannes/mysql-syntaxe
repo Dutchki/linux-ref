@@ -1,0 +1,11 @@
+@@motif
+You have an error in your SQL syntax
+ERROR 1064
+@@cause
+Faute dans la commande SQL (point-virgule oublié, apostrophe mal fermée…), ou syntaxe d'une ancienne version : depuis MySQL 8, GRANT n'accepte plus IDENTIFIED BY.
+@@solution
+| CREATE USER 'glpi'@'localhost' IDENTIFIED BY 'MotDePasse';
+| GRANT ALL PRIVILEGES ON glpi.* TO 'glpi'@'localhost';
+# Le message dit « near '…' » : l'erreur se trouve juste avant ce morceau.
+@@fiches
+mysql

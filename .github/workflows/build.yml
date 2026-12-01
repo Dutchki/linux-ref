@@ -5,7 +5,7 @@ name: Tests et install-ref.sh
 on:
   push:
     branches: [main]
-    paths: ['fiches/**', 'ref.sh', 'alias.txt', 'build.sh', 'tests/**']
+    paths: ['fiches/**', 'pannes/**', 'ref.sh', 'alias.txt', 'build.sh', 'tests/**', 'web/**']
   pull_request:
   workflow_dispatch:
 
@@ -26,6 +26,9 @@ jobs:
 
       - name: Tests
         run: bash tests/test.sh
+
+      - name: La version web se fabrique
+        run: python3 web/build.py /tmp/site
 
       - name: Régénérer install-ref.sh
         if: github.event_name != 'pull_request'

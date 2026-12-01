@@ -1,0 +1,9 @@
+@@motif
+E212
+@@cause
+vim ne peut pas enregistrer : le fichier appartient à root (ou à un autre compte) et tu l'as ouvert sans sudo.
+@@solution
+:w !sudo tee % > /dev/null :: (dans vim) enregistrer quand même, avec sudo
+sudo vim /etc/fichier :: la prochaine fois, ouvre-le avec sudo
+@@fiches
+vim, sudo

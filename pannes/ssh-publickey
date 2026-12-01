@@ -1,0 +1,12 @@
+@@motif
+Permission denied (publickey)
+@@cause
+Le serveur SSH n'accepte que les clés pour ce compte (pas de mot de passe), et il refuse celle que tu proposes. La raison exacte est écrite dans le journal du serveur.
+@@solution
+sudo journalctl -u ssh -n 20 :: (sur le serveur) la raison exacte : bad ownership or modes, Invalid user…
+ls -ld ~/.ssh ~/.ssh/authorized_keys :: (sur le serveur, avec le compte visé) le dossier doit être en drwx------ (700), le fichier en -rw------- (600)
+! Le fichier s'appelle authorized_keys (avec un h), il est dans le .ssh du BON utilisateur, et contient la clé PUBLIQUE (.pub) sur une seule ligne.
+ssh-keygen -lf ~/.ssh/id_ed25519.pub :: (sur le client) l'empreinte de ta clé, à comparer avec ssh-keygen -lf ~/.ssh/authorized_keys sur le serveur
+ssh -v -p 22333 admin@serveur 2>&1 | grep -i offering :: la clé que le client propose vraiment
+@@fiches
+sshd, ssh-keygen, chmod, ssh

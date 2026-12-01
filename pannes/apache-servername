@@ -1,0 +1,10 @@
+@@motif
+AH00558
+Could not reliably determine
+@@cause
+Simple avertissement : Apache n'a pas de nom de serveur global (ServerName). Il fonctionne quand même.
+@@solution
+echo "ServerName srv-glpi.kamel.lan" | sudo tee /etc/apache2/conf-available/servername.conf :: déclarer le nom
+sudo a2enconf servername && sudo systemctl reload apache2 :: l'activer
+@@fiches
+apache

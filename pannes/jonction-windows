@@ -1,0 +1,11 @@
+@@motif
+Le nom d'utilisateur ou le mot de passe est incorrect
+The user name or password is incorrect
+@@cause
+Pendant la jonction d'un poste Windows : le compte saisi n'existe pas sous ce nom dans le domaine (« Administrateur » au lieu de « Administrator »), le nom NetBIOS du domaine est faux, ou le clavier tape d'autres caractères.
+@@solution
+# Écris NOMNETBIOS\Administrator (par exemple KAMEL\Administrator) ou administrator@samdom.kamel.lan.
+grep -i workgroup /etc/samba/smb.conf :: (sur le DC) le nom NetBIOS du domaine
+! Tape le mot de passe dans le Bloc-notes pour vérifier le clavier (AZERTY / QWERTY), et compare l'heure des deux machines.
+@@fiches
+samba-ad, samba-tool

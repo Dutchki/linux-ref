@@ -1,0 +1,12 @@
+@@motif
+Read-only file system
+Système de fichiers accessible en lecture seulement
+@@cause
+Le système de fichiers est en lecture seule : souvent Linux l'a remonté ainsi après des erreurs disque, pour protéger les données. Parfois c'est voulu (option ro dans fstab, clé USB verrouillée).
+@@solution
+sudo dmesg -T | tail -n 30 :: les erreurs disque qui ont provoqué le passage en lecture seule
+findmnt / :: ro (lecture seule) ou rw ?
+sudo mount -o remount,rw / :: repasser en écriture, si le disque va bien
+! Erreurs disque répétées : sauvegarde d'abord, puis fsck (partition démontée) et smartctl.
+@@fiches
+mount, fsck, dmesg, smartctl

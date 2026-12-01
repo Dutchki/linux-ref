@@ -1,0 +1,10 @@
+@@motif
+Too many levels of symbolic links
+Trop de niveaux de liens symboliques
+@@cause
+Un lien symbolique pointe vers lui-même ou forme une boucle, souvent parce qu'il a été créé avec un chemin relatif faux.
+@@solution
+ls -l lien :: vers quoi il pointe
+ln -sfn /chemin/absolu/vers/la/cible lien :: le recréer avec un chemin absolu
+@@fiches
+ln, realpath

@@ -1,0 +1,14 @@
+@@motif
+Dépendances non satisfaites
+Unmet dependencies
+paquets défectueux
+held broken packages
+@@cause
+Des paquets demandent des versions qui ne sont pas disponibles : installation interrompue, ou mélange de dépôts (bookworm et trixie, dépôts tiers).
+@@solution
+sudo apt --fix-broken install :: laisser apt réparer
+sudo apt update && sudo apt full-upgrade :: tout remettre à niveau
+apt policy paquet :: d'où vient chaque version
+! Ne mélange jamais deux versions de Debian dans tes dépôts.
+@@fiches
+apt, sources-list, dpkg
