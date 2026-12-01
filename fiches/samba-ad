@@ -1,0 +1,39 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Samba en contrôleur de domaine Active Directory (AD DC) : il remplace un Windows Server pour l'annuaire, l'authentification Kerberos et le DNS du domaine. Les postes Windows le rejoignent comme un vrai domaine, et les outils RSAT de Windows peuvent l'administrer.
+@@syntaxe
+Paquets : samba-ad-dc krb5-user bind9-dnsutils smbclient    ·    Service : samba-ad-dc
+@@base
+samba-ad-dc :: le SEUL service d'un DC (pas smbd, nmbd ni winbind)
+/etc/samba/smb.conf :: la configuration, écrite par le provision
+/var/lib/samba/private/krb5.conf :: la config Kerberos générée, à copier dans /etc/krb5.conf
+/etc/resolv.conf :: le DC utilise son propre DNS (nameserver = sa propre IP)
+/etc/hosts :: le nom complet du DC pointe vers sa vraie IP, pas 127.0.1.1
+sysvol · netlogon :: les deux partages obligatoires d'un DC (GPO, scripts)
+@@exemple
+sudo systemctl disable --now smbd nmbd winbind :: arrêter les services d'un serveur de fichiers classique
+sudo systemctl unmask samba-ad-dc && sudo systemctl enable --now samba-ad-dc :: démarrer le service du DC
+sudo mv /etc/samba/smb.conf /etc/samba/smb.conf.orig :: mettre de côté le smb.conf par défaut (le provision refuse s'il existe)
+sudo cp /var/lib/samba/private/krb5.conf /etc/krb5.conf :: installer la config Kerberos du domaine
+@@ex
+# Vérifications, une fois le domaine créé et le service démarré :
+hostname -f :: affiche le nom complet (dc1.m2i.lan)
+smbclient -L localhost -N :: liste netlogon et sysvol
+host -t SRV _ldap._tcp.m2i.lan. :: le DNS du domaine répond (enregistrement SRV)
+host -t SRV _kerberos._udp.m2i.lan. :: même chose pour Kerberos
+host -t A dc1.m2i.lan. :: renvoie la vraie IP du DC
+kinit administrator && klist :: Kerberos fonctionne : un ticket est obtenu
+sudo journalctl -u samba-ad-dc -f :: les messages du service en direct
+@@op
+53 :: DNS (TCP et UDP)
+88 · 464 :: Kerberos · changement de mot de passe Kerberos
+123 :: NTP (heure)
+135 · 49152-65535 :: RPC : point d'entrée · ports dynamiques
+389 · 636 :: LDAP · LDAPS
+445 :: SMB (partages sysvol et netlogon)
+3268 · 3269 :: catalogue global
+# Avec ufw : autorise ces ports depuis le réseau local seulement
+! Nom de domaine : évite .local (conflit avec mDNS). En labo, .lan ; en entreprise, un sous-domaine d'un domaine à toi (ad.exemple.fr).
+@@voir
+samba-tool, kinit, smbclient, wbinfo, testparm, chronyc

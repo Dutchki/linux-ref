@@ -11,6 +11,11 @@ getent hosts srv-glpi :: vérifier que le nom est reconnu
 @@ex
 cat /etc/resolv.conf :: la ligne nameserver = le serveur DNS utilisé
 # Sous Windows, le même fichier : C:\Windows\System32\drivers\etc\hosts
+| 192.168.1.10    dc1.m2i.lan    dc1
+# Sur un contrôleur de domaine : nom complet puis nom court, avec sa vraie IP (pas 127.0.1.1)
+| nameserver 192.168.1.10
+| search m2i.lan
+# resolv.conf d'une machine du domaine : le DNS est le DC, search ajoute le domaine aux noms courts
 ! resolv.conf est souvent réécrit par NetworkManager : change le DNS avec nmcli.
 @@voir
 dig, nmcli

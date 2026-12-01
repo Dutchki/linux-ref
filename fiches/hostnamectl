@@ -11,5 +11,6 @@ sudo hostnamectl set-hostname srv-glpi :: renomme la machine
 cat /etc/os-release :: version de la distribution
 cat /etc/debian_version :: version précise de Debian (13.x)
 ! Après un renommage, mets aussi le nouveau nom dans /etc/hosts (ligne 127.0.1.1).
+! Sur un serveur (contrôleur de domaine…), le nom complet doit pointer vers sa vraie IP, pas 127.0.1.1.
 @@voir
 uname, hosts

@@ -1,0 +1,25 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Kerberos, l'authentification d'Active Directory : kinit demande un « ticket » au contrôleur de domaine avec un compte et son mot de passe. klist affiche les tickets, kdestroy les supprime. Paquet krb5-user.
+@@syntaxe
+kinit [utilisateur[@ROYAUME]]    ·    klist    ·    kdestroy
+@@base
+kinit administrator :: obtenir un ticket (demande le mot de passe)
+klist :: les tickets obtenus et leur expiration
+kdestroy :: supprimer les tickets (« se déconnecter »)
+@@exemple
+kinit administrator :: Password for administrator@M2I.LAN:
+klist :: Default principal: administrator@M2I.LAN
+@@ex
+kinit alice@M2I.LAN :: royaume précisé, toujours en MAJUSCULES
+kpasswd alice :: changer le mot de passe d'alice par Kerberos
+grep default_realm /etc/krb5.conf :: le royaume utilisé par défaut
+! « Clock skew too great » : plus de 5 minutes d'écart entre ta machine et le DC (voir chronyc).
+! « Cannot find KDC for realm » : le DNS ne trouve pas le DC (resolv.conf) ou le royaume est mal écrit.
+@@op
+-V :: affiche les étapes (pour dépanner)
+-l 1h :: durée de vie du ticket
+klist -e :: avec les types de chiffrement
+@@voir
+samba-ad, chronyc, smbclient

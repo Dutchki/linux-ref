@@ -1,0 +1,55 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+L'outil d'administration d'un contrôleur de domaine Samba (AD DC) : créer le domaine, les utilisateurs, les groupes, les OU, le DNS… L'équivalent en ligne de commande de « Utilisateurs et ordinateurs Active Directory ». Se lance avec sudo, sur le DC.
+@@syntaxe
+sudo samba-tool <objet> <action> [arguments] [options]
+@@base
+domain provision :: créer le domaine (une seule fois, au début)
+user add alice :: créer un utilisateur (demande le mot de passe)
+user list · group list :: lister les utilisateurs · les groupes
+group addmembers G alice,bob :: ajouter des membres à un groupe
+domain level show :: niveau fonctionnel : le domaine existe-t-il ?
+@@exemple
+sudo samba-tool domain provision --use-rfc2307 --interactive :: créer le domaine en répondant aux questions
+sudo samba-tool user add alice :: créer alice
+sudo samba-tool group addmembers "Domain Admins" kamel :: rendre kamel administrateur du domaine
+@@ex
+| sudo samba-tool domain provision --server-role=dc --use-rfc2307 \
+|     --dns-backend=SAMBA_INTERNAL --realm=M2I.LAN --domain=M2I --adminpass='MotDePasse'
+# Même chose sans questions : realm = domaine DNS en MAJUSCULES, domain = nom NetBIOS court (15 caractères max)
+sudo samba-tool user add alice --given-name=Alice --surname=Martin --must-change-at-next-login :: utilisateur complet, mot de passe à changer à la 1re connexion
+sudo samba-tool ou add "OU=Lyon" :: créer une OU (la partie DC=… du domaine est ajoutée toute seule)
+sudo samba-tool user add bob --userou="OU=Lyon" :: créer bob directement dans l'OU Lyon
+sudo samba-tool user setpassword alice :: changer le mot de passe d'alice
+sudo samba-tool user disable alice :: désactiver le compte (enable pour le réactiver)
+sudo samba-tool user show alice :: tous les attributs d'alice
+sudo samba-tool group add Compta :: créer un groupe
+sudo samba-tool group listmembers "Domain Admins" :: les membres d'un groupe
+sudo samba-tool computer list :: les ordinateurs joints au domaine
+sudo samba-tool domain passwordsettings show :: la politique de mots de passe
+sudo samba-tool domain passwordsettings set --min-pwd-length=12 :: longueur minimale : 12
+sudo samba-tool dns zonecreate 127.0.0.1 1.168.192.in-addr.arpa -U Administrator :: créer la zone inverse
+sudo samba-tool dns add 127.0.0.1 m2i.lan pc1 A 192.168.1.50 -U Administrator :: ajouter un enregistrement A
+sudo samba-tool fsmo show :: qui détient les rôles FSMO
+! Mot de passe admin trop simple = provision en échec : 7 caractères minimum, avec 3 types parmi majuscules, minuscules, chiffres, symboles.
+@@op
+user enable · disable · delete :: réactiver · désactiver · supprimer un compte
+group removemembers G bob :: retirer un membre d'un groupe
+ou list :: lister les OU
+ou listobjects "OU=Lyon" :: le contenu d'une OU
+ou delete "OU=Lyon" :: supprimer une OU (--force-subtree-delete si elle n'est pas vide)
+domain info 127.0.0.1 :: infos sur le domaine : forêt, DC, site
+dns zonelist 127.0.0.1 -U Administrator :: les zones DNS
+dns query 127.0.0.1 m2i.lan @ ALL -U Administrator :: tous les enregistrements de la zone
+dns delete … :: même syntaxe que dns add
+dns add … PTR pc1.m2i.lan :: enregistrement inverse, dans la zone in-addr.arpa
+gpo listall :: les GPO du domaine
+dbcheck :: vérifier la base AD (--fix pour réparer)
+drs showrepl :: état de la réplication entre DC
+domain backup online --targetdir=/sauv --server=dc1 -U Administrator :: sauvegarder le domaine
+-U Administrator :: s'authentifier (commandes DNS ou à distance)
+-H ldap://dc1 :: agir sur un autre contrôleur de domaine
+# Aide intégrée à chaque niveau : samba-tool user --help, samba-tool dns add --help
+@@voir
+samba-ad, kinit, smbclient, wbinfo, testparm

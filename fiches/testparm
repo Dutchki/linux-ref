@@ -1,0 +1,24 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Vérifie la syntaxe de /etc/samba/smb.conf et affiche la configuration réellement utilisée. À lancer après chaque modification, avant de redémarrer Samba.
+@@syntaxe
+testparm [options] [fichier]
+@@base
+-s :: affiche directement, sans attendre Entrée
+-v :: avec toutes les valeurs par défaut
+@@exemple
+testparm -s :: « Loaded services file OK. » = syntaxe correcte
+testparm -s 2>/dev/null | grep -i realm :: une valeur précise
+@@ex
+# Extrait typique du smb.conf d'un DC après le provision :
+| [global]
+|     netbios name = DC1
+|     realm = M2I.LAN
+|     server role = active directory domain controller
+|     workgroup = M2I
+|     dns forwarder = 192.168.1.254
+sudo systemctl restart samba-ad-dc :: appliquer sur un DC
+! Sur un DC, on redémarre samba-ad-dc ; smbd, c'est pour un simple serveur de fichiers.
+@@voir
+samba-ad, samba-tool

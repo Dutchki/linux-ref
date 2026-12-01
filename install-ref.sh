@@ -78,6 +78,9 @@ function wrap(t,w,ind,  n,i,x,line,out){ if(w<20) w=20; n=split(t,x," "); line="
   return out line }
 '
 
+# Une page de manuel existe-t-elle ? (les fiches « concept » comme fstab n'en ont pas)
+has_man() { command -v man >/dev/null && man -w "$1" >/dev/null 2>&1; }
+
 # Contenu d'une section (@@nom) d'une fiche
 sec() { awk -v s="@@$2" '/^@@/{p=($0==s); next} p' "$1"; }
 
@@ -146,7 +149,8 @@ show_base() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" exemple)" ]; then title "Exemples"; sec "$f" exemple | fmt_ex; fi
   local n; n=$(basename "$f")
-  foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)  ·  man $n"
+  local m=""; has_man "$n" && m="  ·  man $n"
+  foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
 }
 
 show_ex() {
@@ -162,7 +166,7 @@ show_op() {
   head_card "$f"
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
-  foot "$f" "Liste exhaustive : man $(basename "$f")"
+  has_man "$(basename "$f")" && foot "$f" "Liste exhaustive : man $(basename "$f")" || foot "$f" ""
 }
 
 show_all() {
@@ -171,7 +175,7 @@ show_all() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
   title "Exemples"; { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
-  foot "$f" "man $(basename "$f")"
+  has_man "$(basename "$f")" && foot "$f" "man $(basename "$f")" || foot "$f" ""
 }
 
 # Pour chaque fiche donnée : « catégorie<TAB>nom<TAB>description » (un seul awk, rapide)
@@ -694,6 +698,30 @@ sudo chown -R www-data:www-data /var/www/glpi :: donner un site à Apache
 @@voir
 chmod, chgrp
 
+===== chronyc
+@@cat
+12 Système et matériel
+@@desc
+Contrôle chrony, le service qui synchronise l'heure (NTP). Kerberos refuse les connexions si l'heure diffère de plus de 5 minutes : indispensable en Active Directory. Paquet chrony.
+@@syntaxe
+chronyc <commande>
+@@base
+sources -v :: les serveurs de temps (^* = celui utilisé)
+tracking :: l'écart avec l'heure de référence
+makestep :: corriger l'heure tout de suite (sudo)
+@@exemple
+chronyc sources -v :: vérifier qu'une source est marquée ^*
+timedatectl :: « System clock synchronized: yes »
+@@ex
+| server dc1.m2i.lan iburst
+# Ligne à mettre dans /etc/chrony/chrony.conf pour qu'un poste suive l'heure du DC
+sudo systemctl restart chrony :: appliquer
+@@op
+allow 192.168.1.0/24 :: (chrony.conf) servir l'heure à ce réseau
+ntpsigndsocket /var/lib/samba/ntp_signd :: (chrony.conf, sur un DC Samba) signer l'heure pour les postes Windows
+@@voir
+timedatectl, kinit
+
 ===== cp
 @@cat
 01 Navigation et fichiers
@@ -920,6 +948,7 @@ dig @192.168.1.10 m2i.lan :: demander à ton contrôleur de domaine
 dig +short MX gmail.com :: les serveurs mail
 dig -x 8.8.8.8 +short :: le nom de cette IP
 dig _ldap._tcp.m2i.lan SRV :: les contrôleurs de domaine AD
+host -t SRV _kerberos._udp.m2i.lan :: les serveurs Kerberos du domaine
 nslookup debian.org :: même chose, commande aussi présente sous Windows
 host debian.org :: version courte
 getent hosts debian.org :: comme le système (passe aussi par /etc/hosts)
@@ -1150,6 +1179,27 @@ df -h /mnt/data :: vérifier que c'est monté
 @@voir
 mount, blkid, lsblk
 
+===== getent
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Affiche un compte, un groupe ou un nom de machine comme Linux le voit réellement : fichiers locaux ET sources externes (Active Directory via SSSD ou winbind, LDAP…). Plus fiable que cat /etc/passwd.
+@@syntaxe
+getent <base> [nom]
+@@base
+passwd alice :: le compte alice (UID, GID, dossier, shell)
+group sudo :: le groupe sudo et ses membres
+hosts nom :: résoudre un nom comme le système (hosts + DNS)
+@@exemple
+getent passwd alice :: alice:x:1001:1001:Alice:/home/alice:/bin/bash
+getent group sudo :: sudo:x:27:kamel
+@@ex
+getent passwd alice@m2i.lan :: un compte du domaine (poste joint avec realm)
+getent passwd 'M2I\alice' :: un compte du domaine (via winbind)
+getent ahosts debian.org :: toutes les adresses d'un nom
+@@voir
+id, wbinfo, hosts
+
 ===== grep
 @@cat
 03 Filtrer et transformer le texte
@@ -1304,6 +1354,7 @@ sudo hostnamectl set-hostname srv-glpi :: renomme la machine
 cat /etc/os-release :: version de la distribution
 cat /etc/debian_version :: version précise de Debian (13.x)
 ! Après un renommage, mets aussi le nouveau nom dans /etc/hosts (ligne 127.0.1.1).
+! Sur un serveur (contrôleur de domaine…), le nom complet doit pointer vers sa vraie IP, pas 127.0.1.1.
 @@voir
 uname, hosts
 
@@ -1321,6 +1372,11 @@ getent hosts srv-glpi :: vérifier que le nom est reconnu
 @@ex
 cat /etc/resolv.conf :: la ligne nameserver = le serveur DNS utilisé
 # Sous Windows, le même fichier : C:\Windows\System32\drivers\etc\hosts
+| 192.168.1.10    dc1.m2i.lan    dc1
+# Sur un contrôleur de domaine : nom complet puis nom court, avec sa vraie IP (pas 127.0.1.1)
+| nameserver 192.168.1.10
+| search m2i.lan
+# resolv.conf d'une machine du domaine : le DNS est le DC, search ajoute le domaine aux noms courts
 ! resolv.conf est souvent réécrit par NetworkManager : change le DNS avec nmcli.
 @@voir
 dig, nmcli
@@ -1481,6 +1537,33 @@ kill -CONT 2481 :: reprend
 ! Essaie toujours kill avant kill -9.
 @@voir
 pkill, killall, pgrep, ps
+
+===== kinit
+@@cat
+20 Samba et Active Directory
+@@desc
+Kerberos, l'authentification d'Active Directory : kinit demande un « ticket » au contrôleur de domaine avec un compte et son mot de passe. klist affiche les tickets, kdestroy les supprime. Paquet krb5-user.
+@@syntaxe
+kinit [utilisateur[@ROYAUME]]    ·    klist    ·    kdestroy
+@@base
+kinit administrator :: obtenir un ticket (demande le mot de passe)
+klist :: les tickets obtenus et leur expiration
+kdestroy :: supprimer les tickets (« se déconnecter »)
+@@exemple
+kinit administrator :: Password for administrator@M2I.LAN:
+klist :: Default principal: administrator@M2I.LAN
+@@ex
+kinit alice@M2I.LAN :: royaume précisé, toujours en MAJUSCULES
+kpasswd alice :: changer le mot de passe d'alice par Kerberos
+grep default_realm /etc/krb5.conf :: le royaume utilisé par défaut
+! « Clock skew too great » : plus de 5 minutes d'écart entre ta machine et le DC (voir chronyc).
+! « Cannot find KDC for realm » : le DNS ne trouve pas le DC (resolv.conf) ou le royaume est mal écrit.
+@@op
+-V :: affiche les étapes (pour dépanner)
+-l 1h :: durée de vie du ticket
+klist -e :: avec les types de chiffrement
+@@voir
+samba-ad, chronyc, smbclient
 
 ===== less
 @@cat
@@ -1831,6 +1914,28 @@ Ctrl+C :: position du curseur (ligne, colonne)
 @@voir
 cat, less, sed
 
+===== net
+@@cat
+20 Samba et Active Directory
+@@desc
+Outil Samba pour un serveur MEMBRE du domaine (serveur de fichiers…) : joindre le domaine, tester la jonction, voir les infos du domaine. Sur le DC lui-même, on utilise samba-tool.
+@@syntaxe
+sudo net ads <action> [-U utilisateur]
+@@base
+ads join -U administrator :: joindre la machine au domaine
+ads testjoin :: la jonction est-elle valide ?
+ads info :: infos sur le domaine et le DC utilisé
+ads leave -U administrator :: quitter le domaine
+@@exemple
+sudo net ads join -U administrator :: Joined 'SRV-FIC' to dns domain 'm2i.lan'
+sudo net ads testjoin :: Join is OK
+@@ex
+sudo net ads dns register -U administrator :: inscrire l'IP du serveur dans le DNS du domaine
+sudo net ads keytab create -U administrator :: créer le fichier keytab Kerberos de la machine
+! Avant de joindre : smb.conf avec « security = ADS », DNS vers le DC, heure synchronisée.
+@@voir
+realm, wbinfo, samba-ad
+
 ===== nice
 @@cat
 10 Processus
@@ -2024,6 +2129,31 @@ pwd :: affiche par exemple /home/kamel
 @@voir
 cd, ls
 
+===== realm
+@@cat
+20 Samba et Active Directory
+@@desc
+Joint une machine Linux (poste ou serveur) à un domaine Active Directory, avec SSSD pour les connexions des comptes du domaine. La méthode la plus simple pour un poste client. Paquets : realmd, sssd, sssd-tools, adcli, libnss-sss, libpam-sss.
+@@syntaxe
+sudo realm <action> [domaine]
+@@base
+discover m2i.lan :: le domaine est-il trouvé ? (type, paquets requis)
+join -U administrator m2i.lan :: joindre le domaine
+list :: le domaine joint et ses réglages
+leave m2i.lan :: quitter le domaine
+@@exemple
+realm discover m2i.lan :: m2i.lan  type: kerberos  realm-name: M2I.LAN …
+sudo realm join -U administrator m2i.lan :: demande le mot de passe, ne dit rien si ça marche
+id alice@m2i.lan :: Linux voit-il le compte du domaine ?
+@@ex
+sudo pam-auth-update --enable mkhomedir :: créer le dossier personnel à la 1re connexion d'un compte du domaine
+sudo realm deny --all && sudo realm permit -g informatique :: seul le groupe informatique peut se connecter
+sudo nano /etc/sssd/sssd.conf :: use_fully_qualified_names = False → se connecter avec « alice » au lieu de « alice@m2i.lan »
+sudo systemctl restart sssd :: appliquer
+! Le DNS du poste doit pointer vers le DC, et l'heure doit être synchronisée.
+@@voir
+net, kinit, chronyc, getent
+
 ===== realpath
 @@cat
 01 Navigation et fichiers
@@ -2143,6 +2273,104 @@ rsync -av --exclude="*.log" site/ /sauv/site/ :: sans les logs
 @@voir
 scp, cp -a, crontab
 
+===== samba-ad
+@@cat
+20 Samba et Active Directory
+@@desc
+Samba en contrôleur de domaine Active Directory (AD DC) : il remplace un Windows Server pour l'annuaire, l'authentification Kerberos et le DNS du domaine. Les postes Windows le rejoignent comme un vrai domaine, et les outils RSAT de Windows peuvent l'administrer.
+@@syntaxe
+Paquets : samba-ad-dc krb5-user bind9-dnsutils smbclient    ·    Service : samba-ad-dc
+@@base
+samba-ad-dc :: le SEUL service d'un DC (pas smbd, nmbd ni winbind)
+/etc/samba/smb.conf :: la configuration, écrite par le provision
+/var/lib/samba/private/krb5.conf :: la config Kerberos générée, à copier dans /etc/krb5.conf
+/etc/resolv.conf :: le DC utilise son propre DNS (nameserver = sa propre IP)
+/etc/hosts :: le nom complet du DC pointe vers sa vraie IP, pas 127.0.1.1
+sysvol · netlogon :: les deux partages obligatoires d'un DC (GPO, scripts)
+@@exemple
+sudo systemctl disable --now smbd nmbd winbind :: arrêter les services d'un serveur de fichiers classique
+sudo systemctl unmask samba-ad-dc && sudo systemctl enable --now samba-ad-dc :: démarrer le service du DC
+sudo mv /etc/samba/smb.conf /etc/samba/smb.conf.orig :: mettre de côté le smb.conf par défaut (le provision refuse s'il existe)
+sudo cp /var/lib/samba/private/krb5.conf /etc/krb5.conf :: installer la config Kerberos du domaine
+@@ex
+# Vérifications, une fois le domaine créé et le service démarré :
+hostname -f :: affiche le nom complet (dc1.m2i.lan)
+smbclient -L localhost -N :: liste netlogon et sysvol
+host -t SRV _ldap._tcp.m2i.lan. :: le DNS du domaine répond (enregistrement SRV)
+host -t SRV _kerberos._udp.m2i.lan. :: même chose pour Kerberos
+host -t A dc1.m2i.lan. :: renvoie la vraie IP du DC
+kinit administrator && klist :: Kerberos fonctionne : un ticket est obtenu
+sudo journalctl -u samba-ad-dc -f :: les messages du service en direct
+@@op
+53 :: DNS (TCP et UDP)
+88 · 464 :: Kerberos · changement de mot de passe Kerberos
+123 :: NTP (heure)
+135 · 49152-65535 :: RPC : point d'entrée · ports dynamiques
+389 · 636 :: LDAP · LDAPS
+445 :: SMB (partages sysvol et netlogon)
+3268 · 3269 :: catalogue global
+# Avec ufw : autorise ces ports depuis le réseau local seulement
+! Nom de domaine : évite .local (conflit avec mDNS). En labo, .lan ; en entreprise, un sous-domaine d'un domaine à toi (ad.exemple.fr).
+@@voir
+samba-tool, kinit, smbclient, wbinfo, testparm, chronyc
+
+===== samba-tool
+@@cat
+20 Samba et Active Directory
+@@desc
+L'outil d'administration d'un contrôleur de domaine Samba (AD DC) : créer le domaine, les utilisateurs, les groupes, les OU, le DNS… L'équivalent en ligne de commande de « Utilisateurs et ordinateurs Active Directory ». Se lance avec sudo, sur le DC.
+@@syntaxe
+sudo samba-tool <objet> <action> [arguments] [options]
+@@base
+domain provision :: créer le domaine (une seule fois, au début)
+user add alice :: créer un utilisateur (demande le mot de passe)
+user list · group list :: lister les utilisateurs · les groupes
+group addmembers G alice,bob :: ajouter des membres à un groupe
+domain level show :: niveau fonctionnel : le domaine existe-t-il ?
+@@exemple
+sudo samba-tool domain provision --use-rfc2307 --interactive :: créer le domaine en répondant aux questions
+sudo samba-tool user add alice :: créer alice
+sudo samba-tool group addmembers "Domain Admins" kamel :: rendre kamel administrateur du domaine
+@@ex
+| sudo samba-tool domain provision --server-role=dc --use-rfc2307 \
+|     --dns-backend=SAMBA_INTERNAL --realm=M2I.LAN --domain=M2I --adminpass='MotDePasse'
+# Même chose sans questions : realm = domaine DNS en MAJUSCULES, domain = nom NetBIOS court (15 caractères max)
+sudo samba-tool user add alice --given-name=Alice --surname=Martin --must-change-at-next-login :: utilisateur complet, mot de passe à changer à la 1re connexion
+sudo samba-tool ou add "OU=Lyon" :: créer une OU (la partie DC=… du domaine est ajoutée toute seule)
+sudo samba-tool user add bob --userou="OU=Lyon" :: créer bob directement dans l'OU Lyon
+sudo samba-tool user setpassword alice :: changer le mot de passe d'alice
+sudo samba-tool user disable alice :: désactiver le compte (enable pour le réactiver)
+sudo samba-tool user show alice :: tous les attributs d'alice
+sudo samba-tool group add Compta :: créer un groupe
+sudo samba-tool group listmembers "Domain Admins" :: les membres d'un groupe
+sudo samba-tool computer list :: les ordinateurs joints au domaine
+sudo samba-tool domain passwordsettings show :: la politique de mots de passe
+sudo samba-tool domain passwordsettings set --min-pwd-length=12 :: longueur minimale : 12
+sudo samba-tool dns zonecreate 127.0.0.1 1.168.192.in-addr.arpa -U Administrator :: créer la zone inverse
+sudo samba-tool dns add 127.0.0.1 m2i.lan pc1 A 192.168.1.50 -U Administrator :: ajouter un enregistrement A
+sudo samba-tool fsmo show :: qui détient les rôles FSMO
+! Mot de passe admin trop simple = provision en échec : 7 caractères minimum, avec 3 types parmi majuscules, minuscules, chiffres, symboles.
+@@op
+user enable · disable · delete :: réactiver · désactiver · supprimer un compte
+group removemembers G bob :: retirer un membre d'un groupe
+ou list :: lister les OU
+ou listobjects "OU=Lyon" :: le contenu d'une OU
+ou delete "OU=Lyon" :: supprimer une OU (--force-subtree-delete si elle n'est pas vide)
+domain info 127.0.0.1 :: infos sur le domaine : forêt, DC, site
+dns zonelist 127.0.0.1 -U Administrator :: les zones DNS
+dns query 127.0.0.1 m2i.lan @ ALL -U Administrator :: tous les enregistrements de la zone
+dns delete … :: même syntaxe que dns add
+dns add … PTR pc1.m2i.lan :: enregistrement inverse, dans la zone in-addr.arpa
+gpo listall :: les GPO du domaine
+dbcheck :: vérifier la base AD (--fix pour réparer)
+drs showrepl :: état de la réplication entre DC
+domain backup online --targetdir=/sauv --server=dc1 -U Administrator :: sauvegarder le domaine
+-U Administrator :: s'authentifier (commandes DNS ou à distance)
+-H ldap://dc1 :: agir sur un autre contrôleur de domaine
+# Aide intégrée à chaque niveau : samba-tool user --help, samba-tool dns add --help
+@@voir
+samba-ad, kinit, smbclient, wbinfo, testparm
+
 ===== scp
 @@cat
 15 SSH et transferts
@@ -2244,6 +2472,33 @@ sudo shutdown -r +10 "Maintenance" :: redémarrage dans 10 min, avec un message
 ! Sur un serveur distant, poweroff coupe ta connexion : personne ne pourra le rallumer (sauf iDRAC/iLO).
 @@voir
 systemctl reboot, who
+
+===== smbclient
+@@cat
+20 Samba et Active Directory
+@@desc
+Client SMB en ligne de commande, comme l'explorateur de partages de Windows : lister les partages d'un serveur, s'y connecter, envoyer ou récupérer des fichiers. Paquet smbclient.
+@@syntaxe
+smbclient -L serveur [options]    ·    smbclient //serveur/partage [options]
+@@base
+-L serveur :: lister les partages
+-N :: sans mot de passe (anonyme)
+-U utilisateur :: se connecter avec ce compte
+-c "commande" :: lancer une commande puis quitter
+@@exemple
+smbclient -L localhost -N :: les partages du serveur (sur un DC : netlogon et sysvol)
+smbclient //localhost/netlogon -U Administrator -c 'ls' :: tester une connexion authentifiée
+smbclient //srv-fic/compta -U alice :: ouvrir un partage (invite smb: \>)
+@@ex
+# Dans l'invite smb: \>   ls · cd dossier · get fichier · put fichier · mget *.pdf · exit
+smbclient //srv-fic/compta -U 'M2I\alice' :: avec un compte du domaine (NOMNETBIOS\utilisateur)
+smbclient //dc1/sysvol --use-kerberos=required -c 'ls' :: avec le ticket Kerberos (après kinit)
+@@op
+-m SMB3 :: version maximale du protocole
+-W DOMAINE :: domaine ou groupe de travail
+--use-kerberos=required :: s'authentifier avec le ticket Kerberos
+@@voir
+samba-ad, kinit, mount
 
 ===== sort
 @@cat
@@ -2582,6 +2837,32 @@ echo 'Acquire::ForceIPv4 "true";' | sudo tee /etc/apt/apt.conf.d/99ipv4 :: crée
 @@voir
 redirections
 
+===== testparm
+@@cat
+20 Samba et Active Directory
+@@desc
+Vérifie la syntaxe de /etc/samba/smb.conf et affiche la configuration réellement utilisée. À lancer après chaque modification, avant de redémarrer Samba.
+@@syntaxe
+testparm [options] [fichier]
+@@base
+-s :: affiche directement, sans attendre Entrée
+-v :: avec toutes les valeurs par défaut
+@@exemple
+testparm -s :: « Loaded services file OK. » = syntaxe correcte
+testparm -s 2>/dev/null | grep -i realm :: une valeur précise
+@@ex
+# Extrait typique du smb.conf d'un DC après le provision :
+| [global]
+|     netbios name = DC1
+|     realm = M2I.LAN
+|     server role = active directory domain controller
+|     workgroup = M2I
+|     dns forwarder = 192.168.1.254
+sudo systemctl restart samba-ad-dc :: appliquer sur un DC
+! Sur un DC, on redémarre samba-ad-dc ; smbd, c'est pour un simple serveur de fichiers.
+@@voir
+samba-ad, samba-tool
+
 ===== timedatectl
 @@cat
 12 Système et matériel
@@ -2901,6 +3182,29 @@ sudo visudo -f /etc/sudoers.d/techs :: règles à part, plus faciles à gérer
 @@voir
 sudo, sudo -l
 
+===== wbinfo
+@@cat
+20 Samba et Active Directory
+@@desc
+Interroge winbind, le service qui relie les comptes du domaine à Linux. Sur un DC ou un serveur membre, il vérifie que Linux « voit » bien les utilisateurs et les groupes AD.
+@@syntaxe
+wbinfo [option]
+@@base
+-u :: les utilisateurs du domaine
+-g :: les groupes du domaine
+-p :: winbind répond-il ?
+--ping-dc :: le contrôleur de domaine répond-il ?
+@@exemple
+wbinfo -u :: la liste des comptes du domaine
+wbinfo --ping-dc :: … dc connection to "dc1.m2i.lan" succeeded
+@@ex
+wbinfo -t :: le compte machine d'un serveur membre est-il valide ?
+wbinfo -i 'M2I\alice' :: infos Linux d'alice : UID, GID, dossier, shell
+getent passwd 'M2I\alice' :: même chose, vu par le système
+id 'M2I\alice' :: UID, GID et groupes d'un compte du domaine
+@@voir
+getent, samba-ad, net
+
 ===== wc
 @@cat
 02 Lire et éditer
@@ -3035,12 +3339,15 @@ done <<'__ALIAS_END__'
 a2dissite apache
 a2enmod apache
 a2ensite apache
+active-directory samba-ad
+addc samba-ad
 apache2 apache
 apache2ctl apache
 apropos man
 apt-get apt
 bg jobs
 cfdisk fdisk
+chrony chronyc
 cron crontab
 delgroup addgroup
 disown jobs
@@ -3057,7 +3364,12 @@ host dig
 hostname hostnamectl
 htop top
 ifconfig ip
+kdestroy kinit
+kerberos kinit
 killall pkill
+klist kinit
+kpasswd kinit
+krb5.conf kinit
 last who
 logger journalctl
 lspci lscpu
@@ -3073,6 +3385,7 @@ nmtui nmcli
 nohup.out nohup
 nproc lscpu
 nslookup dig
+ntp chronyc
 permissions droits
 pgrep pkill
 pipe redirections
@@ -3082,10 +3395,14 @@ raccourcis history
 reboot shutdown
 renice nice
 resolv.conf hosts
+samba samba-ad
+samba-ad-dc samba-ad
 script bash
 sgid droits
+smb.conf testparm
 ssh-copy-id ssh-keygen
 sshd_config sshd
+sssd realm
 sticky droits
 sudoers visudo
 suid droits
@@ -3102,6 +3419,7 @@ w who
 whatis man
 whereis which
 whoami who
+winbind wbinfo
 zcat gzip
 __ALIAS_END__
 

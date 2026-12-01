@@ -1,0 +1,21 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Interroge winbind, le service qui relie les comptes du domaine à Linux. Sur un DC ou un serveur membre, il vérifie que Linux « voit » bien les utilisateurs et les groupes AD.
+@@syntaxe
+wbinfo [option]
+@@base
+-u :: les utilisateurs du domaine
+-g :: les groupes du domaine
+-p :: winbind répond-il ?
+--ping-dc :: le contrôleur de domaine répond-il ?
+@@exemple
+wbinfo -u :: la liste des comptes du domaine
+wbinfo --ping-dc :: … dc connection to "dc1.m2i.lan" succeeded
+@@ex
+wbinfo -t :: le compte machine d'un serveur membre est-il valide ?
+wbinfo -i 'M2I\alice' :: infos Linux d'alice : UID, GID, dossier, shell
+getent passwd 'M2I\alice' :: même chose, vu par le système
+id 'M2I\alice' :: UID, GID et groupes d'un compte du domaine
+@@voir
+getent, samba-ad, net

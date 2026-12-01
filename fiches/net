@@ -1,0 +1,20 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Outil Samba pour un serveur MEMBRE du domaine (serveur de fichiers…) : joindre le domaine, tester la jonction, voir les infos du domaine. Sur le DC lui-même, on utilise samba-tool.
+@@syntaxe
+sudo net ads <action> [-U utilisateur]
+@@base
+ads join -U administrator :: joindre la machine au domaine
+ads testjoin :: la jonction est-elle valide ?
+ads info :: infos sur le domaine et le DC utilisé
+ads leave -U administrator :: quitter le domaine
+@@exemple
+sudo net ads join -U administrator :: Joined 'SRV-FIC' to dns domain 'm2i.lan'
+sudo net ads testjoin :: Join is OK
+@@ex
+sudo net ads dns register -U administrator :: inscrire l'IP du serveur dans le DNS du domaine
+sudo net ads keytab create -U administrator :: créer le fichier keytab Kerberos de la machine
+! Avant de joindre : smb.conf avec « security = ADS », DNS vers le DC, heure synchronisée.
+@@voir
+realm, wbinfo, samba-ad

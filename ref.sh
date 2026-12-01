@@ -34,6 +34,9 @@ function wrap(t,w,ind,  n,i,x,line,out){ if(w<20) w=20; n=split(t,x," "); line="
   return out line }
 '
 
+# Une page de manuel existe-t-elle ? (les fiches « concept » comme fstab n'en ont pas)
+has_man() { command -v man >/dev/null && man -w "$1" >/dev/null 2>&1; }
+
 # Contenu d'une section (@@nom) d'une fiche
 sec() { awk -v s="@@$2" '/^@@/{p=($0==s); next} p' "$1"; }
 
@@ -102,7 +105,8 @@ show_base() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" exemple)" ]; then title "Exemples"; sec "$f" exemple | fmt_ex; fi
   local n; n=$(basename "$f")
-  foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)  ·  man $n"
+  local m=""; has_man "$n" && m="  ·  man $n"
+  foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
 }
 
 show_ex() {
@@ -118,7 +122,7 @@ show_op() {
   head_card "$f"
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
-  foot "$f" "Liste exhaustive : man $(basename "$f")"
+  has_man "$(basename "$f")" && foot "$f" "Liste exhaustive : man $(basename "$f")" || foot "$f" ""
 }
 
 show_all() {
@@ -127,7 +131,7 @@ show_all() {
   if [ -n "$(sec "$f" base)" ]; then title "Options essentielles"; sec "$f" base | fmt_opt; fi
   if [ -n "$(sec "$f" op)" ]; then title "Autres options"; sec "$f" op | fmt_opt; fi
   title "Exemples"; { sec "$f" exemple; echo; sec "$f" ex; } | fmt_ex
-  foot "$f" "man $(basename "$f")"
+  has_man "$(basename "$f")" && foot "$f" "man $(basename "$f")" || foot "$f" ""
 }
 
 # Pour chaque fiche donnée : « catégorie<TAB>nom<TAB>description » (un seul awk, rapide)

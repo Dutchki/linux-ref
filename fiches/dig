@@ -16,6 +16,7 @@ dig @192.168.1.10 m2i.lan :: demander à ton contrôleur de domaine
 dig +short MX gmail.com :: les serveurs mail
 dig -x 8.8.8.8 +short :: le nom de cette IP
 dig _ldap._tcp.m2i.lan SRV :: les contrôleurs de domaine AD
+host -t SRV _kerberos._udp.m2i.lan :: les serveurs Kerberos du domaine
 nslookup debian.org :: même chose, commande aussi présente sous Windows
 host debian.org :: version courte
 getent hosts debian.org :: comme le système (passe aussi par /etc/hosts)

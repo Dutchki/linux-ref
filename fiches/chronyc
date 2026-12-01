@@ -1,0 +1,22 @@
+@@cat
+12 Système et matériel
+@@desc
+Contrôle chrony, le service qui synchronise l'heure (NTP). Kerberos refuse les connexions si l'heure diffère de plus de 5 minutes : indispensable en Active Directory. Paquet chrony.
+@@syntaxe
+chronyc <commande>
+@@base
+sources -v :: les serveurs de temps (^* = celui utilisé)
+tracking :: l'écart avec l'heure de référence
+makestep :: corriger l'heure tout de suite (sudo)
+@@exemple
+chronyc sources -v :: vérifier qu'une source est marquée ^*
+timedatectl :: « System clock synchronized: yes »
+@@ex
+| server dc1.m2i.lan iburst
+# Ligne à mettre dans /etc/chrony/chrony.conf pour qu'un poste suive l'heure du DC
+sudo systemctl restart chrony :: appliquer
+@@op
+allow 192.168.1.0/24 :: (chrony.conf) servir l'heure à ce réseau
+ntpsigndsocket /var/lib/samba/ntp_signd :: (chrony.conf, sur un DC Samba) signer l'heure pour les postes Windows
+@@voir
+timedatectl, kinit

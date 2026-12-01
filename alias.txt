@@ -1,12 +1,15 @@
 a2dissite apache
 a2enmod apache
 a2ensite apache
+active-directory samba-ad
+addc samba-ad
 apache2 apache
 apache2ctl apache
 apropos man
 apt-get apt
 bg jobs
 cfdisk fdisk
+chrony chronyc
 cron crontab
 delgroup addgroup
 disown jobs
@@ -23,7 +26,12 @@ host dig
 hostname hostnamectl
 htop top
 ifconfig ip
+kdestroy kinit
+kerberos kinit
 killall pkill
+klist kinit
+kpasswd kinit
+krb5.conf kinit
 last who
 logger journalctl
 lspci lscpu
@@ -39,6 +47,7 @@ nmtui nmcli
 nohup.out nohup
 nproc lscpu
 nslookup dig
+ntp chronyc
 permissions droits
 pgrep pkill
 pipe redirections
@@ -48,10 +57,14 @@ raccourcis history
 reboot shutdown
 renice nice
 resolv.conf hosts
+samba samba-ad
+samba-ad-dc samba-ad
 script bash
 sgid droits
+smb.conf testparm
 ssh-copy-id ssh-keygen
 sshd_config sshd
+sssd realm
 sticky droits
 sudoers visudo
 suid droits
@@ -68,4 +81,5 @@ w who
 whatis man
 whereis which
 whoami who
+winbind wbinfo
 zcat gzip

@@ -3,9 +3,9 @@
 Des fiches courtes, en français, pour les commandes Linux du quotidien (Debian 13) :
 une explication, les options utiles et des exemples, directement dans le terminal.
 
-**111 fiches** en 19 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
+**121 fiches** en 20 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
 droits, sudo, processus, services et journaux, système, disques, réseau, SSH, pare-feu,
-cron, scripts bash, Apache, MySQL, GRUB.
+cron, scripts bash, Apache, MySQL, GRUB, Samba et Active Directory.
 
 ![Aperçu dans le terminal](docs/apercu.png)
 
@@ -94,7 +94,7 @@ autre_commande, encore_une
 - `| texte` : ligne de code affichée telle quelle (contenu d'un fichier de config, par exemple).
 - `! texte` : avertissement (en jaune).
 - `# texte` : note (en gris).
-- `@@cat` : le numéro sert à l'ordre des thèmes (01 à 19).
+- `@@cat` : le numéro sert à l'ordre des thèmes (01 à 20).
 
 Nouveau nom alternatif : une ligne `alias fiche` dans [alias.txt](alias.txt).
 

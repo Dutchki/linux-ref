@@ -1,0 +1,23 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Joint une machine Linux (poste ou serveur) à un domaine Active Directory, avec SSSD pour les connexions des comptes du domaine. La méthode la plus simple pour un poste client. Paquets : realmd, sssd, sssd-tools, adcli, libnss-sss, libpam-sss.
+@@syntaxe
+sudo realm <action> [domaine]
+@@base
+discover m2i.lan :: le domaine est-il trouvé ? (type, paquets requis)
+join -U administrator m2i.lan :: joindre le domaine
+list :: le domaine joint et ses réglages
+leave m2i.lan :: quitter le domaine
+@@exemple
+realm discover m2i.lan :: m2i.lan  type: kerberos  realm-name: M2I.LAN …
+sudo realm join -U administrator m2i.lan :: demande le mot de passe, ne dit rien si ça marche
+id alice@m2i.lan :: Linux voit-il le compte du domaine ?
+@@ex
+sudo pam-auth-update --enable mkhomedir :: créer le dossier personnel à la 1re connexion d'un compte du domaine
+sudo realm deny --all && sudo realm permit -g informatique :: seul le groupe informatique peut se connecter
+sudo nano /etc/sssd/sssd.conf :: use_fully_qualified_names = False → se connecter avec « alice » au lieu de « alice@m2i.lan »
+sudo systemctl restart sssd :: appliquer
+! Le DNS du poste doit pointer vers le DC, et l'heure doit être synchronisée.
+@@voir
+net, kinit, chronyc, getent

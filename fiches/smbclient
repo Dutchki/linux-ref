@@ -1,0 +1,25 @@
+@@cat
+20 Samba et Active Directory
+@@desc
+Client SMB en ligne de commande, comme l'explorateur de partages de Windows : lister les partages d'un serveur, s'y connecter, envoyer ou récupérer des fichiers. Paquet smbclient.
+@@syntaxe
+smbclient -L serveur [options]    ·    smbclient //serveur/partage [options]
+@@base
+-L serveur :: lister les partages
+-N :: sans mot de passe (anonyme)
+-U utilisateur :: se connecter avec ce compte
+-c "commande" :: lancer une commande puis quitter
+@@exemple
+smbclient -L localhost -N :: les partages du serveur (sur un DC : netlogon et sysvol)
+smbclient //localhost/netlogon -U Administrator -c 'ls' :: tester une connexion authentifiée
+smbclient //srv-fic/compta -U alice :: ouvrir un partage (invite smb: \>)
+@@ex
+# Dans l'invite smb: \>   ls · cd dossier · get fichier · put fichier · mget *.pdf · exit
+smbclient //srv-fic/compta -U 'M2I\alice' :: avec un compte du domaine (NOMNETBIOS\utilisateur)
+smbclient //dc1/sysvol --use-kerberos=required -c 'ls' :: avec le ticket Kerberos (après kinit)
+@@op
+-m SMB3 :: version maximale du protocole
+-W DOMAINE :: domaine ou groupe de travail
+--use-kerberos=required :: s'authentifier avec le ticket Kerberos
+@@voir
+samba-ad, kinit, mount

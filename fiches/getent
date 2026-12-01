@@ -1,0 +1,19 @@
+@@cat
+07 Utilisateurs et groupes
+@@desc
+Affiche un compte, un groupe ou un nom de machine comme Linux le voit réellement : fichiers locaux ET sources externes (Active Directory via SSSD ou winbind, LDAP…). Plus fiable que cat /etc/passwd.
+@@syntaxe
+getent <base> [nom]
+@@base
+passwd alice :: le compte alice (UID, GID, dossier, shell)
+group sudo :: le groupe sudo et ses membres
+hosts nom :: résoudre un nom comme le système (hosts + DNS)
+@@exemple
+getent passwd alice :: alice:x:1001:1001:Alice:/home/alice:/bin/bash
+getent group sudo :: sudo:x:27:kamel
+@@ex
+getent passwd alice@m2i.lan :: un compte du domaine (poste joint avec realm)
+getent passwd 'M2I\alice' :: un compte du domaine (via winbind)
+getent ahosts debian.org :: toutes les adresses d'un nom
+@@voir
+id, wbinfo, hosts
