@@ -1,5 +1,5 @@
 // Service worker : garde le site en cache pour l'utiliser sans réseau (tram, métro…).
-const CACHE = 'ref-__VERSION__';
+const CACHE = 'pense-__VERSION__';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.svg'];
 
 self.addEventListener('install', e => {
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('ref-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('pense-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -22,6 +22,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Le dépôt apt et le paquet (apt/, pense.deb, pense.sources) : jamais en cache
+  if (/\/apt\/|\.(deb|sources|asc)$/.test(url.pathname)) return;
   // La page : réseau d'abord (pour avoir les nouvelles fiches), sinon la copie en cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })

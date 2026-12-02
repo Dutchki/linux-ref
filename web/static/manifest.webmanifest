@@ -1,6 +1,6 @@
 {
-  "name": "ref · aide-mémoire Linux",
-  "short_name": "ref",
+  "name": "pense · aide-mémoire Linux",
+  "short_name": "pense",
   "description": "Fiches de commandes Linux en français : options, exemples, dépannage et quiz.",
   "lang": "fr",
   "start_url": "./",

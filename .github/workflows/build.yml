@@ -1,11 +1,12 @@
 # À chaque modification d'une fiche ou du script : tests, puis
-# régénération automatique de install-ref.sh (commit fait par GitHub).
-name: Tests et install-ref.sh
+# régénération automatique de install-pense.sh et de sa copie install-ref.sh
+# (commit fait par GitHub).
+name: Tests et installeur
 
 on:
   push:
     branches: [main]
-    paths: ['fiches/**', 'pannes/**', 'ref.sh', 'alias.txt', 'build.sh', 'tests/**', 'web/**']
+    paths: ['fiches/**', 'pannes/**', 'pense.sh', 'alias.txt', 'build.sh', 'paquet/**', 'tests/**', 'web/**']
   pull_request:
   workflow_dispatch:
 
@@ -17,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # l'historique sert au test de migration depuis l'ancien « ref »
 
       - name: Utiliser mawk, l'awk par défaut de Debian
         run: |
@@ -30,14 +33,14 @@ jobs:
       - name: La version web se fabrique
         run: python3 web/build.py /tmp/site
 
-      - name: Régénérer install-ref.sh
+      - name: Régénérer install-pense.sh et install-ref.sh
         if: github.event_name != 'pull_request'
         run: |
           bash build.sh
-          if ! git diff --quiet -- install-ref.sh; then
+          if ! git diff --quiet -- install-pense.sh install-ref.sh; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add install-ref.sh
-            git commit -m "Regénère install-ref.sh"
+            git add install-pense.sh install-ref.sh
+            git commit -m "Regénère install-pense.sh"
             git push
           fi

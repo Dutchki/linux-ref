@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Fabrique la version web de ref (dossier site/) à partir des mêmes fichiers que
+"""Fabrique la version web de pense (dossier site/) à partir des mêmes fichiers que
 l'outil du terminal : fiches/, pannes/ et alias.txt.
+Le dépôt apt (site/apt/, site/pense.sources) est ajouté par paquet/build-apt.sh.
 
 Usage :  python3 web/build.py [dossier_de_sortie]      (par défaut : site/)
 Sur GitHub, c'est fait automatiquement à chaque modification (onglet Actions).
@@ -95,8 +96,14 @@ def main():
 
     data = {
         'version': version, 'date': date,
-        'repo': 'https://github.com/Dutchki/linux-ref',
-        'install': 'wget -qO- https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh | bash',
+        'repo': 'https://github.com/Dutchki/pense',
+        'install': 'wget -qO- https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh | bash',
+        'apt': [
+            'sudo wget -O /etc/apt/sources.list.d/pense.sources https://dutchki.github.io/pense/pense.sources'
+            ' :: ajoute le dépôt de pense aux sources d\'apt (son adresse et la clé qui vérifie la signature)',
+            'sudo apt update :: apt relit les listes de paquets, dont celle de pense',
+            'sudo apt install pense :: installe pense ; ensuite, sudo apt upgrade le tient à jour',
+        ],
         'themes': themes, 'cards': cards, 'alias': alias, 'pannes': pannes,
     }
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

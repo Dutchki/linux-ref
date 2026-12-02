@@ -12,7 +12,7 @@ commit -m "message" :: enregistrer une version
 push · pull :: envoyer sur GitHub · récupérer
 log --oneline :: l'historique, en bref
 @@exemple
-git clone https://github.com/Dutchki/linux-ref.git :: télécharger un dépôt
+git clone https://github.com/Dutchki/pense.git :: télécharger un dépôt
 git pull && git add . && git commit -m "Ajout du journal" && git push :: le cycle de tous les jours
 @@ex
 git config --global user.name "Kamel" :: ton nom dans les commits (une seule fois)

@@ -1,64 +1,105 @@
 #!/usr/bin/env bash
 # ==================================================================
-#  Aide-mémoire des commandes Linux (Debian 13) : installation
-#  FICHIER GÉNÉRÉ par build.sh : modifie plutôt fiches/ ou ref.sh
+#  Aide-mémoire des commandes Linux (Debian 13) : installation de pense
+#  FICHIER GÉNÉRÉ par build.sh : modifie plutôt fiches/ ou pense.sh
 #
-#  bash install-ref.sh            -> installe la commande « ref »
-#  bash install-ref.sh aide       -> installe la commande « aide »
+#  bash install-pense.sh            -> installe la commande « pense »
+#  bash install-pense.sh kesako     -> l'installe sous le nom « kesako »
 #  Relancer ce script = mise à jour (les fiches sont remplacées).
+#  Pas besoin de root : tout va dans ton dossier (~/.local).
 # ==================================================================
-if [ -z "$BASH_VERSION" ]; then echo "Lance-le avec bash : bash install-ref.sh"; exit 1; fi
+if [ -z "$BASH_VERSION" ]; then echo "Lance-le avec bash : bash install-pense.sh"; exit 1; fi
 set -e
-NAME="${1:-ref}"
+NAME="${1:-pense}"
 BIN="$HOME/.local/bin"
-DATA="$HOME/.local/share/ref-data"
-PANNES="$HOME/.local/share/ref-pannes"
+SHARE="$HOME/.local/share"
+DATA="$SHARE/pense-data"
+PANNES="$SHARE/pense-pannes"
+NOTES="$SHARE/pense-notes"
 
 [[ "$NAME" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Nom invalide : lettres, chiffres, - et _ seulement."; exit 1; }
+
+# L'outil s'appelait « ref » : « ref --update » nous lance avec ce nom -> il devient pense
+FROM_REF=""
+if [ "$NAME" = ref ] && grep -q 'share/ref-data' "$BIN/ref" 2>/dev/null; then NAME=pense; FROM_REF=1; fi
 
 if [ "$(id -u)" = 0 ]; then
   echo "Attention : tu es root, l'outil sera installé pour root seulement."
   echo "Pour ton compte : quitte root (exit) et relance sans sudo."
+  echo "Pour tous les comptes de la machine, il y a le paquet : sudo apt install pense (voir le README)."
   echo "Entrée pour continuer quand même, Ctrl+C pour annuler."
   { read -r _ </dev/tty; } 2>/dev/null || true
 fi
 
-# Le nom est-il déjà pris ? (sauf par une ancienne version de cet outil)
+# Le nom est-il déjà pris ? (sauf par une version de cet outil)
 mine() { [ -f "$1" ] && grep -q "Aide-mémoire des commandes Linux (Debian 13)" "$1"; }
 existing="$(command -v "$NAME" 2>/dev/null || true)"
 if [ -n "$existing" ] && ! mine "$existing"; then
   echo "« $NAME » existe déjà ($existing)."
-  echo "Choisis un autre nom, par ex. : bash install-ref.sh memo"; exit 1
+  echo "Choisis un autre nom, par ex. : bash install-pense.sh kesako"; exit 1
 fi
 if grep -Eq "^[[:space:]]*(alias[[:space:]]+$NAME=|(function[[:space:]]+)?$NAME[[:space:]]*\(\))" "$HOME/.bashrc" 2>/dev/null; then
   echo "« $NAME » est déjà un alias ou une fonction dans ~/.bashrc."
-  echo "Supprime ces lignes de ~/.bashrc, ou choisis un autre nom : bash install-ref.sh memo"; exit 1
+  echo "Supprime ces lignes de ~/.bashrc, ou choisis un autre nom : bash install-pense.sh kesako"; exit 1
 fi
 
 mkdir -p "$BIN"
-# Une ancienne version installée sous un autre nom ? on la retire
+# Une ancienne version installée sous un autre nom (dont « ref ») ? on la retire
 for f in "$BIN"/*; do
-  [ "$f" != "$BIN/$NAME" ] && mine "$f" && ! grep -q "__FICHES_END__" "$f" && rm -f "$f" && echo "Ancienne version retirée : $f"
+  [ "$f" != "$BIN/$NAME" ] && mine "$f" && ! grep -qx "__FICHES_END__" "$f" && rm -f "$f" && echo "Ancienne version retirée : $f"
 done
 
+# État d'avant, pour le résumé (fiches et pannes de pense, sinon celles de l'ancien « ref »)
+OLD=""; OLDD="$DATA"; OLDPD="$PANNES"
+[ -d "$OLDD" ] || OLDD="$SHARE/ref-data"
+[ -d "$OLDPD" ] || OLDPD="$SHARE/ref-pannes"
+[ -d "$OLDD" ] && OLD=$(cd "$OLDD" && find . -maxdepth 1 -type f -exec md5sum {} + 2>/dev/null)
+OLDP=$(find "$OLDPD" -maxdepth 1 -type f 2>/dev/null | wc -l)
+
+# 0. Ancien nom « ref » : les notes déménagent, le reste est retiré
+if [ -d "$SHARE/ref-notes" ]; then
+  mkdir -p "$NOTES"
+  for f in "$SHARE/ref-notes"/*; do
+    [ -f "$f" ] && [ ! -e "$NOTES/${f##*/}" ] && mv "$f" "$NOTES/"
+  done
+  rmdir "$SHARE/ref-notes" 2>/dev/null || true
+  FROM_REF=1
+fi
+[ -d "$SHARE/ref-data" ] && FROM_REF=1
+rm -rf "$SHARE/ref-data" "$SHARE/ref-pannes" "$HOME/.cache/ref-update.sh"
+
 # 1. Le script
-cat > "$BIN/$NAME" <<'__REF_SH_END__'
+cat > "$BIN/$NAME" <<'__PENSE_SH_END__'
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
 #  Aide-mémoire des commandes Linux (Debian 13)
-#  Fiches : ~/.local/share/ref-data (un fichier par commande)
-#  Notes perso : ~/.local/share/ref-notes (gardées aux mises à jour)
-#  Le nom de la commande vient du nom de ce fichier : renomme-la avec
-#  « --rename nouveau_nom ».
+#  pense : fiches, dépannage et quiz.  https://github.com/Dutchki/pense
+#  Installé avec l'installeur : fiches dans ~/.local/share/pense-data,
+#    et la commande se renomme avec « --rename nouveau_nom ».
+#  Installé avec apt (paquet pense) : fiches dans /usr/share/pense.
+#  Notes perso : ~/.local/share/pense-notes (gardées aux mises à jour)
 # ------------------------------------------------------------------
-DATA="${REF_DATA:-$HOME/.local/share/ref-data}"
-NOTES="${REF_NOTES:-$HOME/.local/share/ref-notes}"
-PANNES="${REF_PANNES:-$HOME/.local/share/ref-pannes}"
-WEB="https://dutchki.github.io/linux-ref/"
-URL="${REF_URL:-https://raw.githubusercontent.com/Dutchki/linux-ref/main/install-ref.sh}"
-VERSION="02d25f3"
+MODE="user"          # user (installeur) ou apt (paquet) : fixé à la fabrication
+VERSION="89d5103"
+if [ "$MODE" = apt ]; then
+  DATA="${PENSE_DATA:-/usr/share/pense/fiches}"
+  PANNES="${PENSE_PANNES:-/usr/share/pense/pannes}"
+else
+  DATA="${PENSE_DATA:-$HOME/.local/share/pense-data}"
+  PANNES="${PENSE_PANNES:-$HOME/.local/share/pense-pannes}"
+fi
+NOTES="${PENSE_NOTES:-$HOME/.local/share/pense-notes}"
+WEB="https://dutchki.github.io/pense/"
+URL="${PENSE_URL:-https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh}"
+OPTS="-e -o -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall"
 SELF="$(readlink -f "$0")"
 ME="$(basename "$0")"
+if [ "$MODE" = apt ]; then UPD="sudo apt update && sudo apt upgrade"; else UPD="$ME --update"; fi
+
+# Les notes de l'ancienne version (qui s'appelait « ref ») : copiées une fois
+if [ ! -e "$NOTES" ] && [ -d "$HOME/.local/share/ref-notes" ] && [ -z "${PENSE_NOTES:-}" ]; then
+  cp -r "$HOME/.local/share/ref-notes" "$NOTES" 2>/dev/null || true
+fi
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   B=$'\e[1m'; N=$'\e[0m'; D=$'\e[2m'; T=$'\e[1;38;5;161m'
@@ -188,7 +229,7 @@ note_only() {
   printf '\n  %sModifier : %s -n %s%s\n\n' "$D" "$ME" "$1" "$N"
 }
 
-# ---------- Pannes connues (ref -d) ----------
+# ---------- Pannes connues (pense -d) ----------
 panne_files() { find "$PANNES" -maxdepth 1 -type f 2>/dev/null | sort; }
 
 # Les pannes dont la section @@fiches cite cette fiche
@@ -236,7 +277,7 @@ diagnose() {
   local q="$1" card f
   local -a pf hits=()
   mapfile -t pf < <(panne_files)
-  [ ${#pf[@]} -eq 0 ] && die "Aucune panne installée : $PANNES (fais $ME --update)"
+  [ ${#pf[@]} -eq 0 ] && die "Aucune panne installée : $PANNES (mets à jour : $UPD)"
   [ -z "$q" ] && { list_pannes; return; }
   # Un nom de fiche tout seul : les pannes de cette commande
   if card=$(resolve "$q"); then mapfile -t hits < <(pannes_of "$(basename "$card")"); fi
@@ -325,7 +366,7 @@ show_base() {
   local np; np=$(pannes_of "$n" | wc -l)
   [ "$np" -gt 0 ] && printf '\n  %sErreurs fréquentes :%s %d connue%s → %s -d %s\n' "$W" "$N" "$np" "$([ "$np" -gt 1 ] && echo s)" "$ME" "$n"
   local m=""; has_man "$n" && m="  ·  man $n"
-  foot "$f" "Plus : $ME -ex $n (exemples)  ·  $ME -op $n (options)$m"
+  foot "$f" "Plus : $ME -e $n (exemples)  ·  $ME -o $n (options)$m"
 }
 
 show_ex() {
@@ -474,7 +515,7 @@ search() {
 
 # Quiz : « que fait cette option ? » et « quelle commande correspond à cette description ? »
 quiz() {
-  local filt="$1" pool in="${REF_QUIZ_IN:-/dev/tty}"
+  local filt="$1" pool in="${PENSE_QUIZ_IN:-/dev/tty}"
   local -a files; mapfile -t files < <(cards)
   [ ${#files[@]} -eq 0 ] && die "Aucune fiche installée : $DATA"
   if [ -n "$filt" ]; then
@@ -571,30 +612,45 @@ EOF
 }
 
 version() {
-  local v="$VERSION"
-  case "$v" in __REF_*) v="dev" ;; esac
+  local v="$VERSION" how="l'installeur, dans ton dossier ($SELF)"
+  case "$v" in __PENSE_*) v="dev" ;; esac
+  [ "$MODE" = apt ] && how="apt, paquet pense $(dpkg-query -W -f='${Version}' pense 2>/dev/null)"
   echo "$ME · aide-mémoire Linux · version $v · $(cards | wc -l) fiches"
+  echo "Installé avec : $how"
   echo "Fiches : $DATA"
   echo "Pannes connues : $(panne_files | wc -l) ($PANNES)"
   echo "Notes perso : $NOTES"
   echo "Version web : $WEB"
 }
 
-setup() {
-  local name="${1:-$ME}" rc="$HOME/.bashrc"
-  touch "$rc"
-  sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$rc"
-  cat >> "$rc" <<EOF
-# >>> ref-block >>>
-# Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main
-case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
-_ref_tool_complete() { COMPREPLY=(\$(compgen -W "-ex -op -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall \$(ls "\$HOME/.local/share/ref-data" 2>/dev/null; ls "\$HOME/.local/share/ref-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
-complete -F _ref_tool_complete $name
-# <<< ref-block <<<
+# Complétion avec Tab : options, noms des fiches et des notes perso
+completion() {
+  cat <<EOF
+_pense_complete() { COMPREPLY=(\$(compgen -W "$OPTS \$(ls "$DATA" 2>/dev/null; ls "\$HOME/.local/share/pense-notes" 2>/dev/null)" -- "\${COMP_WORDS[COMP_CWORD]}")); }
+complete -F _pense_complete ${1:-$ME}
 EOF
 }
 
+# Avec apt, ces actions passent par apt : on explique quoi faire
+par_apt() { echo "$ME est installé avec apt (paquet pense)."; echo "$*"; exit 0; }
+
+# Installeur seulement : PATH + complétion dans ~/.bashrc (l'ancien bloc « ref » est retiré)
+setup() {
+  [ "$MODE" = apt ] && return 0
+  local name="${1:-$ME}" rc="$HOME/.bashrc"
+  touch "$rc"
+  sed -i -e '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' -e '/^# >>> pense-block >>>$/,/^# <<< pense-block <<<$/d' "$rc"
+  { echo "# >>> pense-block >>>"
+    echo "# Aide-mémoire « $name » : bloc géré automatiquement, ne pas modifier à la main"
+    echo 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
+    completion "$name"
+    echo "# <<< pense-block <<<"
+  } >> "$rc"
+}
+
 rename_cmd() {
+  [ "$MODE" = apt ] && par_apt "Avec apt, la commande garde son nom. Pour l'appeler autrement, ajoute un alias :
+  echo \"alias ${1:-kesako}='pense'\" >> ~/.bashrc   puis   source ~/.bashrc"
   local new="$1" dir; dir=$(dirname "$SELF")
   [ -z "$new" ] && die "Usage : $ME --rename nouveau_nom"
   [[ "$new" =~ ^[A-Za-z0-9_-]+$ ]] || die "Nom invalide : lettres, chiffres, - et _ seulement."
@@ -612,7 +668,8 @@ rename_cmd() {
 }
 
 update() {
-  local cache="$HOME/.cache/ref-update.sh" tmp
+  [ "$MODE" = apt ] && par_apt "Il se met à jour avec le reste du système :  sudo apt update && sudo apt upgrade"
+  local cache="$HOME/.cache/pense-update.sh" tmp
   mkdir -p "$HOME/.cache"; tmp="$cache.new"
   echo "Téléchargement de la dernière version…"
   if command -v wget >/dev/null; then wget -q -O "$tmp" "$URL"
@@ -630,8 +687,10 @@ update() {
 }
 
 uninstall() {
-  rm -f "$SELF"; rm -rf "$DATA" "$PANNES"
-  sed -i '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
+  [ "$MODE" = apt ] && par_apt "Pour le désinstaller :  sudo apt remove pense
+Tes notes restent dans $NOTES."
+  rm -f "$SELF" "$HOME/.cache/pense-update.sh"; rm -rf "$DATA" "$PANNES"
+  sed -i -e '/^# >>> pense-block >>>$/,/^# <<< pense-block <<<$/d' -e '/^# >>> ref-block >>>$/,/^# <<< ref-block <<<$/d' "$HOME/.bashrc"
   echo "Aide-mémoire désinstallé."
   [ -d "$NOTES" ] && echo "Tes notes personnelles sont gardées dans $NOTES (supprime ce dossier si tu n'en veux plus)."
   return 0
@@ -644,8 +703,8 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
 
   ${O}$ME${N}                   toutes les fiches, par thème
   ${O}$ME <commande>${N}        explication, options essentielles et exemples
-  ${O}$ME -ex <commande>${N}    plus d'exemples
-  ${O}$ME -op <commande>${N}    toutes les options utiles
+  ${O}$ME -e <commande>${N}     plus d'exemples
+  ${O}$ME -o <commande>${N}     toutes les options utiles
   ${O}$ME -a <commande>${N}     tout d'un coup
   ${O}$ME -s <mots>${N}         chercher dans toutes les fiches, accents facultatifs (ex. : $ME -s mot de passe)
   ${O}$ME -t${N}                les thèmes, avec leur numéro
@@ -654,10 +713,16 @@ ${T}$ME${N} : aide-mémoire des commandes Linux
   ${O}$ME -d "message"${N}      dépannage : colle un message d'erreur, obtiens la cause et quoi faire
   ${O}$ME -d${N}                les pannes connues ($ME -d <commande> : celles d'une commande)
   ${O}$ME -n <commande>${N}     écrire tes propres notes, affichées sous la fiche ($ME -n seul : la liste)
-  ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)
-  ${O}$ME --version${N}         version installée
-  ${O}$ME --rename <nom>${N}    renommer la commande (ex. : $ME --rename aide)
-  ${O}$ME --uninstall${N}       tout désinstaller (tes notes sont gardées)
+$(if [ "$MODE" = apt ]; then
+  echo "  ${O}$ME --version${N}         version installée"
+  echo "  Installé avec apt : mise à jour avec ${B}sudo apt update && sudo apt upgrade${N},"
+  echo "  désinstallation avec ${B}sudo apt remove pense${N} (tes notes sont gardées)."
+else
+  echo "  ${O}$ME --update${N}          mettre à jour (nouvelles fiches, corrections)"
+  echo "  ${O}$ME --version${N}         version installée"
+  echo "  ${O}$ME --rename <nom>${N}    renommer la commande (ex. : $ME --rename kesako)"
+  echo "  ${O}$ME --uninstall${N}       tout désinstaller (tes notes sont gardées)"
+fi)
 
   Astuce : la touche Tab complète les noms de commandes.
   Sur ton téléphone : $WEB
@@ -675,8 +740,8 @@ main() {
     "")             list_all ;;
     -l|--list)      list_all "${*:2}" ;;
     -t|--themes)    themes ;;
-    -ex|--ex)       show_ex "$2" ;;
-    -op|--op)       show_op "$2" ;;
+    -e|--exemples|-ex|--ex)  show_ex "$2" ;;    # -ex, -op : anciens noms, toujours acceptés
+    -o|--options|-op|--op)   show_op "$2" ;;
     -a|--all)       show_all "$2" ;;
     -s|--search)    search "${*:2}" ;;
     -d|--debug)     diagnose "${*:2}" ;;
@@ -692,16 +757,15 @@ case "$1" in
   -n|--note)      edit_note "$2" ;;
   --rename)       rename_cmd "$2" ;;
   --setup)        setup "$2" ;;
+  --completion)   completion "$2" ;;
   --update)       update ;;
   --uninstall)    uninstall ;;
   *)              main "$@" | pager ;;
 esac
-__REF_SH_END__
+__PENSE_SH_END__
 chmod 755 "$BIN/$NAME"
 
-# 2. Les fiches (un fichier par commande) ; on note l'état d'avant pour le résumé
-OLD=""
-[ -d "$DATA" ] && OLD=$(cd "$DATA" && find . -maxdepth 1 -type f -exec md5sum {} + 2>/dev/null)
+# 2. Les fiches (un fichier par commande)
 rm -rf "$DATA"; mkdir -p "$DATA"
 awk -v d="$DATA" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__FICHES_END__'
 ===== addgroup
@@ -1950,7 +2014,7 @@ commit -m "message" :: enregistrer une version
 push · pull :: envoyer sur GitHub · récupérer
 log --oneline :: l'historique, en bref
 @@exemple
-git clone https://github.com/Dutchki/linux-ref.git :: télécharger un dépôt
+git clone https://github.com/Dutchki/pense.git :: télécharger un dépôt
 git pull && git add . && git commit -m "Ajout du journal" && git push :: le cycle de tous les jours
 @@ex
 git config --global user.name "Kamel" :: ton nom dans les commits (une seule fois)
@@ -4551,8 +4615,7 @@ tar, gzip
 
 __FICHES_END__
 
-# 2 bis. Les pannes connues (ref -d)
-OLDP=$(find "$PANNES" -maxdepth 1 -type f 2>/dev/null | wc -l)
+# 2 bis. Les pannes connues (pense -d)
 rm -rf "$PANNES"; mkdir -p "$PANNES"
 awk -v d="$PANNES" '/^===== /{if(f)close(f); f=d "/" $2; next} f{print > f}' <<'__PANNES_END__'
 ===== adresse-utilisee
@@ -5241,7 +5304,7 @@ vim, sudo
 
 __PANNES_END__
 
-# 3. Les noms alternatifs (ex. : ref pgrep -> fiche pkill)
+# 3. Les noms alternatifs (ex. : pense pgrep -> fiche pkill)
 while read -r a t; do
   [ -n "$a" ] && [ -f "$DATA/$t" ] && [ ! -e "$DATA/$a" ] && ln -s "$t" "$DATA/$a"
 done <<'__ALIAS_END__'
@@ -5392,7 +5455,7 @@ wireshark tcpdump
 zcat gzip
 __ALIAS_END__
 
-# 4. PATH + complétion avec Tab dans ~/.bashrc
+# 4. PATH + complétion avec Tab dans ~/.bashrc (remplace aussi l'ancien bloc de « ref »)
 "$BIN/$NAME" --setup "$NAME"
 
 # 5. Résumé
@@ -5415,5 +5478,19 @@ if [ -n "$OLD" ]; then
 else
   echo "Installé : $nb fiches. Commande : $NAME"
   echo "Active-la maintenant avec :  source ~/.bashrc"
-  echo "Puis essaie :  $NAME      $NAME ls      $NAME -ex tar      $NAME -h"
+  echo "Puis essaie :  $NAME      $NAME ls      $NAME -e tar      $NAME -h"
+fi
+if [ -n "$FROM_REF" ]; then
+  echo
+  if [ "$NAME" = pense ]; then
+    echo "Nouveau nom : « ref » s'appelle maintenant « pense »."
+    echo "Pour l'utiliser tout de suite :  source ~/.bashrc   (tu préfères l'ancien nom ? pense --rename ref)"
+  else
+    echo "L'outil s'appelle maintenant « pense » ; ta commande garde son nom : $NAME."
+  fi
+  echo "Tes notes sont gardées."
+  echo "Nouvelles options : $NAME -e (exemples) et $NAME -o (options) ; -ex et -op marchent encore."
+fi
+if [ "$NAME" = pense ] && [ -x /usr/bin/pense ]; then
+  echo "Note : pense est aussi installé avec apt ; c'est celui de ton dossier (~/.local/bin) qui passe en premier."
 fi

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Vérifie les fiches et l'installation dans un dossier temporaire
-# (ne touche pas à ton vrai ~/.bashrc).  Usage :  bash tests/test.sh
+# Vérifie les fiches, l'installeur, la migration depuis « ref » et le paquet
+# apt, dans des dossiers temporaires (ne touche pas à ton vrai ~/.bashrc).
+# Usage :  bash tests/test.sh
 set -u
 cd "$(dirname "$0")/.."
 fail=0
@@ -23,7 +24,7 @@ while read -r a t; do
   [ -f "fiches/$a" ] && ko "alias.txt : « $a » est déjà une vraie fiche"
 done < alias.txt
 
-# 1 bis. Format des pannes (ref -d)
+# 1 bis. Format des pannes (pense -d)
 for f in pannes/*; do
   n=$(basename "$f")
   for s in motif cause solution fiches; do grep -q "^@@$s\$" "$f" || ko "panne $n : pas de @@$s"; done
@@ -36,43 +37,47 @@ done
 
 # 2. Installation dans un faux HOME
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-bash build.sh "$T/install-ref.sh" >/dev/null || ko "build.sh"
-bash -n "$T/install-ref.sh" || ko "syntaxe de install-ref.sh"
+bash build.sh "$T/install-pense.sh" >/dev/null || ko "build.sh"
+bash -n "$T/install-pense.sh" || ko "syntaxe de install-pense.sh"
 touch "$T/.bashrc"
-HOME="$T" bash "$T/install-ref.sh" </dev/null >/dev/null || ko "installation"
-R="$T/.local/bin/ref"
+HOME="$T" bash "$T/install-pense.sh" </dev/null >/dev/null || ko "installation"
+R="$T/.local/bin/pense"
 [ -x "$R" ] || { ko "commande non installée"; exit 1; }
 
-# 3. Chaque fiche, dans chaque mode, sans erreur
-for n in $(ls "$T/.local/share/ref-data"); do
-  for m in "" -ex -op -a; do
+# 3. Chaque fiche, dans chaque mode, sans erreur (-ex et -op : anciens noms de -e et -o)
+for n in $(ls "$T/.local/share/pense-data"); do
+  for m in "" -e -o -a; do
     err=$(HOME="$T" "$R" $m "$n" 2>&1 >/dev/null)
-    [ -n "$err" ] && ko "ref $m $n : $err"
+    [ -n "$err" ] && ko "pense $m $n : $err"
   done
 done
+HOME="$T" "$R" -ex tar | grep -q 'Exemples' || ko "ancien nom -ex"
+HOME="$T" "$R" -op find | grep -q 'Autres options' || ko "ancien nom -op"
 [ "$(HOME="$T" "$R" | grep -c '^  ')" -eq "$(ls fiches | wc -l)" ] || ko "liste incomplète"
 HOME="$T" "$R" -s port | grep -q ss || ko "recherche"
 HOME="$T" "$R" -s redemarrer | grep -q shutdown || ko "recherche sans accents"
 HOME="$T" "$R" -s mot de passe | grep -q passwd || ko "recherche de plusieurs mots"
 
-# 4. Thèmes, version
+# 4. Thèmes, version, complétion avec Tab
 [ "$(HOME="$T" "$R" -t | grep -Ec 'fiches?$')" -eq "$(grep -h -A1 '^@@cat$' fiches/* | grep -v '^@@cat$\|^--$' | sort -u | wc -l)" ] || ko "liste des thèmes"
 HOME="$T" "$R" -l reseau | grep -q '^  ping ' || ko "filtre par thème (mot sans accent)"
 HOME="$T" "$R" -l 16 | grep -q '^  ufw ' || ko "filtre par thème (numéro)"
 HOME="$T" "$R" --version | grep -Eq 'version [0-9a-f]{7}' || ko "numéro de version"
+c=$(HOME="$T" bash -c 'source "$HOME/.bashrc"; COMP_WORDS=(pense chm); COMP_CWORD=1; _pense_complete; echo "${COMPREPLY[*]}"')
+[ "$c" = chmod ] || ko "complétion avec Tab : « $c »"
 
 # 5. Quiz (réponses lues dans un fichier au lieu du clavier)
 printf '\no\n\nn\nq\n' > "$T/reponses"
-q=$(HOME="$T" REF_QUIZ_IN="$T/reponses" "$R" -q droits 2>&1)
+q=$(HOME="$T" PENSE_QUIZ_IN="$T/reponses" "$R" -q droits 2>&1)
 echo "$q" | grep -q 'Score : 1 / 2' || ko "quiz : $q"
 
 # 6. Notes perso (éditeur remplacé par un script)
 printf '#!/bin/bash\necho "Ma note de test :: explication" >> "$1"\n' > "$T/editeur"; chmod +x "$T/editeur"
 HOME="$T" EDITOR="$T/editeur" "$R" -n pgrep >/dev/null || ko "création de note"
-[ -f "$T/.local/share/ref-notes/pkill" ] || ko "note rangée sous le vrai nom de la fiche"
+[ -f "$T/.local/share/pense-notes/pkill" ] || ko "note rangée sous le vrai nom de la fiche"
 HOME="$T" "$R" pkill | grep -q 'Ma note de test' || ko "note affichée sous la fiche"
 HOME="$T" EDITOR="$T/editeur" "$R" -n perso >/dev/null && HOME="$T" "$R" perso | grep -q 'ta fiche perso' || ko "fiche perso"
-HOME="$T" EDITOR=true "$R" -n vide >/dev/null; [ -e "$T/.local/share/ref-notes/vide" ] && ko "note vide gardée"
+HOME="$T" EDITOR=true "$R" -n vide >/dev/null; [ -e "$T/.local/share/pense-notes/vide" ] && ko "note vide gardée"
 
 # 6 bis. Dépannage
 d=$(HOME="$T" "$R" -d "admin@192.168.50.23: Permission denied (publickey).")
@@ -90,11 +95,11 @@ for p in $(ls pannes); do
 done
 
 # 7. Mise à jour : résumé des nouveautés
-rm "$T/.local/share/ref-data/ls"; echo "modif" >> "$T/.local/share/ref-data/cd"
-u=$(HOME="$T" bash "$T/install-ref.sh" </dev/null 2>&1)
+rm "$T/.local/share/pense-data/ls"; echo "modif" >> "$T/.local/share/pense-data/cd"
+u=$(HOME="$T" bash "$T/install-pense.sh" </dev/null 2>&1)
 echo "$u" | grep -q 'Nouvelles fiches (1) : ls' || ko "résumé : fiche ajoutée"
 echo "$u" | grep -q 'Fiches enrichies (1) : cd' || ko "résumé : fiche modifiée"
-[ -f "$T/.local/share/ref-notes/pkill" ] || ko "notes perdues à la mise à jour"
+[ -f "$T/.local/share/pense-notes/pkill" ] || ko "notes perdues à la mise à jour"
 
 # 8. Renommage et désinstallation
 HOME="$T" "$R" --rename ls >/dev/null 2>&1 && ko "renommage en « ls » accepté"
@@ -102,7 +107,53 @@ HOME="$T" "$R" --rename aidetest >/dev/null || ko "renommage"
 [ -x "$T/.local/bin/aidetest" ] || ko "commande renommée absente"
 grep -q 'aidetest$' "$T/.bashrc" || ko "complétion non mise à jour"
 HOME="$T" "$T/.local/bin/aidetest" --uninstall >/dev/null || ko "désinstallation"
-grep -q 'ref-block' "$T/.bashrc" && ko "bloc ~/.bashrc non retiré"
+grep -q 'pense-block' "$T/.bashrc" && ko "bloc ~/.bashrc non retiré"
+
+# 9. Migration : l'ancienne version s'appelait « ref ». « ref --update » télécharge
+#    install-ref.sh (même contenu) et le lance avec le nom « ref ».
+M="$T/migr"; mkdir -p "$M/.local/bin" "$M/.local/share/ref-data" "$M/.local/share/ref-pannes" "$M/.local/share/ref-notes"
+if git cat-file -e c8369de:install-ref.sh 2>/dev/null; then
+  : > "$M/.bashrc"; git show c8369de:install-ref.sh > "$M/ancien.sh"
+  HOME="$M" bash "$M/ancien.sh" </dev/null >/dev/null 2>&1 || ko "migration : ancienne version non installée"
+else   # sans l'historique git : une imitation de l'ancienne version
+  printf '#!/usr/bin/env bash\n# ---\n#  Aide-mémoire des commandes Linux (Debian 13)\nDATA="$HOME/.local/share/ref-data"\n' > "$M/.local/bin/ref"
+  chmod +x "$M/.local/bin/ref"; echo "x" > "$M/.local/share/ref-data/ls"
+  printf '# >>> ref-block >>>\ncomplete -F _ref_tool_complete ref\n# <<< ref-block <<<\n' > "$M/.bashrc"
+fi
+echo "Ma vieille note :: gardée" > "$M/.local/share/ref-notes/chmod"
+u=$(HOME="$M" bash build.sh "$M/install-ref.sh" >/dev/null && HOME="$M" bash "$M/install-ref.sh" ref </dev/null 2>&1)
+echo "$u" | grep -q "s'appelle maintenant « pense »" || ko "migration : message du nouveau nom"
+[ -x "$M/.local/bin/pense" ] || ko "migration : pense non installé"
+[ -e "$M/.local/bin/ref" ] && ko "migration : l'ancienne commande ref est restée"
+[ -d "$M/.local/share/ref-data" ] && ko "migration : ref-data est resté"
+grep -q 'gardée' "$M/.local/share/pense-notes/chmod" 2>/dev/null || ko "migration : notes perdues"
+HOME="$M" "$M/.local/bin/pense" chmod | grep -q 'Ma vieille note' || ko "migration : note pas affichée"
+grep -q 'ref-block' "$M/.bashrc" && ko "migration : ancien bloc ~/.bashrc resté"
+grep -q 'complete -F _pense_complete pense' "$M/.bashrc" || ko "migration : complétion de pense absente"
+# Quelqu'un qui choisit le nom « ref » pour la nouvelle version le garde
+HOME="$M" "$M/.local/bin/pense" --rename ref >/dev/null || ko "renommage en ref"
+HOME="$M" bash "$M/install-ref.sh" ref </dev/null >/dev/null 2>&1
+[ -x "$M/.local/bin/ref" ] && [ ! -e "$M/.local/bin/pense" ] || ko "le nom « ref » choisi exprès n'est pas gardé"
+
+# 10. Paquet Debian (apt) : fabriqué puis lancé depuis un dossier extrait
+if command -v dpkg-deb >/dev/null; then
+  PENSE_DEBVER=2026.01.01.0000 bash paquet/build-deb.sh "$T/deb" >/dev/null || ko "paquet/build-deb.sh"
+  D="$T/deb/pense_2026.01.01.0000_all.deb"
+  [ "$(dpkg-deb -f "$D" Package)" = pense ] || ko "paquet : nom"
+  dpkg-deb -x "$D" "$T/racine" || ko "paquet : extraction"
+  X="$T/racine/usr/share/pense"
+  [ "$(find "$X/fiches" -type f | wc -l)" -eq "$(ls fiches | wc -l)" ] || ko "paquet : fiches manquantes"
+  [ "$(readlink "$X/fiches/pgrep")" = pkill ] || ko "paquet : noms alternatifs (liens)"
+  P() { HOME="$T/h" PENSE_DATA="$X/fiches" PENSE_PANNES="$X/pannes" "$T/racine/usr/bin/pense" "$@"; }
+  P chmod | grep -q 'Options essentielles' || ko "paquet : fiche"
+  P -d publickey | grep -q 'ssh-publickey' || ko "paquet : dépannage"
+  P --update | grep -q 'sudo apt upgrade' || ko "paquet : --update doit renvoyer vers apt"
+  P -h | grep -q 'sudo apt remove pense' || ko "paquet : aide"
+  grep -q '/usr/share/pense/fiches' "$T/racine/usr/share/bash-completion/completions/pense" || ko "paquet : complétion"
+  [ -s "$T/racine/usr/share/man/man1/pense.1.gz" ] || ko "paquet : page de manuel"
+else
+  echo "(dpkg-deb absent : paquet non testé)"
+fi
 
 [ $fail = 0 ] && echo "Tous les tests sont OK ($(ls fiches | wc -l) fiches)."
 exit $fail

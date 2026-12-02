@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ref · aide-mémoire Linux</title>
+<title>pense · aide-mémoire Linux</title>
 <meta name="description" content="Fiches de commandes Linux en français (Debian 13) : options, exemples, dépannage des erreurs et quiz de révision.">
 <meta name="theme-color" content="#E9EEF5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1A2B" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ref">
+<meta name="apple-mobile-web-app-title" content="pense">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -213,7 +213,7 @@ nav.tabs a[aria-current="page"] { color: var(--ink); border-top-color: var(--red
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/" aria-label="ref, accueil">ref</a>
+  <a class="brand" href="#/" aria-label="pense, accueil">pense</a>
   <form class="search" role="search" onsubmit="return false">
     <label class="visually-hidden" for="q">Chercher une commande</label>
     <input id="q" type="search" placeholder="Chercher : chmod, port, mot de passe…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -301,9 +301,11 @@ function home() {
     <p class="meta">${plural(NAMES.length, 'fiche')} et ${plural(Object.keys(DB.pannes).length, 'panne')} connues, mises à jour le ${esc(when)}.</p>
     <article class="fiche">
       <header><h1 class="msg">Dans ton terminal</h1></header>
-      <p class="text">Les mêmes fiches, avec la commande <code>ref</code>. Pour l'installer sur une machine Debian :</p>
-      <div class="cmd">${cmdBtn(DB.install)}</div>
-      <p class="note">Puis <code>source ~/.bashrc</code>, et essaie <code>ref chmod</code>. Le code est sur <a href="${esc(DB.repo)}">GitHub</a>.</p>
+      <p class="text">Les mêmes fiches, avec la commande <code>pense</code>. Sur ta machine Debian, avec apt : pour tous les comptes, et les mises à jour arrivent avec le système.</p>
+      ${steps(DB.apt)}
+      <p class="text">Sans être root, juste pour ton compte :</p>
+      ${steps([DB.install + ' :: puis source ~/.bashrc ; mise à jour : pense --update'])}
+      <p class="note">Ensuite, essaie <code>pense chmod</code>. Le code est sur <a href="${esc(DB.repo)}">GitHub</a>.</p>
     </article>`;
 }
 
@@ -329,9 +331,9 @@ function cardView(name) {
   if (c.op.length) h += `<details><summary>Autres options</summary>${defs(c.op)}</details>`;
   if (errs.length) h += `<h2>Erreurs fréquentes</h2><div class="err-list">${errs.map(id => `<a href="#/panne/${id}">${esc(DB.pannes[id].motifs[0])}</a>`).join('')}</div>`;
   if (c.voir) h += `<p class="links">Voir aussi : ${voirLinks(c.voir)}</p>`;
-  h += `<p class="foot">Dans le terminal : <code>ref ${esc(n)}</code>, puis <code>-ex</code> ou <code>-op</code> pour plus de détails. Thème : <a href="#/theme/${c.cat}">${esc(DB.themes[c.cat])}</a>.</p></article>`;
+  h += `<p class="foot">Dans le terminal : <code>pense ${esc(n)}</code>, puis <code>-e</code> (exemples) ou <code>-o</code> (options) pour plus de détails. Thème : <a href="#/theme/${c.cat}">${esc(DB.themes[c.cat])}</a>.</p></article>`;
   app.innerHTML = h;
-  document.title = n + ' · ref';
+  document.title = n + ' · pense';
 }
 
 function notFound(msg, q) {
@@ -434,7 +436,7 @@ function panneBlock(id, full) {
     <p class="cause"><strong>Cause :</strong> ${esc(p.cause)}</p>
     <h2>À faire</h2>${steps(p.sol, true)}
     <p class="links">Fiches : ${p.fiches.map(f => cardLink(resolve(f) || f, f)).join(' ')}</p>
-    ${full ? `<p class="foot">Dans le terminal : <code>ref -d "message"</code>. <a href="#/depannage">Toutes les pannes connues</a></p>` : ''}
+    ${full ? `<p class="foot">Dans le terminal : <code>pense -d "message"</code>. <a href="#/depannage">Toutes les pannes connues</a></p>` : ''}
   </article>`;
 }
 function depannageView(q) {
@@ -473,7 +475,7 @@ function pannesList() {
 function panneView(id) {
   if (!DB.pannes[id]) return notFound('Cette panne n\'existe pas.');
   app.innerHTML = panneBlock(id, true);
-  document.title = DB.pannes[id].motifs[0] + ' · ref';
+  document.title = DB.pannes[id].motifs[0] + ' · pense';
 }
 
 /* Quiz : « que fait cette option ? », « quelle commande ? », « que veut dire cette erreur ? » */
@@ -504,7 +506,7 @@ function buildPool(theme) {
 }
 function quizView() {
   const nums = Object.keys(DB.themes).sort();
-  const saved = getStore('ref.quiz.theme') || '';
+  const saved = getStore('pense.quiz.theme') || '';
   app.innerHTML = `<article class="fiche"><header><h1 class="msg">Quiz</h1><p class="lead">Des questions tirées des fiches. Réponds dans ta tête, puis regarde la réponse.</p></header>
       <label for="qt" class="text" style="display:block;margin-top:.75rem">Thème</label>
       <select id="qt"><option value="">Tous les thèmes</option>${nums.map(k => `<option value="${k}"${k === saved ? ' selected' : ''}>${k} ${esc(DB.themes[k])}</option>`).join('')}</select>
@@ -512,7 +514,7 @@ function quizView() {
     </article>`;
   document.getElementById('go').onclick = () => {
     const t = document.getElementById('qt').value;
-    setStore('ref.quiz.theme', t);
+    setStore('pense.quiz.theme', t);
     Object.assign(quiz, { pool: buildPool(t), i: 0, ok: 0, total: 0, miss: [], shown: false, theme: t });
     question();
   };
@@ -559,7 +561,7 @@ function route() {
   const view = i < 0 ? h : h.slice(0, i);
   let arg = i < 0 ? '' : h.slice(i + 1);
   try { arg = decodeURIComponent(arg); } catch (e) {}
-  document.title = 'ref · aide-mémoire Linux';
+  document.title = 'pense · aide-mémoire Linux';
   if (view !== 'recherche' && document.activeElement !== qInput) qInput.value = '';
   switch (view) {
     case 'fiche': setTab('fiches'); cardView(arg); break;

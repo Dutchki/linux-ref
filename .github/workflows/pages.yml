@@ -1,11 +1,14 @@
-# Version web pour téléphone : fabriquée depuis fiches/, pannes/ et alias.txt,
-# puis publiée sur GitHub Pages à chaque modification.
-name: Version web
+# Fabrique et publie sur GitHub Pages (https://dutchki.github.io/pense/) :
+#   - la version web pour le téléphone (web/build.py)
+#   - le paquet Debian et le dépôt apt signé (paquet/build-apt.sh)
+# À activer une fois : Settings → Pages → Source : GitHub Actions.
+# Signature du dépôt apt : secret PENSE_GPG_KEY (voir le README, « Le dépôt apt »).
+name: Site et paquet apt
 
 on:
   push:
     branches: [main]
-    paths: ['fiches/**', 'pannes/**', 'alias.txt', 'web/**', '.github/workflows/pages.yml']
+    paths: ['fiches/**', 'pannes/**', 'alias.txt', 'pense.sh', 'build.sh', 'paquet/**', 'web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -23,8 +26,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fabriquer le site
+      - name: Fabriquer la version web
         run: python3 web/build.py site
+
+      - name: Fabriquer le paquet et le dépôt apt
+        env:
+          PENSE_GPG_KEY: ${{ secrets.PENSE_GPG_KEY }}
+        run: |
+          command -v apt-ftparchive >/dev/null || sudo apt-get install -y apt-utils
+          bash paquet/build-apt.sh site
+
+      - name: Vérifier que le paquet s'installe et marche
+        run: |
+          sudo apt-get install -y ./site/pense.deb
+          pense -v
+          pense chmod | grep -q 'Options essentielles'
+          pense -d "Permission denied (publickey)" | grep -q ssh-publickey
 
       - uses: actions/configure-pages@v5
 
@@ -37,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deploy
+      - id: deployment
         uses: actions/deploy-pages@v4

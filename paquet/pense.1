@@ -1,0 +1,103 @@
+.\" -*- coding: UTF-8 -*-
+.\" Page de manuel de pense : fabriquée dans le paquet par paquet/build-deb.sh
+.TH PENSE 1 "__DATE__" "pense __VERSION__" "Commandes utilisateur"
+.\" Pas de césure ni de justification : plus lisible en français
+.nh
+.ad l
+.SH NOM
+pense \- aide-mémoire des commandes Linux, en français
+.SH SYNOPSIS
+.B pense
+.RI [ commande ]
+.br
+.B pense
+.RB [ \-e | \-o | \-a ]
+.I commande
+.br
+.B pense \-s
+.I mots
+.br
+.B pense \-d
+.RI [ "message d'erreur" | commande ]
+.br
+.B pense \-q
+.RI [ thème ]
+.br
+.B pense \-n
+.RI [ commande ]
+.SH DESCRIPTION
+.B pense
+affiche des fiches courtes sur les commandes du quotidien sous Debian :
+à quoi sert la commande, ses options essentielles et des exemples prêts à copier.
+Il explique aussi les messages d'erreur courants, pose des questions de révision
+et garde tes propres notes.
+.SH OPTIONS
+.TP
+.B pense
+toutes les fiches, rangées par thème
+.TP
+.BI pense " commande"
+explication, options essentielles et exemples
+.TP
+.BI \-e " commande"
+plus d'exemples
+.TP
+.BI \-o " commande"
+toutes les options utiles
+.TP
+.BI \-a " commande"
+tout d'un coup
+.TP
+.BI \-s " mots"
+chercher dans toutes les fiches ; les accents sont facultatifs
+.TP
+.B \-t
+les thèmes, avec leur numéro
+.TP
+.BI \-l " thème"
+les fiches d'un thème : son numéro ou un mot (\fBpense \-l reseau\fR)
+.TP
+.BR \-q " [\fIthème\fR]"
+quiz de révision, sur tout ou sur un thème
+.TP
+.BI \-d " \(dqmessage\(dq"
+dépannage : la cause probable d'un message d'erreur et quoi faire.
+Seul, \fBpense \-d\fR liste les pannes connues ;
+\fBpense \-d\fR \fIcommande\fR donne celles d'une commande.
+.TP
+.BI \-n " commande"
+écrire tes propres notes, affichées sous la fiche ; sans nom, la liste de tes notes
+.TP
+.BR \-v ", " \-\-version
+version installée
+.TP
+.BR \-h ", " \-\-help
+l'aide
+.SH FICHIERS
+.TP
+.I /usr/share/pense/fiches
+les fiches, une par commande
+.TP
+.I /usr/share/pense/pannes
+les pannes connues, utilisées par \fBpense \-d\fR
+.TP
+.I ~/.local/share/pense\-notes
+tes notes personnelles, gardées aux mises à jour
+.SH EXEMPLES
+.nf
+pense chmod
+pense \-e tar
+pense \-s mot de passe
+pense \-d "Permission denied (publickey)"
+pense \-q reseau
+.fi
+.SH MISE À JOUR
+Avec le paquet apt, \fBpense\fR se met à jour avec le système :
+\fBsudo apt update && sudo apt upgrade\fR.
+.SH VOIR AUSSI
+.BR man (1),
+.BR apropos (1)
+.PP
+Version web, pour le téléphone : https://dutchki.github.io/pense/
+.br
+Code et fiches : https://github.com/Dutchki/pense
