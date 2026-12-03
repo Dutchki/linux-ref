@@ -17,7 +17,7 @@ else
   PANNES="${PENSE_PANNES:-$HOME/.local/share/pense-pannes}"
 fi
 NOTES="${PENSE_NOTES:-$HOME/.local/share/pense-notes}"
-WEB="https://dutchki.github.io/pense/"
+WEB="https://pense.aslak.fr/"
 URL="${PENSE_URL:-https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh}"
 OPTS="-e -o -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall"
 SELF="$(readlink -f "$0")"

@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // Le dépôt apt et le paquet (apt/, pense.deb, pense.sources) : jamais en cache
-  if (/\/apt\/|\.(deb|sources|asc)$/.test(url.pathname)) return;
+  if (/\/apt\/|\/install$|\.(deb|sources|asc)$/.test(url.pathname)) return;
   // La page : réseau d'abord (pour avoir les nouvelles fiches), sinon la copie en cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })

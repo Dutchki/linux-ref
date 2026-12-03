@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# ------------------------------------------------------------------
+#  Installe pense, l'aide-mémoire des commandes Linux :
+#    wget -qO- https://pense.aslak.fr/install | bash
+#
+#  - Avec apt (Debian 12+, Ubuntu 22.04+…) et sudo : ajoute le dépôt de
+#    pense et l'installe pour tous les comptes ; il se met ensuite à
+#    jour avec « sudo apt upgrade ».
+#  - Sinon : l'installe dans ton dossier, sans root (mise à jour :
+#    pense --update).
+#  - L'ancien « ref » est remplacé, tes notes sont gardées.
+#
+#  Forcer l'installation dans ton dossier :  … | bash -s -- --sans-root
+# ------------------------------------------------------------------
+set -e
+SITE="${PENSE_SITE:-https://pense.aslak.fr}"
+INSTALLEUR="${PENSE_INSTALLEUR:-https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh}"
+B=$'\e[1m'; R=$'\e[1;31m'; N=$'\e[0m'
+[ -t 1 ] || { B=""; R=""; N=""; }
+dire() { printf '%s\n' "$*"; }
+stop() { printf '%sErreur :%s %s\n' "$R" "$N" "$*" >&2; exit 1; }
+
+# Télécharge une adresse (ou copie un fichier local, pour les tests) vers un fichier
+dl() {
+  case "$1" in
+    /*) cp "$1" "$2" ;;
+    *) if command -v wget >/dev/null; then wget -q -O "$2" "$1"
+       elif command -v curl >/dev/null; then curl -fsSL -o "$2" "$1"
+       else stop "il faut wget ou curl."; fi ;;
+  esac
+}
+
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+
+# Tout est dans des fonctions : avec « wget … | bash », bash lit ainsi le script
+# en entier avant de lancer quoi que ce soit (apt ne peut pas en avaler la suite).
+
+# Dans ton dossier, sans root : l'installeur habituel (il remplace aussi l'ancien « ref »)
+sans_root() {
+  dire "Installation dans ton dossier (sans root)…"
+  dl "$INSTALLEUR" "$TMP/install-pense.sh" || stop "téléchargement impossible : $INSTALLEUR"
+  bash "$TMP/install-pense.sh" </dev/null
+  exit 0
+}
+
+main() {
+[ "${1:-}" = --sans-root ] && sans_root
+
+# apt est-il là, et assez récent pour lire la clé écrite dans pense.sources (apt 2.4+) ?
+if ! command -v apt-get >/dev/null || ! command -v dpkg >/dev/null ||
+   ! dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt 2>/dev/null)" ge 2.4~; then
+  dire "Pas d'apt récent sur cette machine."
+  sans_root
+fi
+
+# root, ou sudo qui marche ?
+if [ "$(id -u)" = 0 ]; then
+  SUDO=""
+elif command -v sudo >/dev/null; then
+  dire "Installation avec apt, pour tous les comptes : ${B}sudo${N} va demander ton mot de passe."
+  dire "(Pas de droits sudo ? Ctrl+C, puis :  wget -qO- $SITE/install | bash -s -- --sans-root)"
+  if sudo -v; then SUDO="sudo"
+  else dire "sudo refusé."; sans_root; fi
+else
+  dire "sudo n'est pas installé."
+  sans_root
+fi
+
+# 1. Le dépôt de pense dans les sources d'apt (adresse + clé qui vérifie la signature)
+dl "$SITE/pense.sources" "$TMP/pense.sources" || stop "téléchargement impossible : $SITE/pense.sources"
+grep -q '^Types: deb' "$TMP/pense.sources" && grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$TMP/pense.sources" \
+  || stop "pense.sources n'a pas le bon contenu, rien n'a été changé."
+$SUDO install -m 644 "$TMP/pense.sources" /etc/apt/sources.list.d/pense.sources
+dire "Dépôt ajouté : /etc/apt/sources.list.d/pense.sources"
+
+# 2. Les listes de paquets, puis pense
+$SUDO apt-get update -q </dev/null || stop "apt update a échoué (voir les lignes « E: » au-dessus)."
+$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y pense </dev/null
+dire ""
+dire "${B}pense est installé${N} ($(dpkg-query -W -f='${Version}' pense)). Essaie :  pense chmod   pense -d   man pense"
+dire "Mises à jour : avec le système (sudo apt update && sudo apt upgrade)."
+
+# 3. L'ancien « ref » de ce compte : notes copiées dans pense, puis retiré
+if [ -n "$SUDO" ] && grep -q 'share/ref-data' "$HOME/.local/bin/ref" 2>/dev/null; then
+  /usr/bin/pense -v >/dev/null 2>&1 || true        # copie ~/.local/share/ref-notes vers pense-notes
+  "$HOME/.local/bin/ref" --uninstall >/dev/null 2>&1 || true
+  dire "L'ancien « ref » est retiré ; tes notes sont dans ~/.local/share/pense-notes."
+fi
+# Une version installée dans le dossier passerait devant celle d'apt
+if [ -n "$SUDO" ] && [ -x "$HOME/.local/bin/pense" ]; then
+  dire "Note : pense est aussi installé dans ton dossier (~/.local/bin/pense) et passe devant celui d'apt."
+  dire "Pour n'utiliser que celui d'apt :  ~/.local/bin/pense --uninstall"
+fi
+dire "Dans ce terminal, si « pense » n'est pas trouvé :  hash -r"
+}
+
+main "$@"

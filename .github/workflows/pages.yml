@@ -1,4 +1,4 @@
-# Fabrique et publie sur GitHub Pages (https://dutchki.github.io/pense/) :
+# Fabrique et publie sur GitHub Pages (https://pense.aslak.fr/) :
 #   - la version web pour le téléphone (web/build.py)
 #   - le paquet Debian et le dépôt apt signé (paquet/build-apt.sh)
 # À activer une fois : Settings → Pages → Source : GitHub Actions.

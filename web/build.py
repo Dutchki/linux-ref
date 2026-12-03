@@ -97,9 +97,10 @@ def main():
     data = {
         'version': version, 'date': date,
         'repo': 'https://github.com/Dutchki/pense',
-        'install': 'wget -qO- https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh | bash',
+        'install': 'wget -qO- https://pense.aslak.fr/install | bash',
+        'user': 'wget -qO- https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh | bash',
         'apt': [
-            'sudo wget -O /etc/apt/sources.list.d/pense.sources https://dutchki.github.io/pense/pense.sources'
+            'sudo wget -O /etc/apt/sources.list.d/pense.sources https://pense.aslak.fr/pense.sources'
             ' :: ajoute le dépôt de pense aux sources d\'apt (son adresse et la clé qui vérifie la signature)',
             'sudo apt update :: apt relit les listes de paquets, dont celle de pense',
             'sudo apt install pense :: installe pense ; ensuite, sudo apt upgrade le tient à jour',
@@ -118,7 +119,7 @@ def main():
         sw = f.read().replace('__VERSION__', version)
     with open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8') as f:
         f.write(sw)
-    for n in ('manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.svg'):
+    for n in ('manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.svg', 'install'):
         shutil.copy(os.path.join(WEB, 'static', n), os.path.join(OUT, n))
     # GitHub Pages : servir les fichiers tels quels
     open(os.path.join(OUT, '.nojekyll'), 'w').close()

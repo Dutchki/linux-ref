@@ -80,7 +80,7 @@ cat > "$BIN/$NAME" <<'__PENSE_SH_END__'
 #  Notes perso : ~/.local/share/pense-notes (gardées aux mises à jour)
 # ------------------------------------------------------------------
 MODE="user"          # user (installeur) ou apt (paquet) : fixé à la fabrication
-VERSION="89d5103"
+VERSION="2e6dc1e"
 if [ "$MODE" = apt ]; then
   DATA="${PENSE_DATA:-/usr/share/pense/fiches}"
   PANNES="${PENSE_PANNES:-/usr/share/pense/pannes}"
@@ -89,7 +89,7 @@ else
   PANNES="${PENSE_PANNES:-$HOME/.local/share/pense-pannes}"
 fi
 NOTES="${PENSE_NOTES:-$HOME/.local/share/pense-notes}"
-WEB="https://dutchki.github.io/pense/"
+WEB="https://pense.aslak.fr/"
 URL="${PENSE_URL:-https://raw.githubusercontent.com/Dutchki/pense/main/install-pense.sh}"
 OPTS="-e -o -a -s -l -t -q -d -n -h -v --update --version --rename --uninstall"
 SELF="$(readlink -f "$0")"

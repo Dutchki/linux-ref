@@ -155,5 +155,11 @@ else
   echo "(dpkg-deb absent : paquet non testé)"
 fi
 
+# 11. Script d'installation en une ligne (wget -qO- https://pense.aslak.fr/install | bash)
+bash -n web/static/install || ko "syntaxe de web/static/install"
+I="$T/inst"; mkdir -p "$I"; touch "$I/.bashrc"
+HOME="$I" PENSE_INSTALLEUR="$T/install-pense.sh" bash web/static/install --sans-root </dev/null >/dev/null 2>&1 || ko "install --sans-root"
+[ -x "$I/.local/bin/pense" ] || ko "install --sans-root : pense non installé"
+
 [ $fail = 0 ] && echo "Tous les tests sont OK ($(ls fiches | wc -l) fiches)."
 exit $fail

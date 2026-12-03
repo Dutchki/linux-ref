@@ -17,12 +17,27 @@ et une **version web pour le téléphone**.
 
 ## Installation
 
-Deux façons, au choix.
-
-### Avec apt (tes machines, tous les comptes)
+Une seule ligne :
 
 ```bash
-sudo wget -O /etc/apt/sources.list.d/pense.sources https://dutchki.github.io/pense/pense.sources
+wget -qO- https://pense.aslak.fr/install | bash
+```
+
+`wget -qO-` télécharge le [script d'installation](web/static/install) et le donne à `bash`, qui l'exécute.
+Il choisit la bonne méthode tout seul :
+- **avec apt** (Debian 12+, Ubuntu 22.04+…) si tu as sudo : pense est installé pour tous les comptes
+  et se met à jour avec le système ;
+- **sinon, dans ton dossier**, sans root ;
+- s'il trouve l'ancien `ref`, il le remplace, en gardant tes notes.
+
+Pour forcer l'installation dans ton dossier : `wget -qO- https://pense.aslak.fr/install | bash -s -- --sans-root`.
+
+Le détail des deux méthodes, si tu préfères le faire à la main :
+
+### Avec apt, pas à pas (tes machines, tous les comptes)
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/pense.sources https://pense.aslak.fr/pense.sources
 sudo apt update
 sudo apt install pense
 ```
@@ -60,7 +75,7 @@ gardées, l'ancienne commande est retirée. Les options `-ex` et `-op` s'appelle
 
 ## Sur ton téléphone
 
-**[dutchki.github.io/pense](https://dutchki.github.io/pense/)** : les mêmes fiches, le dépannage
+**[pense.aslak.fr](https://pense.aslak.fr/)** : les mêmes fiches, le dépannage
 et le quiz, dans le navigateur. Une commande se copie d'un toucher.
 
 Pour l'avoir comme une application, et même sans réseau (dans le tram, en salle sans Wi-Fi) :
@@ -228,5 +243,5 @@ n'a pas besoin d'être copiée : le workflow la tire de la clé privée et la me
 | `install-pense.sh` | l'installeur, généré : ne pas le modifier à la main |
 | `install-ref.sh` | copie de l'installeur sous l'ancien nom, pour `ref --update` |
 | `paquet/` | le paquet Debian (`build-deb.sh`), le dépôt apt (`build-apt.sh`), la page `man pense` |
-| `web/` | la version web : `python3 web/build.py` fabrique le site dans `site/` |
+| `web/` | la version web (`python3 web/build.py` fabrique le site dans `site/`) et `web/static/install`, le script d'installation en une ligne |
 | `tests/test.sh` | vérifie les fiches, les pannes, l'installeur, la migration depuis `ref` et le paquet |

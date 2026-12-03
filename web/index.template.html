@@ -301,10 +301,10 @@ function home() {
     <p class="meta">${plural(NAMES.length, 'fiche')} et ${plural(Object.keys(DB.pannes).length, 'panne')} connues, mises à jour le ${esc(when)}.</p>
     <article class="fiche">
       <header><h1 class="msg">Dans ton terminal</h1></header>
-      <p class="text">Les mêmes fiches, avec la commande <code>pense</code>. Sur ta machine Debian, avec apt : pour tous les comptes, et les mises à jour arrivent avec le système.</p>
-      ${steps(DB.apt)}
-      <p class="text">Sans être root, juste pour ton compte :</p>
-      ${steps([DB.install + ' :: puis source ~/.bashrc ; mise à jour : pense --update'])}
+      <p class="text">Les mêmes fiches, avec la commande <code>pense</code>. Une seule ligne l'installe : avec apt si tu as sudo (pour tous les comptes, mises à jour avec le système), sinon dans ton dossier.</p>
+      ${steps([DB.install + ' :: télécharge le script d\'installation de pense et le lance'])}
+      <details><summary>Ou pas à pas, avec apt</summary>${steps(DB.apt)}</details>
+      <details><summary>Ou sans root, juste pour ton compte</summary>${steps([DB.user + ' :: puis source ~/.bashrc ; mise à jour : pense --update'])}</details>
       <p class="note">Ensuite, essaie <code>pense chmod</code>. Le code est sur <a href="${esc(DB.repo)}">GitHub</a>.</p>
     </article>`;
 }

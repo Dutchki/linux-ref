@@ -9,11 +9,11 @@
 #
 #  La clé privée qui signe vient de PENSE_GPG_KEY (sur GitHub : le secret
 #  du même nom). Sans elle, seul le .deb est publié.
-#  PENSE_SITE_URL : adresse du site (par défaut https://dutchki.github.io/pense)
+#  PENSE_SITE_URL : adresse du site (par défaut https://pense.aslak.fr)
 # ------------------------------------------------------------------
 set -e
 SITE=$(mkdir -p "${1:?Usage : bash paquet/build-apt.sh dossier_du_site}" && cd "$1" && pwd)
-URL="${PENSE_SITE_URL:-https://dutchki.github.io/pense}"
+URL="${PENSE_SITE_URL:-https://pense.aslak.fr}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 A="$SITE/apt"
 rm -rf "$A" "$SITE/pense.sources" "$SITE/pense.asc"; mkdir -p "$A"
