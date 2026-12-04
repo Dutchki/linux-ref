@@ -1,0 +1,48 @@
+@@court
+Droits
+@@sous-titre
+Trois catégories, trois droits, des chiffres qui s'additionnent
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Chaque fichier a un propriétaire, un groupe et « les autres » ; pour chacun : <code>r</code> lire (4), <code>w</code> écrire (2), <code>x</code> exécuter (1).</li>
+<li>Sur un dossier, <code>x</code> est le droit d'y <b>entrer</b> : un dossier privé, c'est 700, pas 600.</li>
+<li>Supprimer un fichier dépend du droit <code>w</code> sur le <b>dossier</b>, pas sur le fichier.</li>
+<li>Une seule catégorie s'applique : propriétaire, sinon groupe, sinon autres. root ignore <code>r</code> et <code>w</code>.</li>
+<li>Spéciaux : SUID 4 (<code>s</code> chez le propriétaire), SGID 2 (les fichiers héritent du groupe du dossier), sticky 1 (<code>t</code> : chacun ne supprime que ses fichiers, comme dans <code>/tmp</code>).</li>
+<li><code>umask</code> retire des droits à la création : avec 002, un fichier naît en 664 et un dossier en 775.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Lire -rwxr-x---</figcaption>
+<div class="fl"><span class="fs c1">-</span><span class="fsep"></span><span class="fs c2">rwx</span><span class="fsep"></span><span class="fs c3">r-x</span><span class="fsep"></span><span class="fs c4">---</span>
+</div>
+<ul class="fk">
+<li class="c1"><code>-</code><span>type : - fichier, d dossier, l lien</span></li>
+<li class="c2"><code>rwx</code><span>propriétaire : 4+2+1 = 7</span></li>
+<li class="c3"><code>r-x</code><span>groupe : 4+1 = 5</span></li>
+<li class="c4"><code>---</code><span>autres : 0</span></li>
+</ul>
+</figure>
+<figure class="sch">
+<figcaption>Les valeurs courantes</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>chmod</th><th>propriétaire</th><th>groupe</th><th>autres</th><th>usage</th></tr>
+</thead>
+<tbody>
+<tr><td><code>770</code></td><td><code>rwx</code></td><td><code>rwx</code></td><td><code>---</code></td><td>dossier d'un service</td></tr>
+<tr><td><code>750</code></td><td><code>rwx</code></td><td><code>r-x</code></td><td><code>---</code></td><td>le groupe lit, les autres rien</td></tr>
+<tr><td><code>755</code></td><td><code>rwx</code></td><td><code>r-x</code></td><td><code>r-x</code></td><td>script, dossier public</td></tr>
+<tr><td><code>700</code></td><td><code>rwx</code></td><td><code>---</code></td><td><code>---</code></td><td>dossier privé</td></tr>
+<tr><td><code>644</code></td><td><code>rw-</code></td><td><code>r--</code></td><td><code>r--</code></td><td>fichier lisible par tous</td></tr>
+<tr><td><code>640</code></td><td><code>rw-</code></td><td><code>r--</code></td><td><code>---</code></td><td>fichier réservé au groupe</td></tr>
+<tr><td><code>600</code></td><td><code>rw-</code></td><td><code>---</code></td><td><code>---</code></td><td>fichier privé, clé SSH</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

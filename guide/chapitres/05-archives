@@ -1,0 +1,33 @@
+@@court
+Archives
+@@sous-titre
+tar regroupe, gzip compresse
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>tar</code> regroupe des fichiers en une archive ; avec <code>z</code>, elle est en plus compressée (<code>.tar.gz</code>).</li>
+<li>Les lettres : <code>c</code> créer, <code>x</code> extraire, <code>t</code> lister, <code>z</code> gzip, <code>v</code> afficher, <code>f</code> le nom de l'archive, toujours juste avant ce nom.</li>
+<li>Archive inconnue : liste-la (<code>tar -tzf</code>) avant de l'extraire. <code>-C dossier</code> extrait ailleurs.</li>
+<li><code>gzip</code> compresse UN fichier et remplace l'original (<code>-k</code> le garde). <code>zcat</code> et <code>zgrep</code> lisent un <code>.gz</code> sans le décompresser.</li>
+<li><code>zip</code> et <code>unzip</code> pour échanger avec Windows.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Les gestes de tar</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Geste</th><th>Commande</th></tr>
+</thead>
+<tbody>
+<tr><td>Créer</td><td><code>tar -czvf projet.tar.gz projet/</code></td></tr>
+<tr><td>Lister</td><td><code>tar -tzvf projet.tar.gz</code></td></tr>
+<tr><td>Extraire ici</td><td><code>tar -xzvf projet.tar.gz</code></td></tr>
+<tr><td>Extraire ailleurs</td><td><code>tar -xzvf projet.tar.gz -C /tmp</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

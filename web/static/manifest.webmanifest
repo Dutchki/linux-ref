@@ -1,15 +1,25 @@
 {
-  "name": "pense · aide-mémoire Linux",
+  "name": "pense · guide de révision Linux",
   "short_name": "pense",
-  "description": "Fiches de commandes Linux en français : options, exemples, dépannage et quiz.",
+  "description": "Les commandes Linux en français : fiches, cartes de révision, pièges des TP et messages d'erreur expliqués.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#E9EEF5",
-  "theme_color": "#E9EEF5",
+  "background_color": "#ffffff",
+  "theme_color": "#d70a53",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

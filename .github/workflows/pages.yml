@@ -8,7 +8,7 @@ name: Site et paquet apt
 on:
   push:
     branches: [main]
-    paths: ['fiches/**', 'pannes/**', 'alias.txt', 'pense.sh', 'build.sh', 'paquet/**', 'web/**', '.github/workflows/pages.yml']
+    paths: ['fiches/**', 'pannes/**', 'alias.txt', 'guide/**', 'pense.sh', 'build.sh', 'paquet/**', 'web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

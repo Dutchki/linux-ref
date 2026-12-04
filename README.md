@@ -4,14 +4,14 @@ Des fiches courtes, en français, pour les commandes Linux du quotidien (Debian 
 une explication, les options utiles et des exemples, directement dans le terminal.
 Un pense-bête qu'on tape : `pense chmod`.
 
-**150 fiches** en 21 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
+**152 fiches** en 21 thèmes : fichiers, texte, recherche, archives, paquets, utilisateurs,
 droits, sudo, processus, services et journaux, système, disques, réseau, SSH, pare-feu,
 planification, scripts bash, serveurs (Apache, Nginx, MySQL, BIND), Samba et Active Directory,
 Docker, Proxmox et Git.
 
 Et aussi : un **dépannage** (tu colles un message d'erreur, tu obtiens la cause et quoi faire),
 un **quiz** de révision, une **recherche** sans se soucier des accents, tes **notes personnelles**…
-et une **version web pour le téléphone**.
+et un **guide de révision** pour le téléphone, avec des cartes et une carte de maîtrise : [pense.aslak.fr](https://pense.aslak.fr/).
 
 ![Aperçu dans le terminal : une fiche et un dépannage](docs/apercu.png)
 
@@ -73,16 +73,26 @@ L'outil s'appelait `ref`. Un simple `ref --update` le transforme en `pense` : te
 gardées, l'ancienne commande est retirée. Les options `-ex` et `-op` s'appellent maintenant
 `-e` et `-o` (les anciennes marchent encore).
 
-## Sur ton téléphone
+## Sur ton téléphone : le guide de révision
 
-**[pense.aslak.fr](https://pense.aslak.fr/)** : les mêmes fiches, le dépannage
-et le quiz, dans le navigateur. Une commande se copie d'un toucher.
+**[pense.aslak.fr](https://pense.aslak.fr/)** : toutes les fiches, rangées en 21 chapitres, dans le navigateur.
+- **Les cartes de révision** : une question, tu réponds (en tapant la commande si tu veux), puis tu dis si tu savais.
+  Ce que tu rates revient en priorité. Séries au choix : tout mélangé, tes « à revoir », les fiches vues en cours,
+  les questions de TP, les messages d'erreur, les « Je veux… », ou un chapitre.
+- **La carte de maîtrise** : une case par fiche, qui s'allume quand tu la sais (blanc) ou à revoir (jaune).
+  Ta progression reste dans ton navigateur.
+- **Par chapitre** : l'essentiel à retenir et des schémas, puis les fiches. Plus les pièges des TP,
+  les « Je veux… » (la tâche, puis la commande) et les messages d'erreur expliqués.
+- **La recherche** trouve une commande, une option, ou la panne qui correspond à un message d'erreur collé en entier.
+- Une commande se copie d'un toucher.
 
 Pour l'avoir comme une application, et même sans réseau (dans le tram, en salle sans Wi-Fi) :
 - **iPhone** : ouvre le lien dans Safari → bouton Partager → « Sur l'écran d'accueil ».
 - **Android** : ouvre le lien dans Chrome → menu ⋮ → « Ajouter à l'écran d'accueil » (ou « Installer l'application »).
 
-Le site se met à jour tout seul à chaque modification des fiches sur GitHub.
+Le site se met à jour tout seul à chaque modification des fiches sur GitHub. Ce qui est propre au guide
+(l'essentiel des chapitres, les pièges, les « Je veux… », les questions de TP) est dans [guide/](guide/) :
+voir « Le guide de révision » plus bas.
 
 ![La version web sur téléphone](docs/apercu-web.png)
 
@@ -211,6 +221,21 @@ autre_commande, encore_une
 
 Nouveau nom alternatif : une ligne `alias fiche` dans [alias.txt](alias.txt).
 
+## Le guide de révision
+
+La version web est fabriquée par `web/build.py` à partir des fiches et des pannes, plus le dossier [guide/](guide/) :
+
+| Fichier | Contenu |
+|---|---|
+| `guide/chapitres/NN-nom` | pour chaque thème : `@@court` (le nom dans la barre), `@@sous-titre`, `@@essentiel` (« À retenir » et schémas, en HTML) |
+| `guide/pieges.html` | les pièges rencontrés en TP, un bloc `<div class="piege">` chacun |
+| `guide/recettes` | les « Je veux… » : `== titre (fiche)`, puis une commande par ligne (`commande :: explication`, `> ce qu'elle affiche`, `# note`) |
+| `guide/vu` | les fiches vues en cours, une par ligne |
+| `guide/tp.json` | les questions de TP : `cmd` (écrire la commande), `mcq` (choix, la 1re réponse est la bonne), `match` (associer) |
+
+`bash tests/test.sh` vérifie aussi ces fichiers (fiches qui existent, questions complètes).
+En local : `python3 web/build.py` fabrique le site dans `site/`.
+
 ## Le dépôt apt
 
 Le workflow **Site et paquet apt** (`.github/workflows/pages.yml`) fabrique à chaque modification :
@@ -243,5 +268,6 @@ n'a pas besoin d'être copiée : le workflow la tire de la clé privée et la me
 | `install-pense.sh` | l'installeur, généré : ne pas le modifier à la main |
 | `install-ref.sh` | copie de l'installeur sous l'ancien nom, pour `ref --update` |
 | `paquet/` | le paquet Debian (`build-deb.sh`), le dépôt apt (`build-apt.sh`), la page `man pense` |
+| `guide/` | le contenu propre au guide de révision (chapitres, pièges, « Je veux… », questions de TP) |
 | `web/` | la version web (`python3 web/build.py` fabrique le site dans `site/`) et `web/static/install`, le script d'installation en une ligne |
 | `tests/test.sh` | vérifie les fiches, les pannes, l'installeur, la migration depuis `ref` et le paquet |

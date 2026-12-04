@@ -1,0 +1,33 @@
+@@court
+Shell
+@@sous-titre
+Rediriger, enchaîner, automatiser
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>&gt;</code> remplace le contenu d'un fichier, <code>&gt;&gt;</code> ajoute à la fin, <code>2&gt;</code> envoie les erreurs, <code>2&gt;&amp;1</code> les met avec la sortie normale.</li>
+<li><code>|</code> passe la sortie à la commande suivante ; <code>&amp;&amp;</code> enchaîne si ça a réussi, <code>||</code> si ça a échoué ; <code>$( )</code> insère un résultat.</li>
+<li>Un script : <code>#!/bin/bash</code> en 1re ligne, <code>chmod +x</code>, puis <code>./script.sh</code>. <code>bash -x</code> montre chaque ligne pour déboguer.</li>
+<li>Variable : <code>NOM=&quot;valeur&quot;</code> sans espace autour du <code>=</code>, lue avec <code>&quot;$NOM&quot;</code> entre guillemets. <code>$?</code> vaut 0 si la dernière commande a réussi.</li>
+<li>Guillemets doubles : la variable est remplacée ; apostrophes : rien n'est interprété (utile pour un mot de passe avec <code>!</code>).</li>
+<li>Alias et variables permanents : dans <code>~/.bashrc</code>, puis <code>source ~/.bashrc</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Les trois flux d'une commande</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Flux</th><th>Numéro</th><th>Rediriger</th></tr>
+</thead>
+<tbody>
+<tr><td>entrée</td><td>0</td><td><code>&lt; fichier</code></td></tr>
+<tr><td>sortie normale</td><td>1</td><td><code>&gt; fichier · &gt;&gt; fichier · | commande</code></td></tr>
+<tr><td>erreurs</td><td>2</td><td><code>2&gt; fichier · 2&gt;/dev/null · 2&gt;&amp;1</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

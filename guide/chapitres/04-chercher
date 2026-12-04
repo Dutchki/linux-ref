@@ -1,0 +1,34 @@
+@@court
+Chercher
+@@sous-titre
+find cherche en direct, locate dans une base
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>find</code> parcourt vraiment le disque : plus lent, mais il filtre par nom, type, taille, date ou propriétaire.</li>
+<li>Les guillemets sont obligatoires avec une étoile : <code>find ~ -name &quot;*.log&quot;</code>.</li>
+<li><code>-delete</code> et <code>-exec</code> agissent sur chaque résultat : lance d'abord la commande sans eux, pour voir la liste.</li>
+<li><code>locate</code> répond tout de suite, mais seulement avec ce que contenait sa base au dernier <code>updatedb</code>.</li>
+<li><code>2&gt;/dev/null</code> masque les « Permission non accordée » quand tu cherches dans <code>/</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Quel outil pour quelle question ?</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Je cherche</th><th>Outil</th></tr>
+</thead>
+<tbody>
+<tr><td>un fichier, avec des critères précis</td><td><code>find</code></td></tr>
+<tr><td>un fichier, vite, par son nom</td><td><code>locate</code></td></tr>
+<tr><td>le fichier qui contient ce mot</td><td><code>grep -r</code></td></tr>
+<tr><td>le programme derrière une commande</td><td><code>which · type</code></td></tr>
+<tr><td>un compte, un groupe, un nom de machine</td><td><code>getent</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

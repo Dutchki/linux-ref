@@ -1,0 +1,27 @@
+@@court
+Samba AD
+@@sous-titre
+DNS et heure d'abord, jonction ensuite
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Avant toute jonction : le DNS de la machine pointe vers le contrôleur de domaine, et l'heure est synchronisée (Kerberos refuse plus de 5 minutes d'écart).</li>
+<li>Un DC Samba ne fait tourner qu'un service : <code>samba-ad-dc</code> (pas <code>smbd</code>, <code>nmbd</code> ni <code>winbind</code>).</li>
+<li><code>samba-tool</code> administre le DC ; <code>net ads</code> joint un serveur membre ; <code>realm</code> (avec SSSD) joint un poste client.</li>
+<li>Le royaume s'écrit en MAJUSCULES (<code>M2I.LAN</code>) ; le nom NetBIOS fait 15 caractères au plus. Évite <code>.local</code>.</li>
+<li><code>kinit</code> puis <code>klist</code> prouvent que Kerberos fonctionne ; <code>getent passwd alice@m2i.lan</code> ou <code>wbinfo -u</code>, que Linux voit les comptes.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Joindre un poste Linux au domaine</figcaption>
+<ol class="route">
+<li><code>timedatectl</code><span>l'heure est synchronisée ?</span></li>
+<li><code>cat /etc/resolv.conf</code><span>nameserver = le DC</span></li>
+<li><code>realm discover m2i.lan</code><span>le domaine est trouvé</span></li>
+<li><code>sudo realm join -U administrator m2i.lan</code><span>joindre (silencieux si tout va bien)</span></li>
+<li><code>id alice@m2i.lan</code><span>Linux voit les comptes du domaine</span></li>
+</ol>
+</figure>
+</div>

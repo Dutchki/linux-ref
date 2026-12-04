@@ -1,0 +1,31 @@
+@@court
+Comptes
+@@sous-titre
+Créer, modifier, supprimer : -aG, jamais -G seul
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>adduser</code> (Debian) crée tout : dossier, groupe, mot de passe. <code>useradd</code> fait le minimum : il faut <code>-m</code> pour le dossier, puis <code>passwd</code>.</li>
+<li><code>usermod -aG groupe utilisateur</code> ajoute un groupe. Sans <code>-a</code>, <code>-G</code> <b>remplace</b> tous les groupes secondaires.</li>
+<li>Un groupe ajouté ne compte qu'à la prochaine connexion : <code>id</code> montre ta session, <code>id kamel</code> ce qui est enregistré.</li>
+<li>UID 0 = root, 1 à 999 = comptes système, 1000 et plus = utilisateurs.</li>
+<li>En entreprise, on bloque d'abord (<code>usermod -L</code>), on supprime plus tard (<code>deluser --remove-home</code>).</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Une ligne de /etc/passwd</figcaption>
+<div class="fl"><span class="fs c1">alice</span><span class="fsep">:</span><span class="fs c2">x</span><span class="fsep">:</span><span class="fs c3">1001</span><span class="fsep">:</span><span class="fs c4">1001</span><span class="fsep">:</span><span class="fs c5">Alice Martin</span><span class="fsep">:</span><span class="fs c6">/home/alice</span><span class="fsep">:</span><span class="fs c7">/bin/bash</span>
+</div>
+<ul class="fk">
+<li class="c1"><code>alice</code><span>nom de connexion</span></li>
+<li class="c2"><code>x</code><span>mot de passe : rangé dans /etc/shadow</span></li>
+<li class="c3"><code>1001</code><span>UID</span></li>
+<li class="c4"><code>1001</code><span>GID du groupe principal</span></li>
+<li class="c5"><code>Alice Martin</code><span>commentaire</span></li>
+<li class="c6"><code>/home/alice</code><span>dossier personnel</span></li>
+<li class="c7"><code>/bin/bash</code><span>shell de connexion</span></li>
+</ul>
+</figure>
+</div>

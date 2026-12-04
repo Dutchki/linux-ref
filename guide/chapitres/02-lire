@@ -1,0 +1,36 @@
+@@court
+Lire
+@@sous-titre
+Lire sans modifier, éditer sans se perdre
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>cat</code> pour un petit fichier, <code>less</code> pour un gros (q pour quitter, <code>/mot</code> pour chercher).</li>
+<li><code>head -n 5</code> et <code>tail -n 5</code> : le début et la fin. <code>tail -f</code> suit un journal en direct, Ctrl+C pour arrêter.</li>
+<li>nano rappelle ses raccourcis en bas de l'écran : <code>^</code> veut dire Ctrl, <code>M-</code> veut dire Alt.</li>
+<li>vim a deux modes : <code>i</code> pour écrire, Échap pour revenir au mode normal. Bloqué ? Échap, puis <code>:q!</code>.</li>
+<li>Fichier système : ouvre-le avec <code>sudo</code>, et fais une copie <code>.bak</code> avant de le modifier.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>nano ou vim : le même geste</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Action</th><th>nano</th><th>vim (mode normal)</th></tr>
+</thead>
+<tbody>
+<tr><td>Enregistrer</td><td><code>Ctrl+O puis Entrée</code></td><td><code>:w</code></td></tr>
+<tr><td>Quitter</td><td><code>Ctrl+X</code></td><td><code>:q</code></td></tr>
+<tr><td>Quitter sans enregistrer</td><td><code>Ctrl+X puis N</code></td><td><code>:q!</code></td></tr>
+<tr><td>Chercher</td><td><code>Ctrl+W</code></td><td><code>/mot</code></td></tr>
+<tr><td>Couper la ligne</td><td><code>Ctrl+K</code></td><td><code>dd</code></td></tr>
+<tr><td>Coller</td><td><code>Ctrl+U</code></td><td><code>p</code></td></tr>
+<tr><td>Annuler</td><td><code>Alt+U</code></td><td><code>u</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

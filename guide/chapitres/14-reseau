@@ -1,0 +1,29 @@
+@@court
+Réseau
+@@sous-titre
+Tester couche par couche : IP, passerelle, DNS, service
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Diagnostique dans l'ordre : la carte a-t-elle une IP ? la passerelle répond-elle ? internet sans DNS ? le DNS ? le service ?</li>
+<li><code>ip</code> change la configuration jusqu'au redémarrage ; pour la garder : <code>nmcli</code> (Debian avec bureau) ou <code>/etc/network/interfaces</code> (serveur). Jamais les deux sur la même carte.</li>
+<li><code>/etc/hosts</code> est lu avant le DNS ; <code>/etc/resolv.conf</code> dit quel serveur DNS interroger.</li>
+<li><code>ss -tulpn</code> : <code>0.0.0.0:22</code> écoute sur toutes les cartes, <code>127.0.0.1:3306</code> seulement en local.</li>
+<li>« Connection refused » : la machine répond, mais rien n'écoute sur ce port. « timed out » : éteinte, mauvaise adresse ou pare-feu.</li>
+<li>En SSH, changer l'IP coupe ta session : fais-le depuis la console de la VM.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>L'ordre de diagnostic</figcaption>
+<ol class="route">
+<li><code>ip -br a</code><span>la carte est UP et a une IP ?</span></li>
+<li><code>ip route</code><span>une ligne « default via » ?</span></li>
+<li><code>ping -c 3 192.168.1.254</code><span>la passerelle répond ?</span></li>
+<li><code>ping -c 3 8.8.8.8</code><span>internet, sans DNS ?</span></li>
+<li><code>getent hosts debian.org</code><span>le DNS répond ?</span></li>
+<li><code>sudo ss -tulpn</code><span>le service écoute sur son port ?</span></li>
+</ol>
+</figure>
+</div>

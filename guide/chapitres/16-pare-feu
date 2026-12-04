@@ -1,0 +1,27 @@
+@@court
+Pare-feu
+@@sous-titre
+Autoriser SSH avant d'activer, toujours
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Une fois activé, ufw bloque tout ce qui entre et laisse sortir.</li>
+<li>Autorise OpenSSH <b>avant</b> <code>ufw enable</code>, sinon tu coupes ta propre connexion. SSH déplacé sur un autre port : ouvre ce port d'abord.</li>
+<li>Avec iptables, les règles sont lues dans l'ordre : la première qui correspond décide. Sans sauvegarde, elles disparaissent au redémarrage.</li>
+<li>Sous Debian 13, le vrai moteur est nftables ; iptables traduit ses règles. Fichier permanent : <code>/etc/nftables.conf</code>.</li>
+<li>Si <code>ss</code> ne montre pas le port en écoute, le problème vient du service, pas du pare-feu.</li>
+<li>fail2ban bannit les adresses qui ratent trop de connexions ; en test, tu peux te bannir toi-même.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Activer ufw sans se couper</figcaption>
+<ol class="route">
+<li><code>sudo ufw allow OpenSSH</code><span>garder l'accès SSH</span></li>
+<li><code>sudo ufw allow 'Apache Full'</code><span>ouvrir les services publiés (80, 443)</span></li>
+<li><code>sudo ufw enable</code><span>activer</span></li>
+<li><code>sudo ufw status numbered</code><span>vérifier les règles</span></li>
+</ol>
+</figure>
+</div>

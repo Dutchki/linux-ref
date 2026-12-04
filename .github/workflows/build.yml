@@ -6,7 +6,7 @@ name: Tests et installeur
 on:
   push:
     branches: [main]
-    paths: ['fiches/**', 'pannes/**', 'pense.sh', 'alias.txt', 'build.sh', 'paquet/**', 'tests/**', 'web/**']
+    paths: ['fiches/**', 'pannes/**', 'guide/**', 'pense.sh', 'alias.txt', 'build.sh', 'paquet/**', 'tests/**', 'web/**']
   pull_request:
   workflow_dispatch:
 

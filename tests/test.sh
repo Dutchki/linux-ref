@@ -35,6 +35,46 @@ for f in pannes/*; do
   done
 done
 
+# 1 ter. Contenu du guide (version web) : chapitres, « vu en cours », « Je veux… », questions de TP
+python3 - <<'PYEOF' | while read -r l; do echo "ÉCHEC : $l"; done | grep . && fail=1
+import json, os, re
+fiches = set(os.listdir('fiches'))
+alias = {l.split()[0]: l.split()[1] for l in open('alias.txt', encoding='utf-8') if len(l.split()) == 2 and not l.startswith('#')}
+ok = lambda n: n in fiches or alias.get(n) in fiches
+themes = set()
+for n in fiches:
+    lines = open('fiches/' + n, encoding='utf-8').read().split('\n')
+    themes.add(lines[lines.index('@@cat') + 1][:2])
+chap = {f[:2]: f for f in os.listdir('guide/chapitres')}
+for t in sorted(themes - set(chap)): print(f'guide/chapitres : pas de fichier pour le thème {t}')
+for f in chap.values():
+    s = open('guide/chapitres/' + f, encoding='utf-8').read()
+    for sec in ('@@court', '@@sous-titre', '@@essentiel'):
+        if sec + '\n' not in s: print(f'guide/chapitres/{f} : pas de {sec}')
+for n in open('guide/vu', encoding='utf-8'):
+    n = n.strip()
+    if n and not n.startswith('#') and n not in fiches: print(f'guide/vu : fiche « {n} » introuvable')
+for l in open('guide/recettes', encoding='utf-8'):
+    if l.startswith('== '):
+        m = re.match(r'== (.+?)\s*\(([^,()]+)(?:,\s*\d\d)?\)\s*$', l)
+        if not m: print(f'guide/recettes : titre mal formé -> {l.strip()}')
+        elif not ok(m.group(2)): print(f'guide/recettes : fiche « {m.group(2)} » introuvable ({m.group(1)})')
+try:
+    tp = json.load(open('guide/tp.json', encoding='utf-8'))
+except ValueError as e:
+    print(f'guide/tp.json : JSON invalide ({e})'); tp = []
+ids = set()
+for q in tp:
+    i = q.get('id', '?')
+    if i in ids: print(f'guide/tp.json : identifiant en double {i}')
+    ids.add(i)
+    need = {'cmd': 'a', 'mcq': 'o', 'match': 'pairs'}.get(q.get('t'))
+    if not need: print(f'guide/tp.json : {i} : type « {q.get("t")} » inconnu (cmd, mcq ou match)')
+    elif not q.get(need) or not q.get('q'): print(f'guide/tp.json : {i} : il manque la question ou « {need} »')
+    if q.get('f') and not ok(q['f']): print(f'guide/tp.json : {i} : fiche « {q["f"]} » introuvable')
+    if q.get('c') and q['c'] not in themes: print(f'guide/tp.json : {i} : chapitre « {q["c"]} » inconnu')
+PYEOF
+
 # 2. Installation dans un faux HOME
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 bash build.sh "$T/install-pense.sh" >/dev/null || ko "build.sh"

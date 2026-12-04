@@ -1,0 +1,39 @@
+@@court
+Système
+@@sous-titre
+Identifier la machine, surveiller ses ressources
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>df -h</code> montre l'espace par <b>partition</b>, <code>du -sh</code> la taille d'un <b>dossier</b> : ensemble, ils trouvent ce qui remplit le disque.</li>
+<li>Dans <code>free -h</code>, regarde la colonne « disponible » : le cache est rendu dès qu'un programme en a besoin.</li>
+<li>La charge d'<code>uptime</code> (1, 5 et 15 min) va bien tant qu'elle reste sous le nombre de processeurs (<code>nproc</code>).</li>
+<li>L'heure compte : Kerberos (Active Directory) refuse plus de 5 minutes d'écart. <code>timedatectl</code> doit dire « synchronized: yes ».</li>
+<li>GRUB se règle dans <code>/etc/default/grub</code>, puis <code>sudo update-grub</code> ; jamais directement dans <code>grub.cfg</code>.</li>
+<li>En SSH, <code>poweroff</code> coupe ta connexion : personne ne pourra rallumer la machine à distance.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Quelle commande pour savoir…</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Je veux savoir</th><th>Commande</th></tr>
+</thead>
+<tbody>
+<tr><td>le nom, l'OS, le noyau</td><td><code>hostnamectl</code></td></tr>
+<tr><td>la version du noyau</td><td><code>uname -r</code></td></tr>
+<tr><td>la version de Debian</td><td><code>cat /etc/debian_version</code></td></tr>
+<tr><td>la RAM disponible</td><td><code>free -h</code></td></tr>
+<tr><td>l'espace disque</td><td><code>df -h</code></td></tr>
+<tr><td>la taille d'un dossier</td><td><code>du -sh dossier</code></td></tr>
+<tr><td>depuis quand ça tourne</td><td><code>uptime</code></td></tr>
+<tr><td>si l'heure est synchronisée</td><td><code>timedatectl</code></td></tr>
+<tr><td>le processeur, le matériel</td><td><code>lscpu · sudo dmidecode</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

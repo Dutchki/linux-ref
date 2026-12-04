@@ -1,0 +1,30 @@
+@@court
+Cron
+@@sous-titre
+cron répète, at lance une fois
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Une ligne de crontab : minute, heure, jour du mois, mois, jour de la semaine, puis la commande.</li>
+<li>Jour de la semaine : 0 ou 7 = dimanche, 1 = lundi. <code>*/5</code> = toutes les 5 unités, <code>1-5</code> = de 1 à 5.</li>
+<li>cron tourne avec un environnement minimal : chemins absolus partout, et <code>&gt;&gt; fichier.log 2&gt;&amp;1</code> pour garder une trace.</li>
+<li><code>crontab -e</code> modifie tes tâches, <code>sudo crontab -e</code> celles de root ; les fichiers de <code>/etc/cron.d/</code> ont un champ utilisateur en plus.</li>
+<li><code>at 22:00</code> lance une seule fois ; <code>systemctl list-timers</code> montre les minuteurs de systemd.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Lire une ligne de crontab</figcaption>
+<div class="fl"><span class="fs c1">30</span><span class="fsep">  </span><span class="fs c2">8</span><span class="fsep">  </span><span class="fs c3">*</span><span class="fsep">  </span><span class="fs c4">*</span><span class="fsep">  </span><span class="fs c5">1-5</span><span class="fsep">  </span><span class="fs c6">/home/kamel/sauvegarde.sh</span>
+</div>
+<ul class="fk">
+<li class="c1"><code>30</code><span>minute</span></li>
+<li class="c2"><code>8</code><span>heure</span></li>
+<li class="c3"><code>*</code><span>jour du mois : tous</span></li>
+<li class="c4"><code>*</code><span>mois : tous</span></li>
+<li class="c5"><code>1-5</code><span>jour de la semaine : lundi à vendredi</span></li>
+<li class="c6"><code>/home/kamel/sauvegarde.sh</code><span>la commande, en chemin absolu</span></li>
+</ul>
+</figure>
+</div>

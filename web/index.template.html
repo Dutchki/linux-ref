@@ -1,607 +1,591 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>pense · aide-mémoire Linux</title>
-<meta name="description" content="Fiches de commandes Linux en français (Debian 13) : options, exemples, dépannage des erreurs et quiz de révision.">
-<meta name="theme-color" content="#E9EEF5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1A2B" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="pense">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>pense · guide de révision Linux</title>
+<meta name="description" content="Les fiches de pense : les commandes Linux (Debian 13) en français, avec des cartes de révision, les pièges des TP et les messages d'erreur expliqués.">
+<meta name="theme-color" content="#d70a53" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4b0b23" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="pense">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
-/* Une fiche = une fiche bristol : carton blanc, lignes bleues, filet rouge.
-   Les commandes sont « écrites au stylo bleu », les pièges au surligneur jaune. */
-:root {
-  --desk: #E9EEF5;      /* le bureau */
-  --paper: #FFFFFF;     /* la fiche */
-  --rule: #DCE6F2;      /* les lignes bleues */
-  --rule-strong: #C3D3E8;
-  --red: #D7263D;       /* le filet rouge, les titres */
-  --ink: #18263A;       /* le texte */
-  --bic: #1F4FB4;       /* le stylo bleu : commandes, liens */
-  --stabilo: #FFEE8A;   /* le surligneur */
-  --pencil: #5D6979;    /* le crayon : notes, compléments */
-  --code: #F2F6FC;
-  --line: 1.75rem;
-  --text: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --nav: 3.75rem;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --desk: #0F1A2B;    /* la nuit, à l'encre bleue */
-    --paper: #16243A;
-    --rule: #1F3150;
-    --rule-strong: #2B4268;
-    --red: #FF5C70;
-    --ink: #E3EAF4;
-    --bic: #93B6FF;
-    --stabilo: rgba(255, 214, 10, .24);
-    --pencil: #A3B0C2;
-    --code: #1C2D49;
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--desk); color: var(--ink);
-  font: 400 1.0625rem/var(--line) var(--text);
-  -webkit-tap-highlight-color: transparent;
-}
-a { color: var(--bic); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--bic); outline-offset: 2px; border-radius: 4px; }
-code, pre, textarea.mono { font-family: var(--mono); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* VOICE everyday study tool, dense and calm like a good handbook
+   IDEA a Debian man page turned revision workbook: Synopsis, Options, Exemples, Voir aussi
+   PICTURE the mastery map, one cell per command in 21 rows, lighting up as you learn, beside the flashcard deck
+   COLOUR white ground, Debian red field and accents, warm black terminals, yellow for what to revise
+   TYPE Fira Sans Condensed 700 + Fira Sans, Fira Code for commands
+   LAYOUT laptop: red band with deck left and map right, then search and chapters; phone: title, deck, map, then one column */
+:root{color-scheme:light dark;--pcode:rgba(255,255,255,.6);--bg:#ffffff;--ink:#1e1418;--mut:#6a585e;--line:#eadde1;--soft:#fbf3f5;--card:#ffffff;--red:#c8094d;--band:#d70a53;--yel-soft:#fff3c4;--yel-ink:#6b4a00;--term:#21161b;--c1:#c8094d;--c2:#a35f00;--c3:#0d7068;--c4:#3f51c8;--c5:#7d45a6;--c6:#5b6472;--c7:#9a3412;--ld1:#fff;--ld2:#e3f5ea;--ld3:#fde6ee;--ld4:#1f7a4c;
 
-/* ---------- Barre du haut : le nom de l'outil et la recherche ---------- */
-.top {
-  position: sticky; top: 0; z-index: 5; background: var(--desk);
-  padding: calc(env(safe-area-inset-top) + .6rem) 1rem .6rem;
-  display: flex; align-items: center; gap: .75rem;
-}
-.brand { font: 700 1.5rem/1 var(--mono); color: var(--red); text-decoration: none; letter-spacing: -.02em; }
-.search { flex: 1; position: relative; }
-.search input {
-  width: 100%; font: 400 1rem/1.4 var(--text); color: var(--ink);
-  padding: .6rem .8rem; border: 1px solid var(--rule-strong); border-radius: .6rem;
-  background: var(--paper); -webkit-appearance: none; appearance: none;
-}
-.search input::placeholder { color: var(--pencil); }
 
-main { max-width: 44rem; margin: 0 auto; padding: .25rem .75rem calc(var(--nav) + env(safe-area-inset-bottom) + 2rem); }
 
-/* ---------- La fiche bristol ---------- */
-.fiche {
-  position: relative; background-color: var(--paper); border-radius: .4rem;
-  padding: 0 1rem 1.25rem; margin: .5rem 0 1.25rem;
-  /* une pile de fiches dessous */
-  box-shadow: 0 0 0 1px var(--rule-strong), 4px 4px 0 -1px var(--paper), 4px 4px 0 0 var(--rule-strong);
-}
-.fiche > header { background: var(--paper); margin: 0 -1rem; padding: 1rem 1rem .35rem; border-bottom: 2px solid var(--red); border-radius: .4rem .4rem 0 0; }
-.fiche h1 { margin: 0; font: 700 2rem/2.5rem var(--mono); color: var(--red); overflow-wrap: anywhere; }
-.fiche h1.msg { font-size: 1.25rem; line-height: 1.75rem; }
-.fiche .lead { margin: .25rem 0 0; }
-.fiche h2 { font: 700 1.0625rem/var(--line) var(--text); margin: var(--line) 0 0; }
-.fiche p { margin: 0; }
-.fiche .syn { margin-top: .75rem; color: var(--pencil); }
-.fiche .syn code { color: var(--ink); font-size: .95rem; overflow-wrap: anywhere; }
-.also { color: var(--pencil); font-size: .95rem; }
-/* Les lignes du bristol : tracées sous chaque ligne de texte, donc toujours alignées sur l'écriture */
-.fiche .lead, .fiche h2, .def, .fiche .cmd p, .fiche .note, .fiche .text, .fiche .warn, .fiche .links,
-.fiche .foot, .fiche .cause, .fiche .syn, .fiche .also, .fiche .quiz-q, .fiche .quiz-a, .fiche summary {
-  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
-  background-size: 100% var(--line);
-}
-.fiche .also { line-height: var(--line); }
+--yel:#ffc72c;
+--tink:#f3e8eb;--tmut:#b3a0a6;--tp:#ff86aa;
 
-/* option :: explication */
-.defs { margin-top: .25rem; }
-.def { display: grid; grid-template-columns: minmax(4.5rem, max-content) 1fr; gap: 0 .8rem; }
-.def code { color: var(--bic); font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
-.def.long { grid-template-columns: 1fr; }
-.def.long span { padding-left: 1rem; }
 
-/* commande :: explication (touche pour copier) */
-.cmd { margin-top: .5rem; }
-.fiche .cmd p { padding-left: .6rem; color: var(--ink); }
-.code {
-  display: flex; width: 100%; align-items: flex-start; gap: .5rem; text-align: left; cursor: pointer;
-  background: var(--code); border: 1px solid var(--rule); border-radius: .35rem; padding: .3rem .55rem;
-}
-.code code { flex: 1; color: var(--bic); font-size: .95rem; line-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.code .cp { flex: none; font: 400 .8rem/1.5rem var(--text); color: var(--pencil); }
-.code .cp::before { content: "copier"; }
-.code.done .cp::before { content: "copié"; color: var(--bic); }
-.raw { margin-top: .5rem; }
-.raw pre {
-  margin: 0; padding: .5rem .6rem; background: var(--code); border: 1px solid var(--rule); border-radius: .35rem .35rem 0 0;
-  font-size: .9rem; line-height: 1.4rem; color: var(--ink); white-space: pre; overflow-x: auto;
-}
-.raw .code { border-top: 0; border-radius: 0 0 .35rem .35rem; justify-content: flex-end; }
-.fiche .warn { margin-top: .5rem; }
-.warn mark { background: var(--stabilo); color: var(--ink); padding: .05rem .2rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.fiche .note { color: var(--pencil); margin-top: .4rem; }
-.fiche .text { margin-top: .5rem; }
+--g:max(16px,4vw)}
+:root[data-theme=light]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pcode:rgba(0,0,0,.3);--bg:#120c0e;--ink:#f3e9ec;--mut:#b8a6ac;--line:#33252b;--soft:#1b1316;--card:#1a1215;--red:#ff6f9a;--band:#4b0b23;--yel-soft:#3a2f10;--yel-ink:#ffd666;--term:#0b0708;--c1:#ff6f9a;--c2:#ffb84d;--c3:#4fd1c5;--c4:#9aa8ff;--c5:#d09cf0;--c6:#aab2bf;--c7:#fb923c;--ld1:#21161b;--ld2:#0f2a1b;--ld3:#33121c;--ld4:#4cc38a}}
+:root[data-theme=dark]{--pcode:rgba(0,0,0,.3);--bg:#120c0e;--ink:#f3e9ec;--mut:#b8a6ac;--line:#33252b;--soft:#1b1316;--card:#1a1215;--red:#ff6f9a;--band:#4b0b23;--yel-soft:#3a2f10;--yel-ink:#ffd666;--term:#0b0708;--c1:#ff6f9a;--c2:#ffb84d;--c3:#4fd1c5;--c4:#9aa8ff;--c5:#d09cf0;--c6:#aab2bf;--c7:#fb923c;--ld1:#21161b;--ld2:#0f2a1b;--ld3:#33121c;--ld4:#4cc38a}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"Fira Code",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.92em}
+a{color:var(--red)}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;font:600 15px "Fira Sans",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn:focus-visible,.cl:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn.pri{background:var(--red);border-color:var(--red);color:var(--ld1)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-details { margin-top: var(--line); }
-summary { font-weight: 700; cursor: pointer; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::before { content: "+"; display: inline-block; width: 1.1rem; color: var(--red); font-family: var(--mono); }
-details[open] summary::before { content: "−"; }
+/* Bandeau rouge : titre, cartes, carte de maîtrise */
+.band{background:var(--band);color:#fff;padding:clamp(26px,4vw,52px) var(--g)}
+.band-g{display:grid;gap:28px}
+@media(min-width:960px){.band-g{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}}
+.lcol{display:flex;flex-direction:column}
+.lcol .deck{flex:1;display:flex;flex-direction:column}
+.lcol .dbody{flex:1}
+.band h1{font:700 clamp(36px,5.2vw,54px)/1.04 "Fira Sans Condensed",sans-serif;letter-spacing:-.02em}
+.lead{max-width:62ch;margin:12px 0 22px;color:rgba(255,255,255,.9);font-size:17px}
+.deck{background:var(--card);color:var(--ink);border-radius:16px;padding:18px clamp(16px,2.4vw,24px)}
+.dtop{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.dtop label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select{font:16px "Fira Sans",sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--ink);max-width:100%}
+.dstat{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.dbody{min-height:250px;display:flex;flex-direction:column;gap:12px;padding:18px 0 16px;outline:none}
+.dhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.dkind{font-weight:700;color:var(--red);font-size:15px}
+.dtag{font-size:14px;color:var(--mut)}
+.dq{font:600 clamp(20px,2.3vw,25px)/1.35 "Fira Sans",sans-serif}
+.dq p{margin:0}
+.dq code{background:var(--soft);padding:.05em .35em;border-radius:6px;font-weight:500;overflow-wrap:anywhere}
+.dq .dmsg{font:500 clamp(17px,2vw,21px)/1.4 "Fira Code",monospace;color:var(--red);overflow-wrap:anywhere}
+.dtpl{font-size:17px;margin-top:8px!important}
+.blank{color:var(--red);font-weight:700}
+.dlist{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px;font-weight:400}
+.dform{display:flex;align-items:center;gap:8px;background:var(--term);color:var(--tink);border-radius:10px;padding:6px 6px 6px 14px}
+.dform b{color:var(--tp);font:600 16px "Fira Code",monospace}
+.dform input{flex:1;min-width:0;background:transparent;border:0;color:inherit;font:16px "Fira Code",monospace;outline:none;min-height:40px}
+.dform input::placeholder{color:var(--tmut)}
+.dform button{min-height:40px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#fff;font:600 14px "Fira Sans",sans-serif;padding:0 12px;cursor:pointer}
+.dopts{display:grid;gap:8px}
+.dopt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "Fira Sans",sans-serif;cursor:pointer}
+.dopt span{font:600 13px "Fira Code",monospace;color:var(--mut);border:1px solid var(--line);border-radius:6px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dopt:hover:not([disabled]){border-color:var(--red)}
+.dopt.good{border-color:#1f8a54;background:var(--ld2)}
+.dopt.bad{border-color:var(--red);background:var(--ld3)}
+.dans{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.dans p{margin:0}
+.dans .big{font:600 24px "Fira Code",monospace;color:var(--red)}
+.dsyn code{display:inline-block;background:var(--soft);padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
+.dsyn span,.dnote{color:var(--mut);font-size:15px}
+.verdict{font-weight:700}
+.v-ok{color:var(--ld4)}.v-ko{color:var(--red)}
+.dlink a{font-weight:600}
+.dbtns{display:flex;flex-wrap:wrap;gap:10px}
+.dbtns .ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dbtns .ko{background:var(--yel);border-color:var(--yel);color:#3a2a00}
+.dkeys{font-size:13px;color:var(--mut);margin:10px 0 0}
+.map{background:rgba(0,0,0,.17);border-radius:16px;padding:18px clamp(14px,2vw,22px);display:flex;flex-direction:column;gap:12px}
+.map h2{font:700 22px "Fira Sans Condensed",sans-serif}
+.mnum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mnum div{display:flex;flex-direction:column}
+.mnum b{font:700 clamp(24px,3vw,32px)/1 "Fira Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.mnum span{font-size:13px;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.sw.ok{background:#fff}.sw.rev{background:var(--yel)}.sw.sn{background:rgba(255,255,255,.45)}.sw.no{background:rgba(255,255,255,.17)}
+.mrows{display:grid;gap:5px}
+.mrow{display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:10px;align-items:center}
+.ml{color:#fff;text-decoration:none;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml:hover{text-decoration:underline}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{width:17px;height:17px;border-radius:4px;background:rgba(255,255,255,.17);display:block}
+.cell.sn{background:rgba(255,255,255,.45)}
+.cell.ok{background:#fff}
+.cell.rev{background:var(--yel)}
+.cell:hover,.cell:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:13.5px;color:rgba(255,255,255,.85)}
+.reset{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:36px;padding:0}
 
-.fiche .links { margin-top: var(--line); }
-.links a { margin-right: .65rem; font-family: var(--mono); font-size: .95rem; }
-.err-list a { display: block; font-family: var(--mono); font-size: .92rem; line-height: 1.5rem; padding: .25rem 0; color: var(--red); }
-.fiche .foot { margin-top: var(--line); color: var(--pencil); font-size: .9rem; }
-.foot code { color: var(--ink); }
+/* Barre de recherche et sommaire */
+.bar{background:var(--bg);border-bottom:1px solid var(--line);padding:10px var(--g)}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:5}html{scroll-padding-top:128px}}
+.bar-in{display:grid;gap:10px}
+.brow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.search{flex:1 1 300px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;background:var(--card)}
+.search:focus-within{border-color:var(--red)}
+.search b{color:var(--red);font:600 16px "Fira Code",monospace}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:16px "Fira Sans",sans-serif;outline:none;min-height:42px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.res{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;padding:6px 11px;border-radius:8px;color:var(--ink);text-decoration:none;border:1px solid var(--line);white-space:nowrap}
+.nav a:hover{border-color:var(--red);color:var(--red)}
 
-/* ---------- Listes (sommaire, thèmes, résultats) ---------- */
-.list { list-style: none; margin: .25rem 0 0; padding: 0; }
-.list li { border-bottom: 1px solid var(--rule); }
-.list li:last-child { border-bottom: 0; }
-.list a { display: block; padding: .55rem 0; text-decoration: none; color: var(--ink); }
-.list .n { font: 600 1rem/1.5rem var(--mono); color: var(--bic); }
-.list .d { display: block; color: var(--pencil); font-size: .95rem; line-height: 1.4rem; }
-.list .hit { display: block; font-size: .9rem; line-height: 1.35rem; color: var(--pencil); margin-top: .15rem; }
-.list .hit mark { background: var(--stabilo); color: var(--ink); }
-.themes a { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: baseline; }
-.themes .num { font: 600 .9rem/1 var(--mono); color: var(--red); }
-.themes .cnt { color: var(--pencil); font-size: .9rem; }
-.meta { color: var(--pencil); font-size: .95rem; margin: .75rem .25rem 0; }
-.empty { color: var(--pencil); }
+/* Sections */
+main{padding:0 var(--g) 40px}
+.sec{padding-block:clamp(30px,4vw,56px);border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec-h{margin-bottom:20px}
+.sec-h h2,.ch-h h2{font:700 clamp(28px,3.4vw,38px)/1.05 "Fira Sans Condensed",sans-serif;letter-spacing:-.015em}
+.sec-h p,.ch-sub{margin:6px 0 0;color:var(--mut);font-size:17px;max-width:70ch}
+.pieges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,224px),1fr));gap:12px}
+.piege{background:var(--yel-soft);border-radius:12px;padding:14px 16px}
+.piege h3{font:600 16px "Fira Sans",sans-serif;margin-bottom:4px}
+.piege p{margin:0;font-size:15px;color:var(--ink)}
+.piege code,.ess code,.sch-n code{background:var(--soft);padding:.05em .32em;border-radius:5px}
+.piege code{background:var(--pcode)}
+.ch{padding-block:clamp(30px,4vw,56px);border-top:1px solid var(--line)}
+.ch-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px;margin-bottom:22px}
+.ch-side{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.prog{width:120px;height:8px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;display:block}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog-t{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ess{display:grid;gap:22px 36px;margin-bottom:26px}
+@media(min-width:900px){.ess{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.ess h3{font:700 20px "Fira Sans Condensed",sans-serif;margin-bottom:10px}
+.ess ul{margin:0;padding-left:1.15em;display:grid;gap:9px}
+.ess li::marker{color:var(--red)}
+.ess-s{display:grid;gap:16px}
+.sch{margin:0;background:var(--soft);border-radius:14px;padding:16px 18px}
+.sch figcaption{font:700 17px "Fira Sans Condensed",sans-serif;margin-bottom:12px}
+.sch-n{margin:10px 0 0;font-size:14.5px;color:var(--mut)}
+.tb{border-collapse:collapse;width:100%;font-size:15px}
+.tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th{font-weight:600;color:var(--mut);font-size:14px}
+.tb tr:last-child td{border-bottom:0}
+.tb code{font-size:13.5px;overflow-wrap:anywhere}
+.route{list-style:none;margin:0;padding:0;display:grid}
+.route li{position:relative;padding:0 0 14px 26px;display:grid;gap:2px}
+.route li::before{content:"";position:absolute;left:3px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.route li::after{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:color-mix(in srgb,var(--red) 30%,transparent)}
+.route li:last-child{padding-bottom:0}
+.route li:last-child::after{display:none}
+.route code{font-size:14.5px;font-weight:500;overflow-wrap:anywhere}
+.route span{font-size:14.5px;color:var(--mut)}
+.fl{font:600 clamp(16px,2vw,21px)/1.6 "Fira Code",monospace;overflow-x:auto;white-space:nowrap;padding-bottom:6px}
+.fs{border-bottom:3px solid;padding:0 1px}
+.fsep{color:var(--mut);white-space:pre}
+.fk{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);gap:7px 14px;font-size:14.5px;align-items:baseline}
+.fk li{display:contents}
+.fk code{font-weight:600;overflow-wrap:anywhere}
+.fk span{color:var(--ink)}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}.c4{color:var(--c4)}.c5{color:var(--c5)}.c6{color:var(--c6)}.c7{color:var(--c7)}
+.fk li span{color:var(--ink)}
 
-/* ---------- Dépannage ---------- */
-textarea.mono {
-  width: 100%; min-height: 6.5rem; resize: vertical; margin-top: .75rem;
-  font-size: .95rem; line-height: 1.4rem; color: var(--ink); background: var(--code);
-  border: 1px solid var(--rule-strong); border-radius: .5rem; padding: .6rem .7rem;
-}
-.approx { color: var(--pencil); margin: .5rem .25rem 0; }
-.fiche .cause { margin-top: .5rem; }
+/* Fiches, façon page de manuel */
+.cards{columns:2 400px;column-gap:20px}
+.fiche{break-inside:avoid;margin:0 0 20px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:flow-root}
+.fiche[data-st=ok]{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.fiche[data-st=rev]{border-color:var(--yel);box-shadow:inset 0 0 0 1px var(--yel)}
+.fiche.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 5px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+.fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:8px}
+.fh h3 code{font:600 21px "Fira Code",monospace;color:var(--red)}
+.vu,.src{font-size:13px;font-weight:600;color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent);padding:2px 9px;border-radius:99px;white-space:nowrap}
+.src{color:var(--mut);background:var(--soft)}
+.st{margin-left:auto;display:flex;gap:6px}
+.st button{min-height:40px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13.5px "Fira Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.st button:hover{border-color:var(--red);color:var(--ink)}
+.st .s-ok[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.st .s-rev[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#3a2a00}
+.desc{margin:0 0 4px}
+.lab{display:block;font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.syn{margin:0}
+.syn code{display:block;font-size:14px;background:var(--soft);padding:8px 10px;border-radius:8px;overflow-x:auto;white-space:pre}
+.opts{display:grid}
+.o{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr);gap:4px 14px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.o:last-child{border-bottom:0}
+.o code{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.note{margin:6px 0;color:var(--mut);font-size:14.5px}
+.warn{margin:8px 0 0;background:var(--yel-soft);border-radius:8px;padding:8px 11px;font-size:14.5px}
+.warn::before{content:"Attention ";font-weight:700;color:var(--yel-ink)}
+.olit{margin:4px 0;font-size:13.5px;white-space:pre-wrap}
+.t{background:var(--term);color:var(--tink);border-radius:10px;padding:7px 0;overflow-x:auto;font:14px/1.5 "Fira Code",monospace}
+.cl{padding:5px 14px;cursor:pointer;position:relative}
+.cl code{display:block;white-space:pre;color:#fff;font-size:14px;width:max-content;min-width:100%}
+.cl code b{color:var(--tp);font-weight:600;margin-right:.6em}
+.cl span{display:block;color:var(--tmut);font:13.5px/1.45 "Fira Sans",sans-serif;padding-left:1.25em}
+.cl:hover{background:rgba(255,255,255,.06)}
+.cl:hover::after{content:"Copier";position:absolute;right:10px;top:5px;font:600 12px "Fira Sans",sans-serif;color:var(--tmut)}
+.cl.copied::after{content:"Copié";color:#21161b;background:var(--tp);padding:1px 7px;border-radius:5px}
+.cl.copied::after,.cpb.copied::after{content:"Copié";position:absolute;right:10px;top:5px;font:600 12px "Fira Sans",sans-serif;background:var(--tp);color:#21161b;padding:1px 7px;border-radius:5px}
+.cm{padding:3px 14px;color:var(--tmut);white-space:pre-wrap;font-size:13.5px}
+.out{padding:1px 14px 1px 2.6em;color:var(--tink);opacity:.82;white-space:pre;font-size:13.5px}
+.litw{position:relative}
+.lit{margin:0;padding:5px 14px;white-space:pre;color:#ffd9e5;font-size:13.5px}
+.cpb{position:absolute;right:8px;top:4px;min-height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:var(--term);color:var(--tink);font:600 12.5px "Fira Sans",sans-serif;padding:0 9px;cursor:pointer}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--red);min-height:36px;display:flex;align-items:center}
+.errs,.voir{font-size:14.5px;margin:12px 0 0}
+.errs span,.voir span:first-child{color:var(--mut)}
+.voir span{color:var(--mut)}
 
-/* ---------- Quiz ---------- */
-.fiche .quiz-q { font: 600 1.15rem/1.75rem var(--mono); color: var(--bic); margin-top: .5rem; overflow-wrap: anywhere; }
-.fiche .quiz-q.prose { font-family: var(--text); font-weight: 400; color: var(--ink); }
-.fiche .quiz-q.err { color: var(--red); }
-.fiche .quiz-a { margin-top: .75rem; padding-left: .75rem; border-left: 3px solid var(--red); }
-.row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
-.btn {
-  flex: 1 1 auto; min-height: 2.9rem; padding: .55rem 1rem; border-radius: .55rem; cursor: pointer;
-  border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font-weight: 600;
-}
-.btn.main { background: var(--red); border-color: var(--red); color: #fff; }
-.btn.good { border-color: var(--bic); color: var(--bic); }
-select {
-  width: 100%; margin-top: .5rem; font: inherit; color: var(--ink); background: var(--paper);
-  border: 1px solid var(--rule-strong); border-radius: .5rem; padding: .55rem .6rem;
-}
-.score { font: 700 1.5rem/2rem var(--mono); color: var(--red); }
+/* Je veux…, messages d'erreur */
+.recettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:16px}
+.recette{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:grid;gap:10px;align-content:start}
+.recette h3{font:600 17px "Fira Sans",sans-serif}
+.recette .note{margin:0}
+.pannes{columns:2 400px;column-gap:20px}
+.panne{break-inside:avoid;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:var(--card);display:flow-root}
+.panne.flash{animation:fl 1.6s ease-out}
+.pm{margin:0;font:600 16px "Fira Code",monospace;color:var(--red);overflow-wrap:anywhere}
+.palt{margin:4px 0 0;font-size:13.5px;color:var(--mut);overflow-wrap:anywhere}
+.cause{margin:8px 0 10px}
+body.searching .ess,body.searching #pieges{display:none}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+footer{border-top:1px solid var(--line);padding:24px var(--g) 40px;color:var(--mut);font-size:14.5px}
+footer p{max-width:80ch;margin:0 0 8px}
 
-/* ---------- Onglets du bas ---------- */
-nav.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex;
-  background: var(--paper); border-top: 1px solid var(--rule-strong);
-  padding-bottom: env(safe-area-inset-bottom);
+@media(max-width:600px){
+ .o{grid-template-columns:1fr;gap:2px}
+ .st{margin-left:0;width:100%}
+ .st button{flex:1}
+ .mnum{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mrow{grid-template-columns:4.9em minmax(0,1fr);gap:8px}
+ .ml{font-size:13px}
+ table{font-size:13px}.tb th,.tb td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
+ .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}
+ .stack td::before{content:attr(data-l);color:var(--mut);flex:none}
 }
-nav.tabs a {
-  flex: 1; height: var(--nav); display: flex; align-items: center; justify-content: center;
-  text-decoration: none; color: var(--pencil); font-weight: 600; border-top: 3px solid transparent;
-}
-nav.tabs a[aria-current="page"] { color: var(--ink); border-top-color: var(--red); }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fiche.flash,.panne.flash{animation:none}.prog i{transition:none}}
+@media print{.band .deck,.bar,.st,.cpb,.ch-side,.reset{display:none!important}.band{background:#fff;color:#000}.map{background:#fff}.t{background:#fff;color:#000;border:1px solid #ccc}.cl code{color:#000}details.more{display:block}.cards,.pannes{columns:2}}
 
-#toast {
-  position: fixed; left: 50%; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + .75rem); transform: translateX(-50%);
-  background: var(--ink); color: var(--paper); padding: .4rem .9rem; border-radius: 2rem; font-size: .95rem;
-  opacity: 0; pointer-events: none; transition: opacity .15s;
-}
-#toast.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
-@media (min-width: 48rem) { main { padding-top: 1rem; } .fiche { padding: 0 1.5rem 1.5rem; } .fiche > header { margin: 0 -1.5rem; padding: 1.25rem 1.5rem .4rem; } }
+/* pense : la marque au-dessus du titre, l'installation, le pied de page */
+.brand{margin:0 0 6px;font:600 17px "Fira Code",monospace;color:rgba(255,255,255,.9)}
+.brand b{color:var(--yel);font-weight:600;margin-right:.5em}
+.inst{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:grid;gap:10px;align-content:start}
+.inst h3{font:600 17px "Fira Sans",sans-serif}
+footer a{color:inherit}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#/" aria-label="pense, accueil">pense</a>
-  <form class="search" role="search" onsubmit="return false">
-    <label class="visually-hidden" for="q">Chercher une commande</label>
-    <input id="q" type="search" placeholder="Chercher : chmod, port, mot de passe…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-  </form>
+<header class="band" id="haut">
+ <div class="wrap band-g">
+  <div class="lcol">
+   <p class="brand"><b aria-hidden="true">$</b>pense</p>
+   <h1>Guide de révision Linux</h1>
+   <p class="lead">__LEAD__</p>
+   <section class="deck" id="deck" aria-label="Cartes de révision">
+    <div class="dtop">
+     <label for="dfilter">Réviser
+      <select id="dfilter">
+       <option value="all">Tout mélangé</option>
+       <option value="rev">Mes « à revoir »</option>
+       <option value="vu">Les fiches vues en cours</option>
+       <option value="tp">Les __NTP__ questions de TP</option>
+       <option value="err">Les messages d'erreur</option>
+       <option value="veux">Je veux… (quelle commande ?)</option>
+       <optgroup label="Un chapitre" id="dchaps"></optgroup>
+      </select>
+     </label>
+     <span class="dstat" id="dstat" aria-live="polite"></span>
+    </div>
+    <div class="dbody" id="dbody" tabindex="-1">
+     <div class="dhead"><span class="dkind" id="dkind">Chargement des cartes…</span><span class="dtag" id="dtag"></span></div>
+     <div class="dq" id="dq"></div>
+     <div class="dopts" id="dopts" hidden></div>
+     <form class="dform" id="dform" hidden autocomplete="off"><b aria-hidden="true">$</b><label class="sr" for="dinput">Ta réponse</label><input id="dinput" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="submit">Vérifier</button></form>
+     <div class="dans" id="dans" hidden aria-live="polite"></div>
+    </div>
+    <div class="dbtns">
+     <button type="button" class="btn pri" id="dshow">Voir la réponse</button>
+     <button type="button" class="btn ok" id="dok" hidden>Je savais</button>
+     <button type="button" class="btn ko" id="dko" hidden>À revoir</button>
+     <button type="button" class="btn pri" id="dnext" hidden>Carte suivante</button>
+    </div>
+    <p class="dkeys">Clavier : Espace pour la réponse, 1 je savais, 2 à revoir, Entrée pour la suite.</p>
+   </section>
+  </div>
+  <section class="map" id="carte" aria-label="Carte de maîtrise">
+   <h2>Carte de maîtrise</h2>
+   <div class="mnum">
+    <div><b id="n-ok">0</b><span><i class="sw ok"></i>je sais</span></div>
+    <div><b id="n-rev">0</b><span><i class="sw rev"></i>à revoir</span></div>
+    <div><b id="n-vu">__NVU__</b><span><i class="sw sn"></i>vues en cours</span></div>
+    <div><b id="n-all">__NALL__</b><span><i class="sw no"></i>fiches</span></div>
+   </div>
+   <div class="mrows">__MAP__</div>
+    <div class="mfoot"><span>Une case par fiche : clique pour l'ouvrir.</span><button type="button" class="reset" id="reset">Effacer ma progression</button></div>
+  </section>
+ </div>
 </header>
-<main id="app" tabindex="-1"></main>
-<nav class="tabs" aria-label="Sections">
-  <a href="#/" data-tab="fiches">Fiches</a>
-  <a href="#/depannage" data-tab="depannage">Dépannage</a>
-  <a href="#/quiz" data-tab="quiz">Quiz</a>
-</nav>
-<div id="toast" role="status" aria-live="polite"></div>
-<script id="data" type="application/json">__DATA__</script>
+
+<div class="bar">
+ <div class="wrap bar-in">
+  <div class="brow">
+   <label class="search" for="q"><b aria-hidden="true">$</b><span class="sr">Chercher</span><input id="q" type="search" placeholder="Chercher une commande, une option, un message d'erreur (ex. chmod, -aG, fstab)" autocomplete="off"></label>
+   <label class="chk"><input type="checkbox" id="vu-only">Vues en cours seulement</label>
+   <span class="res" id="res" aria-live="polite"></span>
+  </div>
+  <nav class="nav" aria-label="Chapitres">__NAV__</nav>
+ </div>
+</div>
+
+<main class="wrap">
+ __MAIN__
+ <p class="empty" id="empty" hidden>Aucune fiche ne correspond. Essaie un autre mot, sans accent si tu veux.</p>
+</main>
+
+<footer>
+ <p>Les fiches et les pannes sont celles de <a href="__REPO__">pense</a>, la commande du terminal. Les pièges, les « Je veux… », les repères « vu en cours » et les questions de TP viennent des cours et des TP.</p>
+ <p>Ta progression reste dans ce navigateur. Les adresses, mots de passe et noms de machines des exemples viennent des labos ou sont fictifs. Clique sur une ligne de commande pour la copier.</p>
+ <p>Version __VERSION__ du __DATE__ · <a href="__REPO__">le code et les fiches sur GitHub</a></p>
+</footer>
+
+<script type="application/json" id="extra">__EXTRA__</script>
 <script>
-'use strict';
-const DB = JSON.parse(document.getElementById('data').textContent);
-const app = document.getElementById('app');
-const qInput = document.getElementById('q');
-const NAMES = Object.keys(DB.cards).sort();
+{
+const D=document,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const normCmd=s=>String(s).replace(/[“”«»]/g,'"').replace(/[’']/g,'"').replace(/\s+/g,' ').trim().replace(/^\$ ?/,'').replace(/^sudo /,'');
+const KEY='pense-progression-v1';
+let S={f:{},q:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object'){S.f=r.f||{};S.q=r.q||{}}}catch(err){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}};
+let X={tp:[],alias:{},chap:{}};
+try{X=JSON.parse($('#extra').textContent)}catch(err){}
+const fiches=$$('.fiche'),byN={},cells={},IDX=new Map();
+fiches.forEach(f=>{byN[f.dataset.n]=f});
+$$('.fiche,.panne,.recette').forEach(el=>IDX.set(el,fold(el.textContent.replace(/\s+/g,' '))));
+$$('.cell').forEach(c=>{cells[c.dataset.n]=c});
+const MS=new Map();$$('.panne').forEach(p=>MS.set(p,(p.dataset.ms||'').split('\n').map(fold).filter(m=>m.length>=4)));
+const resolve=w=>{w=String(w||'').toLowerCase();if(byN[w])return w;if(X.alias[w]&&byN[X.alias[w]])return X.alias[w];const b=w.split('.')[0];return byN[b]?b:null};
 
-/* ---------- Outils ---------- */
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'oe').toLowerCase();
-// le texte cherché commence-t-il un mot ? (port trouve « ports », pas « rapport »)
-function wstart(l, q) {
-  if (!/^[a-z0-9]/.test(q)) return l.includes(q);
-  for (let p = l.indexOf(q); p !== -1; p = l.indexOf(q, p + 1)) if (p === 0 || !/[a-z0-9]/.test(l[p - 1])) return true;
-  return false;
-}
-const resolve = n => { if (!n) return null; if (DB.cards[n]) return n; const l = n.toLowerCase(); return DB.cards[l] ? l : (DB.alias[n] || DB.alias[l] || null); };
-const split2 = l => { const i = l.indexOf(' :: '); return i < 0 ? [l, ''] : [l.slice(0, i), l.slice(i + 4)]; };
-const kind = l => l.startsWith('! ') ? 'warn' : l.startsWith('# ') ? 'note' : l.startsWith('| ') ? 'raw' : 'item';
-const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
-function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+/* --- Anciens liens (#/fiche/x, #/panne/x, #/recherche/x, #/depannage/x) --- */
+const goTo=id=>{history.replaceState(null,'','#'+id);setTimeout(()=>{const t=D.getElementById(id);if(t)t.scrollIntoView({behavior:'instant'})},100)};
+function legacy(){const h=decodeURIComponent(location.hash);let m;
+ if((m=h.match(/^#\/fiche\/(.+)/)))goTo('f-'+(resolve(m[1])||m[1]));
+ else if((m=h.match(/^#\/panne\/(.+)/)))goTo('p-'+m[1]);
+ else if((m=h.match(/^#\/(?:recherche|depannage)\/(.+)/))){history.replaceState(null,'','#');setTimeout(()=>{const q=$('#q');q.value=m[1];q.dispatchEvent(new Event('input'))},0)}
+ else if(h.startsWith('#/'))history.replaceState(null,'',location.pathname)}
+legacy();addEventListener('hashchange',()=>{if(location.hash.startsWith('#/')){legacy();setTimeout(()=>typeof flash==='function'&&flash(),50)}});
 
-/* ---------- Rendu des lignes des fiches ---------- */
-function rawBtn(t) { return `<button class="code" type="button" data-copy="${esc(t)}" aria-label="Copier le bloc"><code></code><span class="cp" aria-hidden="true"></span></button>`; }
-function cmdBtn(c) { return `<button class="code" type="button" data-copy="${esc(c)}" aria-label="Copier : ${esc(c)}"><code>${esc(c)}</code><span class="cp" aria-hidden="true"></span></button>`; }
-function defs(lines) {
-  let h = '';
-  for (const l of lines) {
-    if (!l.trim()) continue;
-    const k = kind(l);
-    if (k === 'warn') h += `<p class="warn"><mark>${esc(l.slice(2))}</mark></p>`;
-    else if (k === 'note') h += `<p class="note">${esc(l.slice(2))}</p>`;
-    else { const [a, b] = split2(l); h += `<div class="def${a.length > 12 ? ' long' : ''}"><code>${esc(a)}</code><span>${esc(b)}</span></div>`; }
-  }
-  return `<div class="defs">${h}</div>`;
+/* --- État des fiches --- */
+function paint(n){
+ const st=S.f[n]||'',f=byN[n];if(!f)return;
+ f.dataset.st=st;
+ f.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===st)));
+ const c=cells[n];if(c){c.classList.toggle('ok',st==='ok');c.classList.toggle('rev',st==='rev')}
 }
-// exemples et solutions : « commande :: explication », « | code », « ! attention », « # note » ; plain = texte libre
-function steps(lines, plain) {
-  let h = '', raw = [];
-  const flush = () => { if (raw.length) { const t = raw.join('\n'); h += `<div class="raw"><pre>${esc(t)}</pre>${rawBtn(t)}</div>`; raw = []; } };
-  for (const l of lines) {
-    const k = kind(l);
-    if (k === 'raw') { raw.push(l.slice(2)); continue; }
-    flush();
-    if (!l.trim()) continue;
-    if (k === 'warn') h += `<p class="warn"><mark>${esc(l.slice(2))}</mark></p>`;
-    else if (k === 'note') h += `<p class="note">${esc(l.slice(2))}</p>`;
-    else { const [a, b] = split2(l); h += (!b && plain) ? `<p class="text">${esc(a)}</p>` : `<div class="cmd">${cmdBtn(a)}${b ? `<p>${esc(b)}</p>` : ''}</div>`; }
-  }
-  flush();
-  return h;
+function totals(){
+ let ok=0,rev=0;
+ fiches.forEach(f=>{const st=S.f[f.dataset.n];if(st==='ok')ok++;else if(st==='rev')rev++});
+ $('#n-ok').textContent=ok;$('#n-rev').textContent=rev;
+ $$('.ch').forEach(ch=>{const fs=ch.querySelectorAll('.fiche');let k=0;fs.forEach(f=>{if(S.f[f.dataset.n]==='ok')k++});
+  ch.querySelector('.prog i').style.width=(fs.length?100*k/fs.length:0)+'%';ch.querySelector('.prog-t').textContent=k+' / '+fs.length+' sues'});
 }
-function cardLink(n, text) { return `<a href="#/fiche/${encodeURIComponent(n)}">${esc(text || n)}</a>`; }
-function voirLinks(v) {
-  return v.split(/,\s*/).filter(Boolean).map(t => { const r = resolve(t.split(' ')[0]); return r ? cardLink(r, t) : `<span>${esc(t)}</span>`; }).join(' ');
-}
-const pannesOf = n => Object.keys(DB.pannes).filter(id => DB.pannes[id].fiches.some(f => resolve(f) === n));
+function setState(n,st){if(st)S.f[n]=st;else delete S.f[n];save();paint(n);totals()}
+fiches.forEach(f=>paint(f.dataset.n));totals();
 
-/* ---------- Vues ---------- */
-function home() {
-  const counts = {};
-  for (const n of NAMES) counts[DB.cards[n].cat] = (counts[DB.cards[n].cat] || 0) + 1;
-  const nums = Object.keys(DB.themes).sort();
-  const d = new Date(DB.date + 'T12:00:00');
-  const when = isNaN(d) ? DB.date : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  app.innerHTML = `
-    <article class="fiche">
-      <header><h1>Sommaire</h1><p class="lead">Les commandes Linux du quotidien sous Debian 13, rangées par thème.</p></header>
-      <ul class="list themes">${nums.map(k => `<li><a href="#/theme/${k}"><span class="num">${k}</span><span>${esc(DB.themes[k])}</span><span class="cnt">${counts[k]}</span></a></li>`).join('')}</ul>
-    </article>
-    <p class="meta">${plural(NAMES.length, 'fiche')} et ${plural(Object.keys(DB.pannes).length, 'panne')} connues, mises à jour le ${esc(when)}.</p>
-    <article class="fiche">
-      <header><h1 class="msg">Dans ton terminal</h1></header>
-      <p class="text">Les mêmes fiches, avec la commande <code>pense</code>. Une seule ligne l'installe : avec apt si tu as sudo (pour tous les comptes, mises à jour avec le système), sinon dans ton dossier.</p>
-      ${steps([DB.install + ' :: télécharge le script d\'installation de pense et le lance'])}
-      <details><summary>Ou pas à pas, avec apt</summary>${steps(DB.apt)}</details>
-      <details><summary>Ou sans root, juste pour ton compte</summary>${steps([DB.user + ' :: puis source ~/.bashrc ; mise à jour : pense --update'])}</details>
-      <p class="note">Ensuite, essaie <code>pense chmod</code>. Le code est sur <a href="${esc(DB.repo)}">GitHub</a>.</p>
-    </article>`;
+/* --- Copier --- */
+const cmdOf=el=>{const c=el.querySelector('code');return c?c.textContent.replace(/^\$/,''):''};
+function copy(el){
+ const t=el.classList.contains('cpb')?el.nextElementSibling.textContent:cmdOf(el);
+ const ok=()=>{el.classList.add('copied');setTimeout(()=>el.classList.remove('copied'),1200)};
+ const sel=()=>{const n=el.querySelector('code')||el.nextElementSibling||el;const r=D.createRange();r.selectNodeContents(n);const s=getSelection();s.removeAllRanges();s.addRange(r)};
+ try{navigator.clipboard.writeText(t).then(ok,sel)}catch(err){sel()}
 }
 
-function themeView(num) {
-  if (!DB.themes[num]) return notFound('Ce thème n\'existe pas.');
-  const list = NAMES.filter(n => DB.cards[n].cat === num);
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">${esc(DB.themes[num])}</h1><p class="lead">${plural(list.length, 'fiche')}</p></header>
-    <ul class="list">${list.map(n => `<li><a href="#/fiche/${encodeURIComponent(n)}"><span class="n">${esc(n)}</span><span class="d">${esc(DB.cards[n].desc)}</span></a></li>`).join('')}</ul></article>`;
+/* --- Recherche --- */
+const q=$('#q'),vo=$('#vu-only'),res=$('#res');
+function filter(){
+ const v=fold(q.value.trim()),only=vo.checked;let n=0;
+ fiches.forEach(f=>{const ok=(!v||IDX.get(f).includes(v))&&(!only||f.dataset.vu);f.hidden=!ok;if(ok)n++});
+ $$('.ch').forEach(ch=>{ch.hidden=!ch.querySelector('.fiche:not([hidden])')});
+ /* Message d'erreur collé en entier : la panne dont un message y figure ; la plus précise gagne
+    (« Permission denied (publickey) » plutôt que « Permission denied ») */
+ const hit=new Map();
+ if(v.length>=8)$$('.panne').forEach(p=>{if(!IDX.get(p).includes(v)){const b=(MS.get(p)||[]).filter(x=>v.includes(x)).sort((a,c)=>c.length-a.length)[0];if(b)hit.set(p,b)}});
+ for(const [p,b] of [...hit])for(const [p2,b2] of hit)if(p!==p2&&b2.length>b.length&&b2.includes(b)){hit.delete(p);break}
+ let m=0;$$('.panne,.recette').forEach(p=>{const ok=!only&&(!v||IDX.get(p).includes(v)||hit.has(p));p.hidden=!!(v||only)&&!ok;if(ok&&v)m++});
+ $$('.sec-x').forEach(s=>{s.hidden=!s.querySelector('.panne:not([hidden]),.recette:not([hidden])')});
+ D.body.classList.toggle('searching',!!(v||only));
+ res.textContent=(v||only)?(n+' fiche'+(n>1?'s':'')+(v?' · '+m+' autre'+(m>1?'s':''):'')):'';
+ $('#empty').hidden=!((v||only)&&n===0&&m===0);
 }
+q.addEventListener('input',filter);vo.addEventListener('change',filter);
+function clearFilter(){if(q.value||vo.checked){q.value='';vo.checked=false;filter()}}
 
-function cardView(name) {
-  const n = resolve(name);
-  if (!n) return notFound(`Pas de fiche pour « ${name} ».`, name);
-  const c = DB.cards[n];
-  const aliases = Object.keys(DB.alias).filter(a => DB.alias[a] === n);
-  const errs = pannesOf(n);
-  let h = `<article class="fiche"><header><h1>${esc(n)}</h1><p class="lead">${esc(c.desc)}</p>
-    ${aliases.length ? `<p class="also">Aussi pour : ${aliases.map(esc).join(', ')}</p>` : ''}</header>`;
-  if (c.syn) h += `<p class="syn">Syntaxe : <code>${esc(c.syn)}</code></p>`;
-  if (c.base.length) h += `<h2>Options essentielles</h2>${defs(c.base)}`;
-  if (c.exemple.length) h += `<h2>Exemples</h2>${steps(c.exemple)}`;
-  if (c.ex.length) h += `<details><summary>Plus d'exemples</summary>${steps(c.ex)}</details>`;
-  if (c.op.length) h += `<details><summary>Autres options</summary>${defs(c.op)}</details>`;
-  if (errs.length) h += `<h2>Erreurs fréquentes</h2><div class="err-list">${errs.map(id => `<a href="#/panne/${id}">${esc(DB.pannes[id].motifs[0])}</a>`).join('')}</div>`;
-  if (c.voir) h += `<p class="links">Voir aussi : ${voirLinks(c.voir)}</p>`;
-  h += `<p class="foot">Dans le terminal : <code>pense ${esc(n)}</code>, puis <code>-e</code> (exemples) ou <code>-o</code> (options) pour plus de détails. Thème : <a href="#/theme/${c.cat}">${esc(DB.themes[c.cat])}</a>.</p></article>`;
-  app.innerHTML = h;
-  document.title = n + ' · pense';
-}
-
-function notFound(msg, q) {
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">${esc(msg)}</h1></header>
-    <p class="text">${q ? `Essaie la <a href="#/recherche/${encodeURIComponent(q)}">recherche</a>, ou ` : ''}reviens au <a href="#/">sommaire</a>.</p></article>`;
-}
-
-/* Recherche : sans accents ni majuscules, mot qui commence par le texte cherché */
-function mark(text, q) {
-  const f = fold(text);
-  if (f.length !== text.length) return esc(text);
-  let out = '', last = 0;
-  for (let p = f.indexOf(q); p !== -1; p = f.indexOf(q, p + q.length)) {
-    if (/^[a-z0-9]/.test(q) && p > 0 && /[a-z0-9]/.test(f[p - 1])) continue;
-    out += esc(text.slice(last, p)) + '<mark>' + esc(text.slice(p, p + q.length)) + '</mark>';
-    last = p + q.length;
-  }
-  return out + esc(text.slice(last));
-}
-const clean = l => { l = l.replace(/^[!#|] /, ''); const [a, b] = split2(l); return b ? a + '  →  ' + b : a; };
-function search(q) {
-  const fq = fold(q.trim()).replace(/\s+/g, ' ');
-  const res = [];
-  for (const n of NAMES) {
-    const c = DB.cards[n]; let score = 0; const hits = [];
-    if (wstart(fold(c.desc), fq)) {
-      score += 11;
-      const ss = c.desc.split('. ');
-      for (let k = 1; k < ss.length; k++) if (wstart(fold(ss[k]), fq)) { hits.push(ss[k]); break; }
-    }
-    for (const sec of ['syn', 'base', 'exemple', 'ex', 'op', 'voir']) {
-      for (const l of [].concat(c[sec] || [])) if (l && wstart(fold(l), fq)) { score++; if (hits.length < 2) hits.push(clean(l)); }
-    }
-    if (wstart(fold(n), fq)) score += 100;
-    for (const a of Object.keys(DB.alias)) if (DB.alias[a] === n && fold(a).startsWith(fq)) { score += 50; break; }
-    if (score) res.push({ n, score, hits });
-  }
-  return res.sort((a, b) => b.score - a.score || a.n.localeCompare(b.n));
-}
-function searchView(q) {
-  const fq = fold(q.trim()).replace(/\s+/g, ' ');
-  if (!fq) return home();
-  const res = search(q);
-  const errs = diagnose(q);
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">« ${esc(q.trim())} »</h1><p class="lead">${res.length ? plural(res.length, 'fiche') + ' trouvée' + (res.length > 1 ? 's' : '') : 'Aucune fiche trouvée'}</p></header>
-    ${res.length ? `<ul class="list">${res.slice(0, 60).map(r => `<li><a href="#/fiche/${encodeURIComponent(r.n)}"><span class="n">${esc(r.n)}</span><span class="d">${esc(DB.cards[r.n].desc.split('. ')[0])}</span>${r.hits.map(t => `<span class="hit">${mark(t, fq)}</span>`).join('')}</a></li>`).join('')}</ul>`
-      : `<p class="text">Essaie un autre mot, ou un début de mot : <code>redemarr</code> trouve « redémarrer ».</p>`}
-    ${errs.hits.length && !errs.approx ? `<p class="text">C'est un message d'erreur ? <a href="#/depannage/${encodeURIComponent(q)}">Voir le dépannage</a></p>` : ''}
-  </article>`;
-}
-
-/* Dépannage : on retrouve la panne à partir du message collé */
-function diagnose(q) {
-  const fq = fold(q).replace(/\s+/g, ' ').trim();
-  if (!fq) return { hits: [] };
-  const card = resolve(q.trim());
-  if (card) { const l = pannesOf(card); if (l.length) return { hits: l, card }; }
-  const qw = fq.split(/[^a-z0-9]+/).filter(Boolean);
-  const scored = [];
-  for (const [id, p] of Object.entries(DB.pannes)) {
-    let best = 0, bm = '';
-    for (const mo of p.motifs) {
-      const m = fold(mo).replace(/\s+/g, ' ');
-      let sc = 0;
-      if (fq.includes(m)) sc = 1000 + m.length;
-      else if (fq.length >= 4 && m.includes(fq)) sc = 500 + fq.length;
-      else {
-        const mw = m.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
-        const k = mw.filter(w => qw.includes(w)).length;
-        if (mw.length && k >= 2 && k * 10 >= mw.length * 6) sc = 100 * k / mw.length;
-      }
-      if (sc > best) { best = sc; bm = m; }
-    }
-    if (best > 0) scored.push({ id, best, bm });
-  }
-  scored.sort((a, b) => b.best - a.best);
-  const out = [];
-  for (const s of scored) {
-    if (out.length >= 3) break;
-    if (scored[0].best >= 500 && s.best < 500) break;
-    if (out.some(o => o.bm.includes(s.bm))) continue;
-    out.push(s);
-  }
-  if (out.length) return { hits: out.map(o => o.id) };
-  // pas de message reconnu : les mots de la question dans les noms et les causes des pannes
-  const approx = [];
-  for (const [id, p] of Object.entries(DB.pannes)) {
-    const idt = id.replace(/-/g, ' '), t = fold(p.motifs.join(' ') + ' ' + p.cause);
-    let sc = 0;
-    for (const w of qw) if (w.length >= 4) sc += wstart(idt, w) ? 2 : wstart(t, w) ? 1 : 0;
-    if (sc) approx.push({ id, sc });
-  }
-  approx.sort((a, b) => b.sc - a.sc);
-  return { hits: approx.slice(0, 3).map(a => a.id), approx: approx.length > 0 };
-}
-function panneBlock(id, full) {
-  const p = DB.pannes[id];
-  return `<article class="fiche"><header><h1 class="msg"><code>${esc(p.motifs[0])}</code></h1>
-      ${p.motifs.length > 1 ? `<p class="also">Aussi : ${p.motifs.slice(1).map(m => '« ' + esc(m) + ' »').join(', ')}</p>` : ''}</header>
-    <p class="cause"><strong>Cause :</strong> ${esc(p.cause)}</p>
-    <h2>À faire</h2>${steps(p.sol, true)}
-    <p class="links">Fiches : ${p.fiches.map(f => cardLink(resolve(f) || f, f)).join(' ')}</p>
-    ${full ? `<p class="foot">Dans le terminal : <code>pense -d "message"</code>. <a href="#/depannage">Toutes les pannes connues</a></p>` : ''}
-  </article>`;
-}
-function depannageView(q) {
-  q = q || '';
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Dépannage</h1>
-      <p class="lead">Colle le message d'erreur : tu obtiens la cause probable et quoi faire.</p></header>
-      <label class="visually-hidden" for="err">Message d'erreur</label>
-      <textarea id="err" class="mono" placeholder="Permission denied (publickey)" autocapitalize="off" spellcheck="false">${esc(q)}</textarea>
-    </article><div id="diag"></div>`;
-  const ta = document.getElementById('err');
-  const run = () => {
-    const v = ta.value.trim();
-    history.replaceState(null, '', '#/depannage' + (v ? '/' + encodeURIComponent(v) : ''));
-    const out = document.getElementById('diag');
-    if (!v) { out.innerHTML = pannesList(); return; }
-    const r = diagnose(v);
-    out.innerHTML = r.hits.length
-      ? (r.approx ? `<p class="approx">Pas de message exact reconnu : voici les pannes les plus proches.</p>` : '') + r.hits.map(id => panneBlock(id)).join('')
-      : `<article class="fiche"><header><h1 class="msg">Message pas encore connu</h1></header>
-          <p class="text">Colle la ligne exacte de l'erreur, plutôt la première que la dernière. En anglais, le message se reconnaît mieux : relance la commande avec <code>LANG=C</code> devant.</p>
-          <p class="text">Ou cherche un mot important dans les <a href="#/recherche/${encodeURIComponent(v.split(/\s+/).sort((a, b) => b.length - a.length)[0] || '')}">fiches</a>.</p></article>`;
-  };
-  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
-  run();
-}
-function pannesList() {
-  const groups = {};
-  for (const [id, p] of Object.entries(DB.pannes)) {
-    const c = resolve(p.fiches[0]); const cat = c ? DB.cards[c].cat : '99';
-    (groups[cat] = groups[cat] || []).push(id);
-  }
-  return `<article class="fiche"><header><h1 class="msg">Pannes connues</h1><p class="lead">${plural(Object.keys(DB.pannes).length, 'message')} d'erreur, rangés par thème.</p></header>
-    ${Object.keys(groups).sort().map(cat => `<h2>${esc(DB.themes[cat] || 'Autres')}</h2><div class="err-list">${groups[cat].sort((a, b) => DB.pannes[a].motifs[0].localeCompare(DB.pannes[b].motifs[0])).map(id => `<a href="#/panne/${id}">${esc(DB.pannes[id].motifs[0])}</a>`).join('')}</div>`).join('')}
-  </article>`;
-}
-function panneView(id) {
-  if (!DB.pannes[id]) return notFound('Cette panne n\'existe pas.');
-  app.innerHTML = panneBlock(id, true);
-  document.title = DB.pannes[id].motifs[0] + ' · pense';
-}
-
-/* Quiz : « que fait cette option ? », « quelle commande ? », « que veut dire cette erreur ? » */
-const quiz = { pool: [], i: 0, ok: 0, total: 0, miss: [], shown: false, theme: '' };
-function maskName(s, n) {
-  const ls = s.toLowerCase(), ln = n.toLowerCase(); let out = '', last = 0;
-  for (let p = ls.indexOf(ln); p !== -1; p = ls.indexOf(ln, p + ln.length)) {
-    const b = p ? ls[p - 1] : '', e = ls[p + ln.length] || '';
-    if (!/[a-z0-9]/.test(b) && !/[a-z0-9]/.test(e)) { out += s.slice(last, p) + '…'; last = p + ln.length; }
-  }
-  return out + s.slice(last);
-}
-function buildPool(theme) {
-  const names = NAMES.filter(n => !theme || DB.cards[n].cat === theme), pool = [];
-  for (const n of names) {
-    const c = DB.cards[n];
-    let d = c.desc; const j = d.indexOf('. '); if (j >= 20) d = d.slice(0, j + 1);
-    if (d.length >= 20) pool.push({ k: 'B', n, q: maskName(d, n), a: n });
-    for (const l of c.base) {
-      if (!l.includes(' :: ') || kind(l) !== 'item') continue;
-      const [o, a] = split2(l);
-      pool.push({ k: 'A', n, q: (/^[-+]/.test(o) && c.syn.includes(n)) ? n + ' ' + o : n + ' — ' + o, a });
-    }
-  }
-  for (const [id, p] of Object.entries(DB.pannes)) if (!theme || p.fiches.some(f => names.includes(resolve(f)))) pool.push({ k: 'C', n: id, q: p.motifs[0], a: p.cause });
-  for (let i = pool.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [pool[i], pool[r]] = [pool[r], pool[i]]; }
-  return pool;
-}
-function quizView() {
-  const nums = Object.keys(DB.themes).sort();
-  const saved = getStore('pense.quiz.theme') || '';
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Quiz</h1><p class="lead">Des questions tirées des fiches. Réponds dans ta tête, puis regarde la réponse.</p></header>
-      <label for="qt" class="text" style="display:block;margin-top:.75rem">Thème</label>
-      <select id="qt"><option value="">Tous les thèmes</option>${nums.map(k => `<option value="${k}"${k === saved ? ' selected' : ''}>${k} ${esc(DB.themes[k])}</option>`).join('')}</select>
-      <div class="row"><button class="btn main" id="go" type="button">Commencer</button></div>
-    </article>`;
-  document.getElementById('go').onclick = () => {
-    const t = document.getElementById('qt').value;
-    setStore('pense.quiz.theme', t);
-    Object.assign(quiz, { pool: buildPool(t), i: 0, ok: 0, total: 0, miss: [], shown: false, theme: t });
-    question();
-  };
-}
-function question() {
-  if (quiz.i >= quiz.pool.length) return quizEnd();
-  const it = quiz.pool[quiz.i];
-  const prompt = it.k === 'A' ? 'Que fait…' : it.k === 'B' ? 'Quelle commande, ou quelle fiche ?' : 'Que veut dire cette erreur ?';
-  const ref = it.k === 'C' ? `#/panne/${it.n}` : `#/fiche/${encodeURIComponent(it.n)}`;
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Question ${quiz.total + 1}</h1><p class="lead">${prompt}</p></header>
-      <p class="quiz-q${it.k === 'B' ? ' prose' : it.k === 'C' ? ' err' : ''}">${esc(it.q)}</p>
-      ${quiz.shown ? `<p class="quiz-a">${it.k === 'B' ? `<code>${esc(it.a)}</code>` : esc(it.a)}</p><p class="note"><a href="${ref}">${it.k === 'C' ? 'Voir le dépannage' : 'Ouvrir la fiche'}</a></p>
-        <div class="row"><button class="btn good" id="yes" type="button">Je savais</button><button class="btn" id="no" type="button">À revoir</button></div>`
-      : `<div class="row"><button class="btn main" id="show" type="button">Voir la réponse</button></div>`}
-      <div class="row"><button class="btn" id="stop" type="button">Terminer${quiz.total ? ` (score : ${quiz.ok} / ${quiz.total})` : ''}</button></div>
-    </article>`;
-  const b = id => document.getElementById(id);
-  if (b('show')) b('show').onclick = () => { quiz.shown = true; question(); };
-  const next = good => { quiz.total++; if (good) quiz.ok++; else quiz.miss.push(it); quiz.i++; quiz.shown = false; question(); };
-  if (b('yes')) b('yes').onclick = () => next(true);
-  if (b('no')) b('no').onclick = () => next(false);
-  b('stop').onclick = quizEnd;
-}
-function quizEnd() {
-  const seen = new Set(), miss = quiz.miss.filter(m => !seen.has(m.n) && seen.add(m.n));
-  app.innerHTML = `<article class="fiche"><header><h1 class="msg">Fin du quiz</h1></header>
-      <p class="score">${quiz.ok} / ${quiz.total}</p>
-      ${miss.length ? `<h2>À revoir</h2><ul class="list">${miss.map(m => m.k === 'C'
-        ? `<li><a href="#/panne/${m.n}"><span class="n">${esc(m.q)}</span><span class="d">Une erreur à reconnaître</span></a></li>`
-        : `<li><a href="#/fiche/${encodeURIComponent(m.n)}"><span class="n">${esc(m.n)}</span><span class="d">${esc(DB.cards[m.n].desc.split('. ')[0])}</span></a></li>`).join('')}</ul>`
-        : quiz.total ? `<p class="text">Rien à revoir : bravo.</p>` : ''}
-      <div class="row"><button class="btn main" id="again" type="button">Recommencer</button></div>
-    </article>`;
-  document.getElementById('again').onclick = quizView;
-}
-
-/* ---------- Navigation ---------- */
-function setTab(t) {
-  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-}
-function route() {
-  const h = location.hash.replace(/^#\/?/, '');
-  const i = h.indexOf('/');
-  const view = i < 0 ? h : h.slice(0, i);
-  let arg = i < 0 ? '' : h.slice(i + 1);
-  try { arg = decodeURIComponent(arg); } catch (e) {}
-  document.title = 'pense · aide-mémoire Linux';
-  if (view !== 'recherche' && document.activeElement !== qInput) qInput.value = '';
-  switch (view) {
-    case 'fiche': setTab('fiches'); cardView(arg); break;
-    case 'theme': setTab('fiches'); themeView(arg); break;
-    case 'recherche': setTab('fiches'); if (qInput.value !== arg) qInput.value = arg; searchView(arg); break;
-    case 'depannage': setTab('depannage'); depannageView(arg); break;
-    case 'panne': setTab('depannage'); panneView(arg); break;
-    case 'quiz': setTab('quiz'); quizView(); break;
-    default: setTab('fiches'); home();
-  }
-  window.scrollTo(0, 0);
-}
-window.addEventListener('hashchange', route);
-qInput.addEventListener('input', () => {
-  const v = qInput.value;
-  history.replaceState(null, '', v.trim() ? '#/recherche/' + encodeURIComponent(v) : '#/');
-  route();
+/* --- Clics --- */
+D.addEventListener('click',e=>{
+ const b=e.target.closest('[data-set]');
+ if(b){const n=b.closest('.fiche').dataset.n;setState(n,S.f[n]===b.dataset.set?'':b.dataset.set);return}
+ const cp=e.target.closest('.cl,.cpb');
+ if(cp){copy(cp);return}
+ const rv=e.target.closest('[data-revise]');
+ if(rv){$('#dfilter').value='c'+rv.dataset.revise;rebuild();$('#deck').scrollIntoView({block:'start'});$('#dbody').focus({preventScroll:true});return}
+ const a=e.target.closest('a[href^="#"]');
+ if(a){const t=D.getElementById(a.getAttribute('href').slice(1));if(t&&(t.hidden||t.closest('[hidden]')))clearFilter()}
 });
-qInput.addEventListener('keydown', e => { if (e.key === 'Enter') qInput.blur(); });
-
-/* Copier une commande d'un toucher */
-let toastT;
-function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); }
-  catch (e) {
-    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove();
-  }
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-copy]');
-  if (!b) return;
-  copy(b.dataset.copy); toast('Commande copiée');
-  b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1400);
+D.addEventListener('keydown',e=>{
+ const c=e.target.closest&&e.target.closest('.cl');
+ if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();copy(c);return}
+ if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();q.focus();return}
+ if(e.key==='Escape'&&e.target===q){q.value='';filter()}
 });
+function flash(){
+ const id=decodeURIComponent(location.hash.slice(1));if(!id)return;
+ const t=D.getElementById(id);if(!t||!/^(f|p)-/.test(id))return;
+ if(t.hidden||t.closest('[hidden]')){clearFilter();t.scrollIntoView()}
+ t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');
+ setTimeout(()=>t.classList.remove('flash'),1700);
+}
+addEventListener('hashchange',flash);
+$('#reset').addEventListener('click',e=>{const r=e.currentTarget;if(r.dataset.sure){S={f:{},q:{}};save();fiches.forEach(f=>paint(f.dataset.n));totals();r.textContent='Effacer ma progression';delete r.dataset.sure;rebuild()}else{r.dataset.sure='1';r.textContent='Clique encore pour tout effacer'}});
 
-route();
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+/* --- Cartes de révision --- */
+const Q=[];
+const isCmd=(n,syn)=>syn&&new RegExp('(^|[^a-z0-9-])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9-]|$)','i').test(syn);
+function mask(d,n){const r=new RegExp('(^|[^a-zA-Z0-9-])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^a-zA-Z0-9-])','gi');return d.replace(r,'$1…')}
+fiches.forEach(f=>{
+ const n=f.dataset.n,c=f.dataset.c,desc=f.querySelector('.desc').textContent,sc=f.querySelector('.syn code'),syn=sc?sc.textContent:'';
+ let d=desc;const j=d.indexOf('. ');if(j>=20)d=d.slice(0,j+1);
+ if(d.length>=20)Q.push({id:'B:'+n,k:'B',f:n,c,q:mask(d,n),a:n,syn});
+ f.querySelectorAll('.opts.base .o').forEach((o,i)=>{Q.push({id:'A:'+n+':'+i,k:'A',f:n,c,o:o.querySelector('code').textContent,a:o.querySelector('span').textContent,cmd:isCmd(n,syn)})});
+});
+$$('.panne').forEach(p=>{const l=p.querySelector('.cl');Q.push({id:'C:'+p.id.slice(2),k:'C',c:p.dataset.c,pid:p.id.slice(2),m:p.dataset.m,a:p.querySelector('.cause').textContent,fix:l?cmdOf(l):'',fixc:l&&l.querySelector('span')?l.querySelector('span').textContent:''})});
+$$('.recette').forEach((r,i)=>{const n=r.querySelector('.note');Q.push({id:'R:'+i,k:'R',c:r.dataset.c||'',f:r.dataset.f||'',q:r.querySelector('h3').textContent,cmds:[...r.querySelectorAll('.cl')].map(cmdOf),note:n?n.textContent:''})});
+(X.tp||[]).forEach(t=>Q.push(Object.assign({k:'T'},t)));
+$('#dchaps').innerHTML=Object.keys(X.chap).sort().map(c=>'<option value="c'+c+'">'+esc(X.chap[c])+'</option>').join('');
+
+const dq=$('#dq'),dans=$('#dans'),dk=$('#dkind'),dt=$('#dtag'),dform=$('#dform'),dinp=$('#dinput'),dopts=$('#dopts'),dstat=$('#dstat'),dbody=$('#dbody');
+const bShow=$('#dshow'),bOk=$('#dok'),bKo=$('#dko'),bNext=$('#dnext');
+let queue=[],cur=null,phase='q',sess={n:0,ok:0},total=0;
+function pool(){
+ const v=$('#dfilter').value;
+ if(v==='rev')return Q.filter(x=>S.q[x.id]===0||(x.f&&S.f[x.f]==='rev'));
+ if(v==='vu')return Q.filter(x=>x.f&&byN[x.f]&&byN[x.f].dataset.vu);
+ if(v==='tp')return Q.filter(x=>x.k==='T');
+ if(v==='err')return Q.filter(x=>x.k==='C');
+ if(v==='veux')return Q.filter(x=>x.k==='R');
+ if(v[0]==='c'){const c=v.slice(1);return Q.filter(x=>x.c===c)}
+ return Q;
+}
+function rebuild(){
+ const p=pool(),pri=x=>S.q[x.id]===0?0:S.q[x.id]===undefined?1:2;
+ queue=[];
+ for(const g of [0,1,2]){
+  const by={};shuffle(p.filter(x=>pri(x)===g)).forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
+  const ks=shuffle(Object.keys(by));let left=true;
+  while(left){left=false;for(const k of ks){const x=by[k].shift();if(x){queue.push(x);left=true}}}
+ }
+ total=queue.length;sess={n:0,ok:0};next();
+}
+function label(x){
+ if(x.k==='B')return'Quelle commande ?';
+ if(x.k==='A')return x.cmd?'Que fait cette option ?':'Que veut dire ce repère ?';
+ if(x.k==='C')return'Que veut dire ce message ?';
+ if(x.k==='R')return'Quelle commande pour…';
+ return x.t==='cmd'?'Question de TP : écris la commande':x.t==='mcq'?'Question de TP':'Question de TP : associe';
+}
+function qHTML(x){
+ if(x.k==='B'||x.k==='R')return'<p>'+esc(x.q)+'</p>';
+ if(x.k==='A'){const o=x.o,n=x.f;return'<p>'+(n==='redirections'||!x.cmd||o.toLowerCase().startsWith(n)?'<code>'+esc(o)+'</code>'+(x.cmd||n==='redirections'?'':' <span class="dtag">(fiche '+esc(n)+')</span>'):'<code>'+esc(n)+'</code> <code>'+esc(o)+'</code>')+'</p>'}
+ if(x.k==='C')return'<p class="dmsg">'+esc(x.m)+'</p>';
+ let h='<p>'+esc(x.q)+'</p>';
+ if(x.t==='cmd'&&x.tpl){const p=x.tpl.split('___');h+='<p class="dtpl"><code>'+esc(p[0])+'<span class="blank">___</span>'+esc(p[1]||'')+'</code></p>'}
+ if(x.t==='match')h+='<ul class="dlist">'+x.pairs.map(p=>'<li><code>'+esc(p[0])+'</code></li>').join('')+'</ul>';
+ return h;
+}
+function aHTML(x,v){
+ let h=v===undefined?'':'<p class="verdict '+(v?'v-ok">Correct':'v-ko">Pas tout à fait')+'</p>';
+ if(x.k==='B')h+='<p><code class="big">'+esc(x.a)+'</code></p>'+(x.syn?'<p class="dsyn"><code>'+esc(x.syn)+'</code></p>':'');
+ else if(x.k==='A')h+='<p>'+esc(x.a)+'</p>';
+ else if(x.k==='C')h+='<p>'+esc(x.a)+'</p>'+(x.fix?'<p class="dsyn"><code>'+esc(x.fix)+'</code> <span>'+esc(x.fixc)+'</span></p>':'');
+ else if(x.k==='R')h+=x.cmds.map(c=>'<p class="dsyn"><code>'+esc(c)+'</code></p>').join('')+(x.note?'<p class="dnote">'+esc(x.note)+'</p>':'');
+ else{
+  if(x.t==='cmd'){const full=x.tpl?x.tpl.replace('___',x.a[0]):x.a[0],alts=x.tpl?x.a.slice(1):x.a.slice(1,3);
+   h+='<p class="dsyn"><code>'+esc(full)+'</code></p>'+(alts.length?'<p class="dnote">Accepté aussi : '+alts.map(a=>'<code>'+esc(a)+'</code>').join(' ')+'</p>':'')}
+  else if(x.t==='mcq')h+='<p><b>'+esc(x.o[0])+'</b></p>';
+  else h+='<ul class="dlist">'+x.pairs.map(p=>'<li><code>'+esc(p[0])+'</code> : '+esc(p[1])+'</li>').join('')+'</ul>';
+  h+='<p class="dnote">'+esc(x.e)+'</p>';
+ }
+ const fid=x.f;
+ if(fid&&byN[fid])h+='<p class="dlink"><a href="#f-'+fid+'">Ouvrir la fiche '+esc(fid)+'</a></p>';
+ else if(x.k==='C')h+='<p class="dlink"><a href="#p-'+x.pid+'">Voir la panne en entier</a></p>';
+ return h;
+}
+function show(el,on){el.hidden=!on}
+function stat(){dstat.textContent=sess.n?sess.ok+' / '+sess.n+' sues · '+queue.length+' restantes':total+' carte'+(total>1?'s':'')}
+function render(){
+ dans.hidden=true;dans.innerHTML='';
+ if(!cur){dk.textContent=$('#dfilter').value==='rev'?'Rien à revoir pour l’instant':'Plus de cartes ici';dt.textContent='';dq.innerHTML='<p>Choisis une autre série, ou marque des fiches « à revoir ».</p>';show(dform,false);show(dopts,false);[bShow,bOk,bKo,bNext].forEach(b=>show(b,false));stat();return}
+ dk.textContent=label(cur);dt.textContent=cur.c&&X.chap[cur.c]?X.chap[cur.c]:(cur.th||'');
+ dq.innerHTML=qHTML(cur);
+ const typed=cur.k==='B'||(cur.k==='T'&&cur.t==='cmd');
+ show(dform,typed);dinp.value='';dinp.disabled=false;
+ dinp.placeholder=cur.k==='B'?'le nom de la commande (facultatif)':cur.tpl?'la partie manquante':'ta commande (facultatif)';
+ if(cur.k==='T'&&cur.t==='mcq'){dopts.innerHTML=shuffle(cur.o.map((_,i)=>i)).map((k,i)=>'<button type="button" class="dopt" data-k="'+k+'"><span>'+(i+1)+'</span>'+esc(cur.o[k])+'</button>').join('');show(dopts,true)}
+ else{dopts.innerHTML='';show(dopts,false)}
+ phase='q';show(bShow,true);show(bOk,false);show(bKo,false);show(bNext,false);stat();
+}
+function reveal(v){
+ if(phase!=='q')return;
+ dans.innerHTML=aHTML(cur,v);dans.hidden=false;dinp.disabled=true;
+ dopts.querySelectorAll('.dopt').forEach(o=>{o.disabled=true;if(+o.dataset.k===0)o.classList.add('good')});
+ show(bShow,false);
+ if(v===undefined){phase='a';show(bOk,true);show(bKo,true);bOk.focus({preventScroll:true})}
+ else{record(v);phase='done';show(bNext,true);bNext.focus({preventScroll:true})}
+}
+function record(ok){
+ S.q[cur.id]=ok?1:0;
+ if(cur.f&&byN[cur.f]&&(cur.k==='B'||cur.k==='A')){if(!ok)setState(cur.f,'rev');else if(cur.k==='B')setState(cur.f,'ok');else save()}else save();
+ sess.n++;if(ok)sess.ok++;
+}
+function next(){if(!queue.length&&total){const p=pool();if(p.length&&$('#dfilter').value!=='rev'){rebuildKeep();return}}cur=queue.shift()||null;render()}
+function rebuildKeep(){const s=sess;rebuild();sess=s;stat()}
+function grade(ok){if(phase!=='a')return;record(ok);next()}
+bShow.addEventListener('click',()=>reveal());
+bOk.addEventListener('click',()=>grade(true));
+bKo.addEventListener('click',()=>grade(false));
+bNext.addEventListener('click',next);
+dform.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(phase==='done'){next();return}
+ if(phase!=='q')return;
+ const v=normCmd(dinp.value);if(!v){reveal();return}
+ let ok;
+ if(cur.k==='B')ok=resolve(v.split(' ')[0])===cur.f;
+ else ok=cur.a.some(a=>normCmd(a)===v)||(cur.re||[]).some(r=>{try{return new RegExp(r).test(v)}catch(err){return false}});
+ reveal(ok);
+});
+dopts.addEventListener('click',e=>{const b=e.target.closest('.dopt');if(!b||phase!=='q')return;const k=+b.dataset.k;if(k!==0)b.classList.add('bad');reveal(k===0)});
+$('#deck').addEventListener('keydown',e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key===' '&&phase==='q'){e.preventDefault();reveal();return}
+ if(e.key==='Enter'&&phase==='done'&&e.target.tagName!=='BUTTON'){e.preventDefault();next();return}
+ if(phase==='a'&&(e.key==='1'||e.key==='o')){e.preventDefault();grade(true);return}
+ if(phase==='a'&&(e.key==='2'||e.key==='n')){e.preventDefault();grade(false);return}
+ if(phase==='q'&&cur&&cur.t==='mcq'&&/^[1-9]$/.test(e.key)){const b=dopts.querySelectorAll('.dopt')[+e.key-1];if(b)b.click()}
+});
+$('#dfilter').addEventListener('change',rebuild);
+rebuild();
+/* Lien vers une fiche : on y revient une fois les polices chargées (elles décalent la page) */
+if(location.hash)D.fonts.ready.then(()=>{const t=D.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView({behavior:'instant'});setTimeout(flash,100)});
+/* Hors ligne : le site reste lisible sans réseau, une fois ouvert */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

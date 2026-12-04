@@ -1,0 +1,27 @@
+@@court
+SSH
+@@sous-titre
+Se connecter par clé, copier par SSH
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>ssh utilisateur@machine</code> ; un autre port avec <code>ssh -p 2222</code>, mais <code>scp -P 2222</code> (P majuscule).</li>
+<li>La clé privée (<code>id_ed25519</code>, droits 600) ne quitte jamais ton PC ; la publique (<code>.pub</code>) va dans <code>~/.ssh/authorized_keys</code> du serveur (700 pour <code>.ssh</code>, 600 pour le fichier).</li>
+<li>Copie ta clé et teste-la <b>avant</b> de mettre <code>PasswordAuthentication no</code> ; vérifie avec <code>sshd -t</code> et garde une session ouverte pendant le test.</li>
+<li>Le service s'appelle <code>ssh</code> sous Debian ; le paquet serveur, <code>openssh-server</code>.</li>
+<li><code>rsync</code> ne copie que ce qui a changé ; le <code>/</code> final compte (<code>src/</code> = le contenu). Simule avec <code>-n</code> avant un <code>--delete</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Passer à la connexion par clé</figcaption>
+<ol class="route">
+<li><code>ssh-keygen -t ed25519</code><span>sur ton PC : la clé privée et la .pub</span></li>
+<li><code>ssh-copy-id kamel@srv</code><span>la .pub part dans authorized_keys</span></li>
+<li><code>ssh kamel@srv</code><span>plus de mot de passe demandé</span></li>
+<li><code>PasswordAuthentication no</code><span>dans sshd_config, une fois la clé testée</span></li>
+<li><code>sudo sshd -t &amp;&amp; sudo systemctl restart ssh</code><span>vérifier, puis appliquer</span></li>
+</ol>
+</figure>
+</div>

@@ -1,0 +1,17 @@
+@@cat
+12 Système et matériel
+@@desc
+Explore l'occupation du disque en interactif : les dossiers triés du plus gros au plus petit (paquet ncdu).
+@@syntaxe
+sudo ncdu [dossier]
+@@base
+flèches · Entrée :: naviguer · entrer dans un dossier
+d :: supprimer l'élément sélectionné (demande confirmation)
+q :: quitter
+@@exemple
+sudo apt install ncdu :: installer
+sudo ncdu /var :: explorer /var
+@@ex
+sudo ncdu -x / :: sans entrer dans les autres partitions
+@@voir
+du, df

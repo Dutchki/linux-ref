@@ -1,0 +1,27 @@
+@@court
+Filtrer
+@@sous-titre
+Chaque commande fait une chose, le | les enchaîne
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>grep</code> garde les <b>lignes</b> qui contiennent un motif ; <code>cut</code> et <code>awk</code> gardent des <b>colonnes</b>.</li>
+<li><code>cut</code> pour un séparateur fixe (<code>-d:</code>) ; <code>awk</code> dès qu'il y a plusieurs espaces de suite.</li>
+<li>Pour compter des doublons : <code>sort | uniq -c | sort -rn</code>. <code>uniq</code> ne voit que les lignes qui se suivent, d'où le <code>sort</code> avant.</li>
+<li><code>sed 's/ancien/nouveau/g'</code> affiche le résultat sans toucher au fichier ; <code>-i.bak</code> le modifie en gardant une copie.</li>
+<li><code>| sudo tee -a fichier</code> écrit dans un fichier protégé : <code>sudo echo … &gt; fichier</code> échoue, car la redirection est faite par ton shell.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Qui visite le plus le site ?</figcaption>
+<ol class="route">
+<li><code>awk '{print $1}' access.log</code><span>garde la 1re colonne : l'adresse IP</span></li>
+<li><code>sort</code><span>range les IP identiques côte à côte</span></li>
+<li><code>uniq -c</code><span>compte chaque IP</span></li>
+<li><code>sort -rn</code><span>met les plus fréquentes en haut</span></li>
+<li><code>head -n 5</code><span>garde les 5 premières</span></li>
+</ol>
+</figure>
+</div>

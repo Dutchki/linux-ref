@@ -1,0 +1,34 @@
+@@court
+Docker
+@@sous-titre
+Isoler, virtualiser, versionner
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Une image est un modèle, un conteneur une copie qui tourne. <code>-p 8080:80</code> : le port de l'hôte, puis celui du conteneur.</li>
+<li>Sans volume (<code>-v</code>), les données disparaissent avec le conteneur. <code>compose.yaml</code> décrit plusieurs conteneurs : <code>docker compose up -d</code>.</li>
+<li>Être dans le groupe <code>docker</code> revient à être root.</li>
+<li>Proxmox : <code>qm</code> pour les VM, <code>pct</code> pour les conteneurs LXC, chacun avec son numéro (VMID). Un instantané n'est pas une sauvegarde (<code>vzdump</code>).</li>
+<li>Git : <code>add</code>, <code>commit -m</code>, <code>push</code> ; <code>pull</code> d'abord si le dépôt a bougé. Jamais de mot de passe dans un commit : il reste dans l'historique.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Le même geste, Docker ou Proxmox</figcaption>
+<div class="scroll">
+<table class="tb stack">
+<thead>
+<tr><th>Je veux</th><th>Docker</th><th>Proxmox</th></tr>
+</thead>
+<tbody>
+<tr><td>lister</td><td><code>docker ps -a</code></td><td><code>qm list · pct list</code></td></tr>
+<tr><td>démarrer</td><td><code>docker start web</code></td><td><code>qm start 100</code></td></tr>
+<tr><td>arrêter proprement</td><td><code>docker stop web</code></td><td><code>qm shutdown 100</code></td></tr>
+<tr><td>entrer dedans</td><td><code>docker exec -it web sh</code></td><td><code>pct enter 101</code></td></tr>
+<tr><td>voir la configuration</td><td><code>docker inspect web</code></td><td><code>qm config 100</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

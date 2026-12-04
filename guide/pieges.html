@@ -1,0 +1,11 @@
+<!-- Les pièges rencontrés en TP : un bloc <div class="piege"> par piège (HTML). -->
+<div class="piege"><h3>Le <code>/</code> au début</h3><p><code>/images</code> cherche <strong>à la racine</strong>. Ton dossier, c'est <code>Images</code> ou <code>~/Images</code>.</p></div>
+<div class="piege"><h3>La casse compte</h3><p><code>Images</code> ≠ <code>images</code>, <code>bandit0</code> ≠ <code>Bandit0</code>. Utilise <strong>Tab</strong> pour compléter.</p></div>
+<div class="piege"><h3>Groupe ajouté ? Reconnecte-toi</h3><p>Les groupes sont chargés <strong>à la connexion</strong>. <code>id</code> montre la session, <code>id kamel</code> les fichiers.</p></div>
+<div class="piege"><h3><code>su</code> ≠ <code>su -</code></h3><p>Sans le tiret, tu gardes le PATH de kamel : <code>usermod</code> devient « introuvable ».</p></div>
+<div class="piege"><h3><code>sudo echo … &gt; fichier</code> échoue</h3><p>La redirection est faite par <strong>ton</strong> shell. Utilise <code>… | sudo tee -a fichier</code>.</p></div>
+<div class="piege"><h3>Supprimer dépend du dossier</h3><p>Il faut le droit <code>w</code> sur le <strong>dossier</strong>, même si le fichier est à toi.</p></div>
+<div class="piege"><h3><code>-G</code> sans <code>-a</code></h3><p><code>usermod -G</code> <strong>remplace</strong> tous les groupes secondaires. Toujours <code>-aG</code>.</p></div>
+<div class="piege"><h3>Pas de corbeille</h3><p><code>rm</code>, <code>rm -r</code>, <code>mkfs</code> effacent pour de bon. Vérifie avec <code>pwd</code> et <code>ls</code> avant.</p></div>
+<div class="piege"><h3>Le silence = succès</h3><p>Une commande qui réussit n'affiche souvent rien. Ajoute <code>-v</code> pour la faire parler.</p></div>
+<div class="piege"><h3><code>su - alice</code> te déplace</h3><p>Le tiret t'emmène dans <code>/home/alice</code>. Utilise des <strong>chemins absolus</strong> pour tester.</p></div>

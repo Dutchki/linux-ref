@@ -80,7 +80,7 @@ cat > "$BIN/$NAME" <<'__PENSE_SH_END__'
 #  Notes perso : ~/.local/share/pense-notes (gardées aux mises à jour)
 # ------------------------------------------------------------------
 MODE="user"          # user (installeur) ou apt (paquet) : fixé à la fabrication
-VERSION="2e6dc1e"
+VERSION="b6347dd"
 if [ "$MODE" = apt ]; then
   DATA="${PENSE_DATA:-/usr/share/pense/fiches}"
   PANNES="${PENSE_PANNES:-/usr/share/pense/pannes}"
@@ -2854,6 +2854,25 @@ nc -zv -w 2 192.168.50.1 20-25 :: une plage de ports
 @@voir
 ss, nmap, ufw, curl
 
+===== ncdu
+@@cat
+12 Système et matériel
+@@desc
+Explore l'occupation du disque en interactif : les dossiers triés du plus gros au plus petit (paquet ncdu).
+@@syntaxe
+sudo ncdu [dossier]
+@@base
+flèches · Entrée :: naviguer · entrer dans un dossier
+d :: supprimer l'élément sélectionné (demande confirmation)
+q :: quitter
+@@exemple
+sudo apt install ncdu :: installer
+sudo ncdu /var :: explorer /var
+@@ex
+sudo ncdu -x / :: sans entrer dans les autres partitions
+@@voir
+du, df
+
 ===== net
 @@cat
 20 Samba et Active Directory
@@ -3880,6 +3899,27 @@ echo "texte" | sudo tee -a /etc/fichier :: écrire dans un fichier protégé
 -E :: garde tes variables d'environnement
 @@voir
 su, visudo, usermod -aG sudo
+
+===== sysctl
+@@cat
+14 Réseau
+@@desc
+Lit et change les paramètres du noyau. Le plus utile en réseau : net.ipv4.ip_forward, qui fait relayer les paquets d'une carte à l'autre (machine passerelle).
+@@syntaxe
+sysctl clé    ·    sudo sysctl -w clé=valeur
+@@base
+-w clé=valeur :: change tout de suite (perdu au redémarrage)
+--system :: recharge les fichiers de /etc/sysctl.d/
+-a :: tous les paramètres (à filtrer avec grep)
+@@exemple
+sysctl net.ipv4.ip_forward :: net.ipv4.ip_forward = 0 : pas de routage
+echo 'net.ipv4.ip_forward=1' | sudo tee /etc/sysctl.d/70-fwd.conf :: le réglage, rendu permanent
+sudo sysctl --system :: l'appliquer tout de suite
+@@ex
+sudo sysctl -w net.ipv4.ip_forward=1 :: activer le routage jusqu'au redémarrage
+# Pour une vraie passerelle, ajoute le NAT : fiches iptables (MASQUERADE) et nft
+@@voir
+ip, iptables, nft
 
 ===== systemctl
 @@cat

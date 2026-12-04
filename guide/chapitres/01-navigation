@@ -1,0 +1,40 @@
+@@court
+Fichiers
+@@sous-titre
+Se déplacer et manipuler des fichiers, sans filet
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Tout part de la racine <code>/</code>. Un chemin <b>absolu</b> commence par <code>/</code> ; un chemin <b>relatif</b> part du dossier courant (<code>pwd</code>). Raccourcis : <code>~</code> ton dossier, <code>.</code> ici, <code>..</code> le parent, <code>cd -</code> le précédent.</li>
+<li>Linux distingue majuscules et minuscules : <code>Images</code> ≠ <code>images</code>. La touche Tab complète les noms et évite les fautes.</li>
+<li><code>cp</code> et <code>mv</code> : toujours la source, puis la destination. Un dossier se copie avec <code>cp -r</code> ; <code>mv</code> sert aussi à renommer.</li>
+<li>Pas de corbeille : <code>rm</code> est définitif. Avant un <code>rm -r</code>, vérifie où tu es avec <code>pwd</code> et <code>ls</code>.</li>
+<li>Lien symbolique (<code>ln -s</code>) : un raccourci vers un chemin, cassé si la cible disparaît. Lien physique : un deuxième nom pour les mêmes données (même inode).</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Les dossiers à connaître</figcaption>
+<div class="scroll">
+<table class="tb">
+<thead>
+<tr><th>Dossier</th><th>Ce qu'on y trouve</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/etc</code></td><td>les fichiers de configuration</td></tr>
+<tr><td><code>/home · /root</code></td><td>les dossiers personnels · celui de root</td></tr>
+<tr><td><code>/var/log</code></td><td>les journaux</td></tr>
+<tr><td><code>/tmp</code></td><td>les fichiers temporaires</td></tr>
+<tr><td><code>/srv</code></td><td>les données servies par la machine</td></tr>
+<tr><td><code>/mnt · /media</code></td><td>montage manuel · supports amovibles</td></tr>
+<tr><td><code>/dev</code></td><td>les périphériques (disques, terminaux)</td></tr>
+<tr><td><code>/proc · /sys</code></td><td>virtuels : le noyau les fabrique à la lecture</td></tr>
+<tr><td><code>/usr/bin · /usr/sbin</code></td><td>les programmes · les commandes d'administration</td></tr>
+<tr><td><code>/boot</code></td><td>le noyau et GRUB</td></tr>
+</tbody>
+</table>
+</div>
+<p class="sch-n">Sous Debian 13, <code>/bin</code> et <code>/lib</code> sont des liens vers <code>/usr/bin</code> et <code>/usr/lib</code>.</p>
+</figure>
+</div>

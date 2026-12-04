@@ -1,0 +1,28 @@
+@@court
+sudo
+@@sous-titre
+sudo pour une commande, su - pour une session
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>sudo commande</code> : une commande en root, avec <b>ton</b> mot de passe ; chaque utilisation est journalisée.</li>
+<li><code>su -</code> ouvre une vraie session (PATH complet, avec <code>/usr/sbin</code>). Sans le tiret, tu gardes ton PATH : <code>usermod</code> devient « introuvable ».</li>
+<li><code>/etc/sudoers</code> ne se modifie qu'avec <code>visudo</code>, qui vérifie la syntaxe : une erreur peut bloquer sudo pour tout le monde.</li>
+<li>Donner sudo à quelqu'un : <code>usermod -aG sudo alice</code>, puis alice se reconnecte.</li>
+<li><code>sudo cd</code> ne marche pas (commande interne du shell) : utilise <code>sudo -i</code>. Oubli de sudo ? <code>sudo !!</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Une règle de sudoers</figcaption>
+<div class="fl"><span class="fs c1">%techs</span><span class="fsep"> </span><span class="fs c2">ALL</span><span class="fsep"> </span><span class="fs c3">=(root)</span><span class="fsep"> </span><span class="fs c4">/usr/bin/systemctl restart apache2</span>
+</div>
+<ul class="fk">
+<li class="c1"><code>%techs</code><span>qui : % = un groupe</span></li>
+<li class="c2"><code>ALL</code><span>sur quelle machine</span></li>
+<li class="c3"><code>=(root)</code><span>en tant que qui</span></li>
+<li class="c4"><code>/usr/bin/systemctl restart apache2</code><span>quelles commandes, en chemin complet</span></li>
+</ul>
+</figure>
+</div>

@@ -1,0 +1,27 @@
+@@court
+Paquets
+@@sous-titre
+update rafraîchit la liste, upgrade installe
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>apt update</code> met à jour la <b>liste</b> des paquets ; <code>apt upgrade</code> installe les mises à jour. Toujours dans cet ordre.</li>
+<li><code>remove</code> garde la configuration, <code>purge</code> la supprime aussi ; <code>autoremove</code> enlève les dépendances devenues inutiles.</li>
+<li><code>dpkg</code> est l'outil de bas niveau : il installe un <code>.deb</code> local mais ne gère pas les dépendances (<code>apt --fix-broken install</code> répare).</li>
+<li>Les dépôts sont décrits dans <code>/etc/apt/sources.list.d/debian.sources</code> ; la clé d'un dépôt ajouté va dans <code>/etc/apt/keyrings/</code>, citée par <code>Signed-By</code>.</li>
+<li>Ne mélange jamais deux versions de Debian dans tes dépôts. « Impossible d'obtenir le verrou » : une autre installation tourne, attends.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Installer proprement</figcaption>
+<ol class="route">
+<li><code>sudo apt update</code><span>rafraîchir la liste</span></li>
+<li><code>apt search glpi</code><span>trouver le nom exact</span></li>
+<li><code>apt show paquet</code><span>version, taille, dépendances</span></li>
+<li><code>sudo apt install -y paquet</code><span>installer</span></li>
+<li><code>dpkg -l | grep paquet</code><span>vérifier : ii = installé</span></li>
+</ol>
+</figure>
+</div>

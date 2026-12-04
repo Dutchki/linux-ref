@@ -1,0 +1,36 @@
+@@court
+Serveurs
+@@sous-titre
+Tester la configuration avant de recharger
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Chaque service a son test de configuration : lance-le avant <code>reload</code>, une faute de frappe ne coupera alors rien.</li>
+<li>Apache : le site s'écrit dans <code>sites-available/</code> (nom en <code>.conf</code>), s'active avec <code>a2ensite</code>, et tourne sous l'utilisateur <code>www-data</code>.</li>
+<li>Nginx et Apache ne peuvent pas écouter tous les deux sur le port 80.</li>
+<li>MySQL 8 : <code>CREATE USER</code> avant <code>GRANT</code>. <code>'glpi'@'localhost'</code> et <code>'glpi'@'%'</code> sont deux comptes différents ; root se connecte avec <code>sudo mysql</code>.</li>
+<li>BIND : augmente le numéro de série à chaque modification de zone ; un nom complet finit par un point.</li>
+<li>La clé privée d'un certificat (<code>.key</code>) ne se partage jamais : <code>chmod 600</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Tester, puis appliquer</figcaption>
+<div class="scroll">
+<table class="tb stack">
+<thead>
+<tr><th>Service</th><th>Tester la configuration</th><th>Appliquer</th></tr>
+</thead>
+<tbody>
+<tr><td>Apache</td><td><code>sudo apache2ctl configtest</code></td><td><code>sudo systemctl reload apache2</code></td></tr>
+<tr><td>Nginx</td><td><code>sudo nginx -t</code></td><td><code>sudo systemctl reload nginx</code></td></tr>
+<tr><td>SSH</td><td><code>sudo sshd -t</code></td><td><code>sudo systemctl restart ssh</code></td></tr>
+<tr><td>BIND</td><td><code>sudo named-checkconf</code></td><td><code>sudo systemctl reload named</code></td></tr>
+<tr><td>Samba (DC)</td><td><code>testparm -s</code></td><td><code>sudo systemctl restart samba-ad-dc</code></td></tr>
+<tr><td>sudoers</td><td><code>sudo visudo -c</code></td><td><code>immédiat</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

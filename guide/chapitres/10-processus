@@ -1,0 +1,36 @@
+@@court
+Processus
+@@sous-titre
+Tout programme a un PID ; on demande poliment avant de forcer
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li>Chaque programme qui tourne est un processus, avec un numéro (PID). systemd est le PID 1, l'ancêtre de tous.</li>
+<li><code>ps aux</code> pour une photo, <code>top</code> ou <code>htop</code> pour le direct (M trie par RAM, P par CPU).</li>
+<li><code>kill PID</code> demande l'arrêt ; <code>kill -9</code> le force, sans laisser le programme enregistrer. <code>pgrep -a nom</code> d'abord, pour viser le bon.</li>
+<li><code>commande &amp;</code> lance en arrière-plan ; Ctrl+Z met en pause ; <code>jobs</code>, <code>fg</code> et <code>bg</code> pour reprendre.</li>
+<li>Pour survivre à une coupure SSH : <code>nohup</code>, ou mieux une session <code>tmux</code>.</li>
+<li><code>lsof</code> et <code>fuser</code> disent qui utilise un fichier, un dossier ou un port.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Les signaux utiles</figcaption>
+<div class="scroll">
+<table class="tb stack">
+<thead>
+<tr><th>Signal</th><th>Comment</th><th>Effet</th></tr>
+</thead>
+<tbody>
+<tr><td>TERM (15)</td><td><code>kill PID</code></td><td>arrêt propre : le programme peut enregistrer</td></tr>
+<tr><td>KILL (9)</td><td><code>kill -9 PID</code></td><td>arrêt immédiat, sans nettoyage</td></tr>
+<tr><td>HUP (1)</td><td><code>kill -1 PID</code></td><td>recharger la configuration (selon le programme)</td></tr>
+<tr><td>INT (2)</td><td><code>Ctrl+C</code></td><td>interrompre la commande au premier plan</td></tr>
+<tr><td>TSTP</td><td><code>Ctrl+Z</code></td><td>mettre en pause, reprendre avec fg ou bg</td></tr>
+<tr><td>STOP · CONT</td><td><code>kill -STOP · kill -CONT</code></td><td>pause · reprise d'un processus</td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>

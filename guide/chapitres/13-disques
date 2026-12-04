@@ -1,0 +1,43 @@
+@@court
+Disques
+@@sous-titre
+Partitionner, formater, monter, puis rendre permanent
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>sda</code> est un disque, <code>sda1</code> sa première partition. Repère toujours le bon avec <code>lsblk</code> : <code>fdisk</code>, <code>mkfs</code> et <code>dd</code> ne demandent pas de confirmation.</li>
+<li>Un montage fait avec <code>mount</code> disparaît au redémarrage (les données restent) ; <code>/etc/fstab</code> le refait à chaque démarrage.</li>
+<li>Dans fstab, utilise l'UUID (<code>blkid</code>) : le nom <code>sdb</code> peut changer, l'UUID jamais. <code>nofail</code> évite de bloquer le démarrage si le disque manque.</li>
+<li>Teste fstab avec <code>sudo mount -a</code> avant de redémarrer : aucune sortie, c'est bon.</li>
+<li>« target is busy » : quelqu'un utilise encore le dossier, souvent ton propre terminal. <code>cd ~</code>, puis <code>lsof +D</code> ou <code>fuser -vm</code>.</li>
+<li>LVM : disque physique (PV), puis groupe (VG), puis volume (LV), qu'on agrandit à chaud avec <code>lvextend -r</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Un disque neuf, de bout en bout</figcaption>
+<ol class="route">
+<li><code>lsblk</code><span>repérer le disque (sdb)</span></li>
+<li><code>sudo fdisk /dev/sdb</code><span>créer la partition sdb1 (g, n, w)</span></li>
+<li><code>sudo mkfs.ext4 /dev/sdb1</code><span>la formater</span></li>
+<li><code>sudo mkdir -p /mnt/data</code><span>créer le point de montage</span></li>
+<li><code>sudo mount /dev/sdb1 /mnt/data</code><span>monter, pour cette session</span></li>
+<li><code>sudo blkid /dev/sdb1</code><span>l'UUID, à écrire dans /etc/fstab</span></li>
+<li><code>sudo mount -a</code><span>tester fstab avant de redémarrer</span></li>
+</ol>
+</figure>
+<figure class="sch">
+<figcaption>Une ligne de /etc/fstab</figcaption>
+<div class="fl"><span class="fs c1">UUID=3e52…</span><span class="fsep">  </span><span class="fs c2">/mnt/data</span><span class="fsep">  </span><span class="fs c3">ext4</span><span class="fsep">  </span><span class="fs c4">defaults,nofail</span><span class="fsep">  </span><span class="fs c5">0</span><span class="fsep">  </span><span class="fs c6">2</span>
+</div>
+<ul class="fk">
+<li class="c1"><code>UUID=3e52…</code><span>quoi : la partition</span></li>
+<li class="c2"><code>/mnt/data</code><span>où : le point de montage</span></li>
+<li class="c3"><code>ext4</code><span>type de système de fichiers</span></li>
+<li class="c4"><code>defaults,nofail</code><span>options</span></li>
+<li class="c5"><code>0</code><span>dump : 0</span></li>
+<li class="c6"><code>2</code><span>vérification : 1 pour /, 2 pour les autres</span></li>
+</ul>
+</figure>
+</div>

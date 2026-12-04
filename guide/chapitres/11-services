@@ -1,0 +1,27 @@
+@@court
+Services
+@@sous-titre
+status, puis le journal, puis la correction
+@@essentiel
+<div class="ess-k">
+<h3>À retenir</h3>
+<ul>
+<li><code>systemctl status service</code> d'abord : actif ou en échec, activé au démarrage ou non, et les dernières lignes du journal.</li>
+<li><code>start</code> et <code>stop</code> agissent maintenant ; <code>enable</code> et <code>disable</code> décident du démarrage au boot. <code>enable --now</code> fait les deux.</li>
+<li><code>restart</code> coupe les connexions, <code>reload</code> relit la configuration sans couper.</li>
+<li>Sous Debian 13, tout passe par le journal systemd : <code>journalctl -u service</code>. Pas de <code>/var/log/syslog</code> ni d'<code>auth.log</code> par défaut.</li>
+<li>Après avoir modifié un fichier <code>.service</code> ou <code>/etc/fstab</code> : <code>systemctl daemon-reload</code>.</li>
+</ul>
+</div>
+<div class="ess-s">
+<figure class="sch">
+<figcaption>Un service ne démarre pas</figcaption>
+<ol class="route">
+<li><code>systemctl status apache2</code><span>actif ? en échec ?</span></li>
+<li><code>sudo journalctl -xeu apache2</code><span>la vraie raison de l'échec</span></li>
+<li><code>sudo apache2ctl configtest</code><span>tester la configuration corrigée</span></li>
+<li><code>sudo systemctl restart apache2</code><span>relancer</span></li>
+<li><code>systemctl status apache2</code><span>vérifier : active (running)</span></li>
+</ol>
+</figure>
+</div>

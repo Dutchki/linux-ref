@@ -1,0 +1,117 @@
+# « Je veux… » : la tâche, puis la commande. Un bloc par tâche :
+#   == titre (fiche liée)
+#   commande :: explication   (l'explication est facultative)
+#   > ce que la commande affiche
+#   # une note, affichée sous les commandes
+# Le chapitre est celui de la fiche ; pour en forcer un autre : (fiche, 12).
+
+== Savoir ce qui remplit le disque (df)
+df -h
+sudo du -sh /var/* | sort -h
+# df : par partition · du : par dossier, trié du plus petit au plus gros
+
+== Trouver les fichiers de plus de 500 Mo (find)
+sudo find / -type f -size +500M 2>/dev/null
+
+== Savoir quel programme écoute sur un port (ss)
+sudo ss -tulpn | grep :80
+
+== Comprendre pourquoi un service ne démarre pas (systemctl)
+systemctl status apache2
+sudo journalctl -u apache2 -b --no-pager | tail -n 30
+
+== Suivre les erreurs d'un service en direct (journalctl)
+sudo journalctl -u apache2 -f
+sudo tail -f /var/log/apache2/error.log
+
+== Arrêter un programme bloqué (pkill)
+pgrep -a firefox
+> 2481 /usr/lib/firefox-esr/firefox-esr
+kill 2481
+# s'il résiste : kill -9 2481
+
+== Connaître mon adresse IP et ma passerelle (hostnamectl)
+hostname -I
+> 192.168.1.130
+ip route | grep default
+
+== Tester si un nom DNS répond (getent)
+getent hosts support.kamel.lan
+dig +short debian.org
+
+== Copier un fichier vers un autre serveur (scp)
+scp rapport.txt kamel@192.168.1.140:/tmp/
+
+== Synchroniser un dossier vers une sauvegarde (rsync)
+rsync -avz --delete ~/projet/ kamel@192.168.1.140:/sauvegardes/projet/
+
+== Me connecter en SSH sans mot de passe (ssh-keygen)
+ssh-keygen -t ed25519
+ssh-copy-id kamel@192.168.1.130
+
+== Compresser / décompresser un dossier (tar)
+tar -czvf projet.tar.gz projet/
+tar -xzvf projet.tar.gz
+
+== Lancer un script toutes les nuits à 2 h (crontab)
+crontab -e
+> 0 2 * * * /home/kamel/sauvegarde.sh >> /home/kamel/sauvegarde.log 2>&1
+
+== Rendre un script exécutable et le lancer (chmod)
+chmod +x sauvegarde.sh
+./sauvegarde.sh
+
+== Remplacer un mot dans un fichier (sed)
+sed -i 's/ancien/nouveau/g' config.txt
+# sans -i : affiche le résultat sans modifier le fichier
+
+== Écrire dans un fichier protégé (echo)
+echo "192.168.1.130 support.kamel.lan" | sudo tee -a /etc/hosts
+
+== Donner les droits sudo à quelqu'un (usermod)
+sudo usermod -aG sudo alice
+# alice doit se reconnecter
+
+== Voir les tentatives de connexion SSH ratées (journalctl)
+sudo journalctl -u ssh | grep "Failed password"
+
+== Sauvegarder / restaurer la base GLPI (mysql)
+mysqldump -u root -p db25_glpi > glpi.sql
+mysql -u root -p db25_glpi < glpi.sql
+
+== Retrouver une commande déjà tapée (history)
+history | grep chmod
+# ou Ctrl + R puis un mot, pour chercher en direct
+
+== Voir les fichiers modifiés en dernier (ls)
+ls -lt | head -n 5
+
+== Ouvrir le port SSH dans le pare-feu (ufw)
+sudo ufw allow OpenSSH
+sudo ufw enable
+
+== Faire de la place quand /var est plein (journalctl)
+journalctl --disk-usage
+sudo journalctl --vacuum-size=200M
+sudo apt clean
+# vérifie avec df -h ; et lsof | grep deleted pour les fichiers encore tenus
+
+== Démonter un disque récalcitrant (lsof)
+fuser -vm /mnt/data
+# arrête ce qu'elle liste, puis sudo umount /mnt/data
+
+== Savoir quel process tient un port ou un fichier (lsof)
+sudo lsof -i :443
+sudo lsof | grep deleted
+# ss montre les ports, lsof montre le process ; deleted = effacé mais encore ouvert
+
+== Savoir si la machine a redémarré (who)
+who -b
+last -x | head -n 5
+# -x ajoute les arrêts et redémarrages à la liste des connexions
+
+== Transformer la Debian en passerelle (sysctl)
+sysctl net.ipv4.ip_forward
+echo 'net.ipv4.ip_forward=1' | sudo tee /etc/sysctl.d/70-fwd.conf
+sudo sysctl --system
+# le tee + /etc/sysctl.d/ rend le réglage permanent
